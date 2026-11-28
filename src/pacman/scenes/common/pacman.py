@@ -88,6 +88,9 @@ class Pacman(Entity):
             col * self.__maze.cell_size + self.__maze.cell_border_size,
             row * self.__maze.cell_size + self.__maze.cell_border_size,
         )
+        print("x:", x / self.__maze.cell_size, y / self.__maze.cell_size)
+        print("y:", cell_x / self.__maze.cell_size, cell_y / self.__maze.cell_size)
+        print("ok:", self.__maze.maze_hexa[row][col])
         distance: float = math.dist((int(x), int(y)), (int(cell_x), int(cell_y)))
         if int(distance) <= MIN_DISTANCE:
             # TODO: Correct pacman position based on direction

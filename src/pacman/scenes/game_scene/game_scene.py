@@ -64,8 +64,8 @@ class GameScene(BaseScene):
         self.__heart.update(elapsed_time)
         self.__pacman.update(elapsed_time)
         self.__pinky.update(elapsed_time)
-        self.__blinky.update(elapsed_time)
-        self.__clyde.update(elapsed_time)
+        # self.__blinky.update(elapsed_time)
+        # self.__clyde.update(elapsed_time)
 
     def __new_scene_container(self) -> PixelImage:
         return self._engine.new_image(
