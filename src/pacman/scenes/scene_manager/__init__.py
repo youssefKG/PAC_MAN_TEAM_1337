@@ -31,7 +31,6 @@ class SceneManager:
         self.__background.mount()
 
     def update(self, elapsed_time: float) -> None:
-        self.__background.update(elapsed_time)
         match self.__game_state_manager.state:
             case GameState.MENU:
                 self.__update_scene(self.__menu_scene, elapsed_time)
@@ -45,6 +44,7 @@ class SceneManager:
                 self.__update_scene(self.__game_scene, elapsed_time)
             case _:
                 ...
+        self.__background.update(elapsed_time)
 
     def __update_scene(self, scene: BaseScene, elapsed_time: float) -> None:
         if not scene.is_visible:

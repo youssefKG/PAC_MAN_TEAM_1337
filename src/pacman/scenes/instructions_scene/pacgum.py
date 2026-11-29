@@ -30,10 +30,10 @@ class Pacgum(Entity):
             image_type=ImageType.FRAME_IMAGE,
             width=self._size,
             height=self._size,
-            path="src/assests/light_gum.png",
+            path="src/assests/gold.png",
             time_per_frame=.1,
             position=self._position,
-            frames=8
+            frames=6
         ).set_parent(self._parent).create()
 
     def update(self, elapsed_time: float) -> None:

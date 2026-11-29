@@ -22,8 +22,7 @@ import time
 T = TypeVar("T")
  
 class Engine:
-    def __init__(self,
-    ) -> None:
+    def __init__(self) -> None:
         self.__window_width: int
         self.__window_height: int
         self.__renderer: RendererType

@@ -26,7 +26,7 @@ class Maze:
         self.__maze_wrapper: GridImage = self.__new_maze_wrapper()
         self.__maze_background: PixelImage = self.__new_maze_background()
         self.__cell_size: int = self.__cell_dimension
-        self.__cell_border_size: int = int(self.__cell_size * 0.15)
+        self.__cell_border_size: int = int(self.__cell_size * 0.10)
         self.__cell_content_size: int = self.__cell_size - (
             self.__cell_border_size * 2
         )
@@ -83,8 +83,8 @@ class Maze:
 
     def __new_maze_wrapper(self) -> GridImage:
         max_cells: int = max(self.__vertical_cells, self.__horizontal_cells)
-        width = int ((self.__parent.height * .9) / max_cells) * self.__horizontal_cells
-        height = int ((self.__parent.height * .9) / max_cells) * self.__vertical_cells
+        width = int ((self.__parent.height * .5) / max_cells) * self.__horizontal_cells
+        height = int ((self.__parent.height * .5) / max_cells) * self.__vertical_cells
         return self.__engine.new_image(
             image_type=ImageType.GRID_IMAGE,
             width=width,
@@ -200,6 +200,8 @@ class Maze:
 
     def _cells_42(self) -> list[tuple[int, int]]:
         """Draw a “42” pattern in the maze for decoration."""
+        if self.__vertical_cells < 10 or self.__horizontal_cells < 10:
+            return list()
         y = int(((self.__vertical_cells) / 2) - 3)
         x = int(((self.__horizontal_cells) / 2) - 4)
         cells_42: list[tuple[int, int]] = list()

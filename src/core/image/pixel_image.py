@@ -55,3 +55,8 @@ class PixelImage(BaseImage):
             end_y,
             color.value
         )
+
+
+    def update(self) -> None:
+        self._image.contents.instances[0].x = int(self._position.x)
+        self._image.contents.instances[0].y = int(self._position.y)

@@ -34,7 +34,7 @@ class Pacman(Entity):
         )
         self._pacman: FrameImage = self.__new_pacman()
         self.__direction: Direction | None = None
-        self.__maze = maze
+        self.__maze: Maze = maze
         self.__speed: int = self.__maze.cell_size
         self.__next_direction: Direction | None = None
 

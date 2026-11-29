@@ -15,8 +15,8 @@ from src.mazegenerator import MazeGenerator
 from .maze import Maze
 from .guide import Guide
 
-VERTICAL_CELLS = 14
-HORIZONTAL_CELLS = 14
+VERTICAL_CELLS = 8
+HORIZONTAL_CELLS = 8
 import random
 
 class TutorialStep(Enum):
@@ -75,8 +75,8 @@ class InstructionsScene(BaseScene):
     def __new_gums(self) -> list[Pacgum]:
         return [
             self.__new_super_pacgum(col, row)
-            for col in range(HORIZONTAL_CELLS)
-            for row in range(VERTICAL_CELLS) if (col, row) not in self.__maze.cells_42 and (row, col) != (0, 0)
+            for col in range(0)
+            for row in range(0) if (col, row) not in self.__maze.cells_42 and (row, col) != (0, 0)
         ]
 
     def __update_pacgums(self, elapsed_time: float) -> None:
@@ -207,7 +207,7 @@ class InstructionsScene(BaseScene):
         return Pinky(
             engine=self._engine,
             parent=self.__maze.maze,
-            position=self.__get_position(10, 10),
+            position=self.__get_position(4, 4),
             size=self.__maze.cell_content_size,
             maze=self.__maze
         )
