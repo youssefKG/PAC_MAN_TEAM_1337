@@ -1,11 +1,10 @@
-<<<<<<< Updated upstream
-=======
 import math
 import random
->>>>>>> Stashed changes
 from .entity import Entity
-from src.core import Engine, FrameImage, ImageType, PixelImage, PngImage
+from src.core import Engine, FrameImage, ImageType, PixelImage, PngImage, Vector2
 from .maze import Maze
+from .pacman import Direction
+
 
 class __Ghost(Entity):
     def __init__(
@@ -28,13 +27,10 @@ class __Ghost(Entity):
         self._path: str
         self._ghost: FrameImage = self.__new_ghost()
         self._maze: Maze = maze
-<<<<<<< Updated upstream
-=======
         
         self.__direction: Direction | None = None
         self.__next_direction: Direction | None = None
         self.__last_decision_cell: tuple[int, int] | None = None
->>>>>>> Stashed changes
 
     def __new_ghost(self) -> FrameImage:
         return self._engine.new_image(
@@ -48,10 +44,8 @@ class __Ghost(Entity):
         ).set_parent(self._parent).create()
 
     def update(self, elapsed_time: float) -> None:
-<<<<<<< Updated upstream
         self._ghost.update(elapsed_time)
 
-=======
         # TODO: make the step dynamic
         step: int = int(self._maze.cell_size * elapsed_time) + 1
         ghost_position_in_maze = int(self._ghost.position.x - self._parent.position.x), int(self._ghost.position.y - self._parent.position.y)
@@ -172,9 +166,7 @@ class __Ghost(Entity):
 
     def position(self) -> Vector2:
         return self._ghost.position
->>>>>>> Stashed changes
 
-        pass
 
 class Clyde(__Ghost): 
     def __init__(
