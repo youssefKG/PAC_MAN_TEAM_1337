@@ -28,6 +28,7 @@ class Pinky(__Ghost):
         )
         self._path: str = "src/assests/frames/pinky.png"
         self._ghost = self.__new_ghost()
+        
         self.__last_decision_cell: tuple[int, int] | None = None
 
     def __new_ghost(self) -> FrameImage:
