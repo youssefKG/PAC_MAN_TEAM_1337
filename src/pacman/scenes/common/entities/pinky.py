@@ -1,40 +1,34 @@
-<<<<<<< Updated upstream
-=======
 import math
 import random
->>>>>>> Stashed changes
-from .entity import Entity
-from src.core import Engine, FrameImage, ImageType, PixelImage, PngImage
-from .maze import Maze
+from src.core import Engine, PixelImage, PngImage, FrameImage, ImageType, Vector2
+from .ghost import __Ghost
+from src.pacman.scenes.common.maze import Maze
+from src.enums import Direction, Wall
 
-class __Ghost(Entity):
+
+class Pinky(__Ghost):
     def __init__(
         self,
         /,
         *,
         engine: Engine,
         parent: PixelImage | PngImage,
-        position: tuple[int | float, int | float],
         size: int,
-        speed: int=90,
+        position: tuple[int, int],
         maze: Maze,
+        speed: int = 90
     ) -> None:
         super().__init__(
             engine=engine,
             parent=parent,
             size=size,
             position=position,
+            maze=maze,
+            speed=speed
         )
-        self._path: str
-        self._ghost: FrameImage = self.__new_ghost()
-        self._maze: Maze = maze
-<<<<<<< Updated upstream
-=======
-        
-        self.__direction: Direction | None = None
-        self.__next_direction: Direction | None = None
+        self._path: str = "src/assests/frames/pinky.png"
+        self._ghost = self.__new_ghost()
         self.__last_decision_cell: tuple[int, int] | None = None
->>>>>>> Stashed changes
 
     def __new_ghost(self) -> FrameImage:
         return self._engine.new_image(
@@ -48,10 +42,8 @@ class __Ghost(Entity):
         ).set_parent(self._parent).create()
 
     def update(self, elapsed_time: float) -> None:
-<<<<<<< Updated upstream
         self._ghost.update(elapsed_time)
 
-=======
         # TODO: make the step dynamic
         step: int = int(self._maze.cell_size * elapsed_time) + 1
         ghost_position_in_maze = int(self._ghost.position.x - self._parent.position.x), int(self._ghost.position.y - self._parent.position.y)
@@ -60,7 +52,7 @@ class __Ghost(Entity):
         row = int(y / self._maze.cell_size)
 
         self.__can_switch_direction(ghost_position_in_maze, col, row)
-        match self.__direction:
+        match self._direction:
             case Direction.UP:
                 self.__move_up(step, ghost_position_in_maze, col, row)
             case Direction.DOWN:
@@ -84,8 +76,8 @@ class __Ghost(Entity):
             for direction in Direction
             if not self._maze.has_border(hexa_cell, direction.value)
         ]
-        if self.__direction is not None and len(directions) > 1:
-            opposite_direction = Direction((self.__direction.value + 2) % 4)
+        if self._direction is not None and len(directions) > 1:
+            opposite_direction = Direction((self._direction.value + 2) % 4)
             directions.remove(opposite_direction)
 
         return directions
@@ -117,7 +109,7 @@ class __Ghost(Entity):
             return
 
         self.__next_direction = random.choice(directions)
-        self.__direction = self.__next_direction
+        self._direction = self.__next_direction
 
         self.__last_decision_cell = current_cell
 
@@ -172,79 +164,3 @@ class __Ghost(Entity):
 
     def position(self) -> Vector2:
         return self._ghost.position
->>>>>>> Stashed changes
-
-        pass
-
-class Clyde(__Ghost): 
-    def __init__(
-        self,
-        /,
-        *,
-        engine: Engine,
-        parent: PixelImage | PngImage,
-        position: tuple[int | float, int | float],
-        size: int,
-        speed: int=90,
-        maze: Maze,
-    ) -> None:
-        self._path = "src/assests/frames/blinky.png"
-        super().__init__(
-            engine=engine,
-            parent=parent,
-            size=size,
-            position=position,
-            speed=speed,
-            maze=maze
-        )
-        # self.__direction: Direction | None = None
-        self.__speed: int = speed
-
-class Blinky(__Ghost): 
-    def __init__(
-        self,
-        /,
-        *,
-        engine: Engine,
-        parent: PixelImage | PngImage,
-        position: tuple[int | float, int | float],
-        size: int,
-        speed: int=90,
-        maze: Maze,
-    ) -> None:
-        self._path = "src/assests/frames/blinky.png"
-        super().__init__(
-            engine=engine,
-            parent=parent,
-            size=size,
-            position=position,
-            speed=speed,
-            maze=maze
-        )
-        # self.__direction: Direction | None = None
-        self.__speed: int = speed
-
-
-class Pinky(__Ghost): 
-    def __init__(
-        self,
-        /,
-        *,
-        engine: Engine,
-        parent: PixelImage | PngImage,
-        position: tuple[int | float, int | float],
-        size: int,
-        speed: int=90,
-        maze: Maze,
-    ) -> None:
-        self._path: str = "src/assests/codex_images/clyde.png"
-        super().__init__(
-            engine=engine,
-            parent=parent,
-            size=size,
-            position=position,
-            speed=speed,
-            maze=maze
-        )
-        # self.__direction: Direction | None = None
-        self.__speed: int = speed

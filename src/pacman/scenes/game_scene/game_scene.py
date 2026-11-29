@@ -10,7 +10,8 @@ from src.pacman.game_state import GameState, GameStateManager
 
 from src.mazegenerator import MazeGenerator
 from src.pacman.scenes.common import Maze
-from src.pacman.scenes.common import Pacman, Pinky, Blinky, Clyde, Direction
+from src.pacman.scenes.common import Pacman, Pinky, Blinky, Clyde
+from src.enums import Direction
 from .coins import Coin
 from .heart import Heart
 
