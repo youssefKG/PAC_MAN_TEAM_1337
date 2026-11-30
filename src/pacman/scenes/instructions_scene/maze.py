@@ -131,37 +131,32 @@ class Maze:
         if north:
             start_x = col * cell_size - self.__cell_border_size 
             start_y = row * cell_size - self.__cell_border_size
-
             end_x = start_x + cell_size + (self.__cell_border_size * 2)
             end_y = start_y + (self.__cell_border_size * 2)
             if col == 0:
                 start_x += self.__cell_border_size
             if row == 0:
                 start_y += self.__cell_border_size
-
             if col == self.__horizontal_cells - 1:
                 end_x -= self.__cell_border_size
-
             self.__maze.np_put_pixel(start_x, end_x, start_y, end_y, RgbColors.GREEN)
+
         if east:
             start_x = col * cell_size + self.__cell_border_size + self.__cell_content_size 
             start_y = row * cell_size - self.__cell_border_size
-
             end_x = start_x + (self.__cell_border_size * 2)
             end_y = start_y + cell_size + (self.__cell_border_size * 2)
-
             if col == self.__horizontal_cells - 1:
                 end_x -= self.__cell_border_size
             if row == 0:
                 start_y += self.__cell_border_size
             if row == self.__vertical_cells - 1:
                 end_y -= self.__cell_border_size
-
             self.__maze.np_put_pixel(start_x, end_x, start_y, end_y, RgbColors.GREEN)
+
         if south:
             start_x = col * cell_size
             start_y = row * cell_size + self.__cell_content_size + self.__cell_border_size
-
             end_x = start_x + cell_size
             end_y = start_y + (self.__cell_border_size * 2)
             if row == self.__vertical_cells - 1:
@@ -175,18 +170,16 @@ class Maze:
         if west:
             start_x = col * cell_size - self.__cell_border_size
             start_y = row * cell_size - self.__cell_border_size
-
             end_x = start_x + (self.__cell_border_size * 2)
             end_y = start_y + cell_size + (self.__cell_border_size * 2)
-
             if col == 0:
                 start_x += self.__cell_border_size
             if row == 0:
                start_y += self.__cell_border_size 
             if row == self.__vertical_cells - 1:
                 end_y -= self.__cell_border_size
-
             self.__maze.np_put_pixel(start_x, end_x, start_y, end_y, RgbColors.GREEN)
+
         if (row, col) in self.__cells_42:
             start_x = col * cell_size + self.__cell_border_size
             end_x = start_x + self.__cell_content_size

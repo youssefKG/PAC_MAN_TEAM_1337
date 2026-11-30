@@ -1,7 +1,7 @@
-from src.core import Engine, PixelImage, PngImage
-from enum import Enum, auto
-from .maze import Maze
+from src.core import Engine, PixelImage, PngImage, Vector2
+from enum import Enum
 from abc import ABC, abstractmethod
+import math
 
 class Direction(Enum):
     UP = 0
@@ -26,20 +26,18 @@ class Entity(ABC):
 
 
     def is_collide(self, entity: 'Entity') -> bool:
-        x, y = self.position()
-        entity_x, entity_y = entity.position()
-        entity_size = entity.size
-        if (
-            x >= entity_x 
-            and x < entity_x + entity_size 
-            and y >= entity_y 
-            and y < entity_y + entity_size
-        ):
+        x: int = int(self.position().x)
+        y: int = int(self.position().y)
+        entity_position = entity.position()
+        entity_x: int = int(entity_position.x)
+        entity_y: int = int(entity_position.y)
+
+        if math.dist((x, y), (entity_x, entity_y)) < self._size / 2:
             return True
         return False
 
     @abstractmethod
-    def position(self) -> tuple[int | float, int | float]:
+    def position(self) -> Vector2:
         ...
 
     @property

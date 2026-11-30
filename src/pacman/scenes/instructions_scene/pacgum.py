@@ -1,6 +1,6 @@
 from typing import override
 from .entities import Entity
-from src.core import Engine, FrameImage, ImageType, PngImage, PixelImage
+from src.core import Engine, FrameImage, ImageType, PngImage, PixelImage, Vector2
 from .maze import Maze
 
 class Pacgum(Entity):
@@ -22,26 +22,26 @@ class Pacgum(Entity):
             position=position,
         )
         self._path: str
-        self._pacgum: FrameImage = self.__new_pacgum()
+        self._pacgum: PngImage = self.__new_pacgum()
         self._maze: Maze = maze
 
-    def __new_pacgum(self) -> FrameImage:
+    def __new_pacgum(self) -> PngImage:
         return self._engine.new_image(
-            image_type=ImageType.FRAME_IMAGE,
+            image_type=ImageType.PNG_IMAGE,
             width=self._size,
             height=self._size,
-            path="src/assests/gold.png",
-            time_per_frame=.1,
+            path="src/assests/Dot.png",
+            # time_per_frame=.1,
             position=self._position,
-            frames=6
+            # frames=6
         ).set_parent(self._parent).create()
 
     def update(self, elapsed_time: float) -> None:
         self._pacgum.update(elapsed_time)
 
     @override
-    def position(self) -> tuple[int | float, int | float]:
-        return self._pacgum.position.x, self._pacgum.position.y
+    def position(self) -> Vector2:
+        return self._pacgum.position
 
     def delete(self) -> None:
         self._pacgum.delete()

@@ -10,6 +10,7 @@ from .pacman import Pacman
 from .ghosts import Pinky
 from .pacgum import Pacgum
 
+from dataclasses import dataclass, field
 from src.mazegenerator import MazeGenerator
 
 from .maze import Maze
@@ -27,6 +28,14 @@ class TutorialStep(Enum):
     GHOST_ACTIVATION = auto()
     DEFEAT = auto()
     VICTORY = auto()
+
+
+@dataclass(frozen=False)
+class InstructionsState:
+    collected_dots_count: int = field(default=0)
+    tutorial_step: TutorialStep = TutorialStep.MOVEMENT
+    pressed_movement_key_counter: int = field(default=0)
+
 
 class InstructionsScene(BaseScene):
     def __init__(
@@ -46,12 +55,22 @@ class InstructionsScene(BaseScene):
         self.__maze: Maze = self.__new_maze()
         self.__maze.draw()
         self.__pacgums: list[Pacgum] = self.__new_gums()
-        self.__pacman: Pacman = self.__new_pacman()
-        self.__pinky: Pinky = self.__new_pinky()
         self.__tutorial_step: TutorialStep = TutorialStep.MOVEMENT
         self.__pressed_keys: list[tuple[Key, Key]] = list()
+
+        # ************************ START INSTRUCTIONS STATE *************************
+        # ************************ END INSTRUCTIONS STATE *************************
+
+
+        # ************************ START LIVING ENTITIES *************************
+        self.__pacman: Pacman = self.__new_pacman()
+        self.__pinky: Pinky = self.__new_pinky()
+        # ************************ END LIVING ENTITIES *************************
+
+        # **************************** START EVENTS ***************************
         self.__add_pacman_events()
         self._events_container.add_event(key=Key.ESC, callback=self._engine.close_window)
+        # **************************** END EVENTS ***************************
 
     @override
     def mount(self) -> None:
@@ -75,8 +94,8 @@ class InstructionsScene(BaseScene):
     def __new_gums(self) -> list[Pacgum]:
         return [
             self.__new_super_pacgum(col, row)
-            for col in range(0)
-            for row in range(0) if (col, row) not in self.__maze.cells_42 and (row, col) != (0, 0)
+            for col in range(VERTICAL_CELLS)
+            for row in range(HORIZONTAL_CELLS) if (col, row) not in self.__maze.cells_42 and (row, col) != (0, 0)
         ]
 
     def __update_pacgums(self, elapsed_time: float) -> None:
@@ -94,6 +113,11 @@ class InstructionsScene(BaseScene):
             self.__pinky.update(elapsed_time)
             self.__pacman.update(elapsed_time)
             self.__update_pacgums(elapsed_time)
+        else:
+            if self.__tutorial_step == TutorialStep.VICTORY:
+                pass
+            elif self.__tutorial_step == TutorialStep.DEFEAT:
+                pass
         # match self.__tutorial_step:
         #     case TutorialStep.COLLECT_GUM:
         #         if self.__pacman.is_collide(self.__pacgum):

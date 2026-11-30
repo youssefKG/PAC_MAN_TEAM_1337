@@ -110,7 +110,7 @@ class Pacman(Entity):
         self.__maze = maze
         self.__speed: int = self.__maze.cell_size
         self.__next_direction: Direction | None = None
-        self.__cell_size_on_switch_direction = self.__maze.cell_size * .1
+        self.__cell_size_on_switch_direction = self.__maze.cell_size * .2
         self.__particles: Particles = Particles(
                 engine=engine,
                 parent=parent,
@@ -132,7 +132,7 @@ class Pacman(Entity):
 
 
     def update(self, elapsed_time: float) -> None:
-        step: int = int(max(1, ((self.__maze.cell_size)) * elapsed_time + 3))
+        step: int = int(max(1, ((self.__maze.cell_size)) * elapsed_time + 7))
         pacman_position = int(self._pacman.position.x - self._parent.position.x), int(self._pacman.position.y - self._parent.position.y)
         x, y = pacman_position
         col = int(x / self.__maze.cell_size)
@@ -232,8 +232,8 @@ class Pacman(Entity):
             self.__direction = None
 
     @override
-    def position(self) -> tuple[int | float, int | float]:
-        return self._pacman.position.x, self._pacman.position.y
+    def position(self) -> Vector2:
+        return self._pacman.position
 
     @property
     def direction(self) -> Direction | None:
