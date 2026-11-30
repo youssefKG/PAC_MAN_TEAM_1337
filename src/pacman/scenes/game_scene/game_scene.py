@@ -65,10 +65,14 @@ class GameScene(BaseScene):
         self.__coin.update(elapsed_time)
         self.__heart.update(elapsed_time)
         self.__pacman.update(elapsed_time)
-        self.__pinky.update(elapsed_time)
+        print("pacman position:", self.__pacman.position)
+        pacman_row, pacman_col = self.__pacman.pacman_cell
+
+        self.__pinky.update(elapsed_time, (pacman_row, pacman_col))
         # self.__blinky.update(elapsed_time)
         # self.__clyde.update(elapsed_time)
         # self.__inky.update(elapsed_time)
+
 
     def __new_scene_container(self) -> PixelImage:
         return self._engine.new_image(

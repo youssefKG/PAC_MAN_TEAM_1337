@@ -30,7 +30,11 @@ class Blinky(__Ghost):
         self._ghost = self._new_ghost()
 
     @override
-    def update(self, elapsed_time: float) -> None:
+    def update(
+        self,
+        elapsed_time: float,
+        pacman_position: Vector2
+    ) -> None:
 
         # TODO: make the step dynamic
         step: int = int(self._maze.cell_size * elapsed_time) + 1
@@ -83,8 +87,8 @@ class Blinky(__Ghost):
         if distance > self._maze.cell_size * 0.2:
             return
 
-        self.__next_direction = random.choice(directions)
-        self._direction = self.__next_direction
+        self._next_direction = random.choice(directions)
+        self._direction = self._next_direction
 
         self._last_decision_cell = current_cell
 

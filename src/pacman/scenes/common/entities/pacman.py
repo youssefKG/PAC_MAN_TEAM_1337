@@ -64,6 +64,13 @@ class Pacman(LivingEntity):
     def change_direction(self, new_direction: Direction) -> None:
         self._next_direction = new_direction
 
+    @property
+    def pacman_cell(self) -> tuple[int, int]:
+        pacman_position = int(self._pacman.position.x - self._parent.position.x), int(self._pacman.position.y - self._parent.position.y)
+        col = int(pacman_position[0] / self._maze.cell_size)
+        row = int(pacman_position[1] / self._maze.cell_size)
+        return row, col
+
     def __can_switch_direction(self, pacman_position: tuple[int, int], col: int, row: int) -> None:
         x, y = pacman_position
         if self._next_direction is None or self._next_direction == self._direction:
@@ -130,5 +137,6 @@ class Pacman(LivingEntity):
         if not has_south_border or  next_x < east_wall_x:
             self._pacman.position.add(x=step, y=.0)
 
+    @property
     def position(self) -> Vector2:
         return self._pacman.position

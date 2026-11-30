@@ -46,7 +46,7 @@ class __Ghost(LivingEntity):
     ) -> None:
         ...
 
-    def update(self, elapsed_time: float) -> None:
+    def update(self, elapsed_time: float, pacman_col: int, pacman_row: int) -> None:
         ...
 
     def _get_available_directions(self, row: int, col: int) -> list[Direction]:
