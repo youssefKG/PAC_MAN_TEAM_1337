@@ -31,7 +31,7 @@ class Coin(Entity):
             path=self._path,
             time_per_frame=.1,
             position=self._position,
-            frames=8
+            frames=8,
         ).set_parent(self._parent).create()
 
     def update(self, elapsed_time: float) -> None:

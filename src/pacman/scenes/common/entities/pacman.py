@@ -26,7 +26,7 @@ class Pacman(LivingEntity):
             speed=speed
         )
         self._pacman: FrameImage = self.__new_pacman()
-        self._speed: int = self._maze.cell_size
+        # self._speed: int = self._maze.cell_size
 
     def __new_pacman(self) -> FrameImage:
         return self._engine.new_image(

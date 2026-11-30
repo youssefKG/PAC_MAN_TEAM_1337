@@ -10,7 +10,7 @@ from src.pacman.game_state import GameState, GameStateManager
 
 from src.mazegenerator import MazeGenerator
 from src.pacman.scenes.common import Maze
-from src.pacman.scenes.common import Pacman, Pinky, Blinky, Clyde
+from src.pacman.scenes.common import Pacman, Pinky, Blinky, Clyde, Inky
 from src.enums import Direction
 from .coins import Coin
 from .heart import Heart
@@ -39,6 +39,7 @@ class GameScene(BaseScene):
         self.__pinky: Pinky = self.__new_pinky()
         self.__blinky: Blinky = self.__new_blinky()
         self.__clyde: Clyde = self.__new_clyde()
+        self.__inky: Inky = self.__new_inky()
         
         # coin image
         self.__coin_wrapper: PixelImage = self.__new_coin_wrapper()
@@ -47,8 +48,8 @@ class GameScene(BaseScene):
         self.__heart_wrapper: PixelImage = self.__new_heart_wrapper()
         self.__heart: Heart = self.__new_heart()
 
-
         self.__set_events_to_events_container()
+
     @override
     def mount(self) -> None:
         super().mount()
@@ -67,6 +68,7 @@ class GameScene(BaseScene):
         self.__pinky.update(elapsed_time)
         # self.__blinky.update(elapsed_time)
         # self.__clyde.update(elapsed_time)
+        # self.__inky.update(elapsed_time)
 
     def __new_scene_container(self) -> PixelImage:
         return self._engine.new_image(
@@ -145,6 +147,15 @@ class GameScene(BaseScene):
 
     def __new_clyde(self) -> Clyde:
         return Clyde(
+            engine=self._engine,
+            parent=self.__maze.maze,
+            position=self.__get_position(3, 8),
+            size=self.__maze.cell_content_size,
+            maze=self.__maze
+        )
+ 
+    def __new_inky(self) -> Clyde:
+        return Inky(
             engine=self._engine,
             parent=self.__maze.maze,
             position=self.__get_position(3, 8),
