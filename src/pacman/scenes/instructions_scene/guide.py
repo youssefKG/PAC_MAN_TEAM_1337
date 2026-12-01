@@ -61,3 +61,14 @@ class Guide:
             ),
             position=(.04, .12)
         )
+
+    def update_text(self, text: str, font_size: int=13) -> None:
+        self.__dialogue.update_text(
+            text=self.__engine.new_text(
+                font_size=font_size,
+                lettere_spacing=1,
+                color=RgbColors.BLACK,
+                text=text
+            ),
+            position=(.04, .12)
+        )

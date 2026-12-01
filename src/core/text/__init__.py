@@ -108,6 +108,7 @@ class Text:
     def delete(self) -> None:
         for image, _ in self.__characteres_images:
             if image:
+                hide_image(image)
                 delete_image(self.__renderer, image)
 
 __all__ = ["Text"]

@@ -119,7 +119,7 @@ class BaseImage:
 
     @position.setter
     def position(self, new_position: Vector2) -> None:
-        self._position.x, self._position.y = new_position.x, new_position.y
+        self._position = new_position
 
     @property
     def width(self) -> int:
@@ -186,7 +186,7 @@ class BaseImage:
         return self
 
     def center_y(self) -> Self:
-        self._position.add(Vector2(x=.0, y=-(self._height * 0.5)))
+        self._position.add(Vector2(x=.0, y=-(self._height * .5)))
         return self
 
     def add_text(self, text: Text, position: tuple[int | float, int | float]) -> None:
@@ -226,9 +226,6 @@ class BaseImage:
         else:
             return int(dim * parent_dim)
 
-    def delete_text(self) -> None:
-        pass
-
     def delete(self) -> None:
         delete_image(self._renderer, self._image)
         if self._parent is not None:
@@ -237,3 +234,10 @@ class BaseImage:
             children_image.delete()
         for text in self._texts:
             text.delete()
+
+    def update_text(self, text: Text, position: tuple[int | float, int | float]) -> None:
+        for _text in self._texts:
+            _text.delete()
+        self._texts.clear()
+        self.add_text(text, position)
+        text.mount()

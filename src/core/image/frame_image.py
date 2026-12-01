@@ -40,7 +40,6 @@ class FrameImage(BaseImage):
         self.__time_passed: float = 0.
         self.__current_frame_idx: int = 0
         self.__time_per_frame: float = time_per_frame
-        self.__is_hidden: bool = False
         self.__has_been_on_screen: bool = False
 
 
@@ -59,7 +58,7 @@ class FrameImage(BaseImage):
     def mount(self) -> None:
         if not self.__has_been_on_screen:
             for idx, frame_image in enumerate(self.__frames_image):
-                if idx != 0:
+                if idx != 0 or not self._is_visible:
                     hide_image(frame_image)
                 image_to_window(
                     self._renderer,
@@ -68,12 +67,11 @@ class FrameImage(BaseImage):
                     int(self._position.x)
                 )
                 self.__has_been_on_screen = True
-        
 
     @override
     def unmount(self) -> None:
         hide_image(self.__frames_image[self.__current_frame_idx])
-        self.__is_hidden = True
+
 
     def update(self, elapsed_time: float) -> None:
         if self.__time_passed >= self.__time_per_frame:
