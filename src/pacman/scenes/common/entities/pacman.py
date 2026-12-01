@@ -71,7 +71,11 @@ class Pacman(LivingEntity):
         row = int(pacman_position[1] / self._maze.cell_size)
         return row, col
 
-    def __can_switch_direction(self, pacman_position: tuple[int, int], col: int, row: int) -> None:
+    def __can_switch_direction(
+        self,
+        pacman_position: tuple[int, int],
+        col: int, row: int
+    ) -> None:
         x, y = pacman_position
         if self._next_direction is None or self._next_direction == self._direction:
             return
@@ -85,13 +89,12 @@ class Pacman(LivingEntity):
             col * self._maze.cell_size + self._maze.cell_border_size,
             row * self._maze.cell_size + self._maze.cell_border_size,
         )
-        print("x:", x / self._maze.cell_size, y / self._maze.cell_size)
-        print("y:", cell_x / self._maze.cell_size, cell_y / self._maze.cell_size)
-        print("ok:", self._maze.maze_hexa[row][col])
+
         distance: float = math.dist((int(x), int(y)), (int(cell_x), int(cell_y)))
         if int(distance) <= self.MIN_DISTANCE:
             # TODO: Correct pacman position based on direction
             self._direction = self._next_direction
+
 
     def __move_up(self, step: int, pacman_position: tuple[int, int], col: int, row: int) -> None:
         _, y = pacman_position

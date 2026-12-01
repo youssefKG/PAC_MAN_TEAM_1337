@@ -27,7 +27,7 @@ class Pinky(__Ghost):
             speed=speed
         )
         self._path: str = "src/assests/frames/pinky.png"
-        self._ghost = self._new_ghost()
+        self._ghost: FrameImage = self._new_ghost()
 
         self._directions: dict[tuple[int, int], Direction] = {
                 (-1, 0): Direction(0),
@@ -93,14 +93,13 @@ class Pinky(__Ghost):
     ) -> list[tuple[int, int]]:
 
         visited_cells: set[tuple[int, int]] = set()
-        my_queue: list[tuple[int, int]] = list()
+        my_queue: list[list[tuple[int, int]]] = list()
 
         my_queue.append([ghost_cell])
         visited_cells.add(ghost_cell)
 
         while my_queue:
-            current_path = my_queue.pop(0)
-            print(current_path)
+            current_path: list[tuple[int, int]] = my_queue.pop(0)
             current_row, current_col = current_path[-1]
             
             if (current_row, current_col) == pacman_cell:
@@ -111,7 +110,7 @@ class Pinky(__Ghost):
             for neighbor_cell in neighbors_cell:
                 if neighbor_cell not in visited_cells:
                     visited_cells.add(neighbor_cell)
-                    new_path = current_path + [neighbor_cell]
+                    new_path: list[tuple[int, int]] = current_path + [neighbor_cell]
                     my_queue.append(new_path)
         return []
 
@@ -119,88 +118,34 @@ class Pinky(__Ghost):
     def _can_switch_direction(
         self,
         ghost_position: tuple[int, int],
-        ghost_col: int,
-        ghost_row: int,
-        pacman_col: int,
-        pacman_row: int
+        ghost_col: int, ghost_row: int,
+        pacman_col: int, pacman_row: int
     ) -> None:
         x, y = ghost_position
         ghost_cell = (ghost_row, ghost_col)
         pacman_cell = (pacman_row, pacman_col)
-        print("last_decision_cell:", self._last_decision_cell)
-        print("ghost_cell:", ghost_cell)
+
         if self._last_decision_cell == ghost_cell:
             return
 
         shortest_path = self.__get_shortest_path(ghost_cell, pacman_cell)
         # length smaller than 2 can be collide  with pacman and finish the game
         if len(shortest_path) <= 2:
-            print(shortest_path)
             return
-
+        current_cell_row, current_cell_col = shortest_path[0]
         next_cell_row, next_cell_col = shortest_path[1]
-        direction = self._directions.get((next_cell_row - ghost_row, next_cell_col - ghost_col))
-
-        cell_x = next_cell_col * self._maze.cell_size + self._maze.cell_border_size
-        cell_y = next_cell_row * self._maze.cell_size + self._maze.cell_border_size
-
-        distance = math.dist((x, y), (cell_x, cell_y))
-        print('distance now', distance)
-        self._direction = direction
-        print(self._ghost.position)
-        print(x, y, ">>>>>>>>>>>.")
-        self._ghost.position.add(
-            x=cell_x - x,
-            y=cell_y - y
+        ghost_cell_x, ghost_cell_y = (
+            current_cell_col * self._maze.cell_size + self._maze.cell_border_size,
+            current_cell_row * self._maze.cell_size + self._maze.cell_border_size
         )
-
-        self._direction = direction
-        self._last_decision_cell = ghost_cell
-
-    def __get_direction(
-        self,
-        ghost_col: int, ghost_row: int,
-        next_col: int, next_row: int
-    ) -> Direction:
-        row = next_row - ghost_row
-        col = next_col - ghost_col
-        print("row: ", row)
-        print("col: ", col)
-        print("direction:", self._directions.get((row, col)))
-        return self._directions.get((row, col))
-        
-    def __switch_direction(
-        self,
-        ghost_position: tuple[int, int],
-        col: int, row: int, 
-        direction: Direction
-    ) -> None:
-
-
-        cell_x = col * self._maze.cell_size + self._maze.cell_border_size
-        cell_y = row * self._maze.cell_size + self._maze.cell_border_size
-
-        distance = math.dist((ghost_position[0], ghost_position[1]), (cell_x, cell_y))
-        # print("Ghost:", ghost_position)
-        # print("Target:", cell_x, cell_y)
-        # print("Distance:", distance)
-        # print("Threshold:", self._maze.cell_size * 0.2)
-        # print("Cell size:", self._maze.cell_size)
-        # print("border size:", self._maze.cell_border_size)
-        # print("Ghost size:", self._size)
-        if distance > self._maze.cell_size * 0.2:
+        distance = math.dist((int(x), int(y)), (int(ghost_cell_x), int(ghost_cell_y)))
+        print("DISTANCE:", distance)
+        direction = self._directions.get((next_cell_row - current_cell_row, next_cell_col - current_cell_col))
+       
+        if distance > 3:
             return
-
-        self._next_direction = direction
-        self._direction = self._next_direction
-
-        x, y = ghost_position
-
-        self._ghost.position.add(
-            x=cell_x - x,
-            y=cell_y - y
-        )
-
+        self._last_decision_cell = ghost_cell
+        self._direction = direction
 
     def position(self) -> Vector2:
         return self._ghost.position

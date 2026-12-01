@@ -37,9 +37,9 @@ class GameScene(BaseScene):
 
         self.__pacman: Pacman = self.__new_pacman()
         self.__pinky: Pinky = self.__new_pinky()
-        self.__blinky: Blinky = self.__new_blinky()
-        self.__clyde: Clyde = self.__new_clyde()
-        self.__inky: Inky = self.__new_inky()
+        # self.__blinky: Blinky = self.__new_blinky()
+        # self.__clyde: Clyde = self.__new_clyde()
+        # self.__inky: Inky = self.__new_inky()
         
         # coin image
         self.__coin_wrapper: PixelImage = self.__new_coin_wrapper()
@@ -69,9 +69,9 @@ class GameScene(BaseScene):
         pacman_row, pacman_col = self.__pacman.pacman_cell
 
         self.__pinky.update(elapsed_time, (pacman_row, pacman_col))
-        # self.__blinky.update(elapsed_time)
-        # self.__clyde.update(elapsed_time)
-        # self.__inky.update(elapsed_time)
+        # self.__blinky.update(elapsed_time, (pacman_row, pacman_col))
+        # self.__clyde.update(elapsed_time, (pacman_row, pacman_col))
+        # self.__inky.update(elapsed_time, (pacman_row, pacman_col))
 
 
     def __new_scene_container(self) -> PixelImage:

@@ -6,8 +6,8 @@ from src.enums import Direction
 
 class LivingEntity(Entity):
 
-    MIN_DISTANCE = 5
-    SPEED = 1
+    MIN_DISTANCE: int = 5
+    SPEED: int = 1
 
     def __init__(
         self,
