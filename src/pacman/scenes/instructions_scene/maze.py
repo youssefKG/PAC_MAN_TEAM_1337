@@ -1,12 +1,7 @@
 from src.mazegenerator import MazeGenerator
 from src.core import PixelImage, Engine, ImageType, GridImage, RgbColors, Vector2
-from enum import Enum
+from .cell import Cell
 
-class Wall(Enum):
-    NORTH = 0
-    EAST = 1
-    SOUTH = 2
-    WEST = 3
 
 class Maze:
     def __init__(
@@ -34,6 +29,7 @@ class Maze:
         self.__cell_size = self.__cell_border_size * 2 + self.__cell_content_size
         self.__maze: PixelImage = self.__new_maze()
         self.__cells_42: list[tuple[int, int]] = self._cells_42()
+        self.__cells: list[list[Cell]] = self.__new_cells()
 
     def __new_maze_background(self) -> PixelImage:
         maze_background: PixelImage = self.__engine.new_image(
@@ -45,30 +41,27 @@ class Maze:
         maze_background.set_background_color(RgbColors.TRANSPARENT_GREEN)
         return maze_background
 
-    @property
-    def cell_size(self) -> int:
-        return self.__cell_border_size * 2 + self.__cell_content_size
 
-    @property
-    def cell_content_size(self) -> int:
-        return self.__cell_content_size
-
-    @property
-    def maze(self) -> PixelImage:
-        return self.__maze
-
-    @property
-    def cell_border_size(self) -> int:
-        return self.__cell_border_size
-
-    @property
-    def vertical_cells(self) -> int:
-        return self.__vertical_cells
-
-
-    @property
-    def horizontal_cells(self) -> int: 
-        return self.__horizontal_cells
+    def __new_cells(self) -> list[list[Cell]]:
+        cells: list[list[Cell]] = list()
+        for row, hex_row in enumerate(self.__maze_generator.maze):
+            cells_row: list[Cell] = list()
+            for col,  hex_num in enumerate(hex_row):
+                cell: Cell = Cell(
+                    hex_num=hex_num, 
+                    cell_size=self.__cell_size,
+                    cell_border_size=self.__cell_border_size,
+                    cell_content_size=self.__cell_content_size,
+                    maze_img=self.__maze,
+                    is_cell_42=(row, col) in self.__cells_42,
+                    row=row,
+                    col=col,
+                    total_rows=self.__vertical_cells,
+                    total_cols=self.__horizontal_cells
+              )
+                cells_row.append(cell)
+            cells.append(cells_row)
+        return cells
 
     def __new_maze(self) -> PixelImage:
         width: int = (self.__cell_border_size * 2 + self.__cell_content_size) * self.__horizontal_cells
@@ -102,9 +95,9 @@ class Maze:
         return int(self.__maze_background.height / self.__vertical_cells)
 
     def draw(self) -> None:
-        for row, cells_row in enumerate(self.__maze_generator.maze):
-            for col, cell_hexa in enumerate(cells_row):
-                self.__draw_cell(cell_hexa, row, col)
+        for cells_row in self.__cells:
+            for cell in cells_row:
+                cell.draw()
 
     def has_border(self, cell_hexa: int, direction: int) -> bool:
         return (cell_hexa & (1 << direction)) != 0
@@ -117,75 +110,6 @@ class Maze:
     @property
     def position(self) -> Vector2:
         return self.__maze.position
-
-    def __draw_cell(self, cell_hexa: int, row: int, col: int) -> None:
-        north: bool = self.has_border(cell_hexa, 0)
-        east: bool  = self.has_border(cell_hexa, 1)
-        south: bool = self.has_border(cell_hexa, 2)
-        west: bool = self.has_border(cell_hexa, 3)
-        start_x: int
-        start_y: int
-        end_x: int
-        end_y: int
-        cell_size: int = (self.__cell_border_size * 2) + self.__cell_content_size 
-        if north:
-            start_x = col * cell_size - self.__cell_border_size 
-            start_y = row * cell_size - self.__cell_border_size
-            end_x = start_x + cell_size + (self.__cell_border_size * 2)
-            end_y = start_y + (self.__cell_border_size * 2)
-            if col == 0:
-                start_x += self.__cell_border_size
-            if row == 0:
-                start_y += self.__cell_border_size
-            if col == self.__horizontal_cells - 1:
-                end_x -= self.__cell_border_size
-            self.__maze.np_put_pixel(start_x, end_x, start_y, end_y, RgbColors.GREEN)
-
-        if east:
-            start_x = col * cell_size + self.__cell_border_size + self.__cell_content_size 
-            start_y = row * cell_size - self.__cell_border_size
-            end_x = start_x + (self.__cell_border_size * 2)
-            end_y = start_y + cell_size + (self.__cell_border_size * 2)
-            if col == self.__horizontal_cells - 1:
-                end_x -= self.__cell_border_size
-            if row == 0:
-                start_y += self.__cell_border_size
-            if row == self.__vertical_cells - 1:
-                end_y -= self.__cell_border_size
-            self.__maze.np_put_pixel(start_x, end_x, start_y, end_y, RgbColors.GREEN)
-
-        if south:
-            start_x = col * cell_size
-            start_y = row * cell_size + self.__cell_content_size + self.__cell_border_size
-            end_x = start_x + cell_size
-            end_y = start_y + (self.__cell_border_size * 2)
-            if row == self.__vertical_cells - 1:
-                end_y -= self.__cell_border_size
-            if col == 0:
-                start_x += self.__cell_border_size
-            if col == self.__horizontal_cells -1:
-                end_x -= self.__cell_border_size
-
-            self.__maze.np_put_pixel(start_x, end_x, start_y, end_y, RgbColors.GREEN)
-        if west:
-            start_x = col * cell_size - self.__cell_border_size
-            start_y = row * cell_size - self.__cell_border_size
-            end_x = start_x + (self.__cell_border_size * 2)
-            end_y = start_y + cell_size + (self.__cell_border_size * 2)
-            if col == 0:
-                start_x += self.__cell_border_size
-            if row == 0:
-               start_y += self.__cell_border_size 
-            if row == self.__vertical_cells - 1:
-                end_y -= self.__cell_border_size
-            self.__maze.np_put_pixel(start_x, end_x, start_y, end_y, RgbColors.GREEN)
-
-        if (row, col) in self.__cells_42:
-            start_x = col * cell_size + self.__cell_border_size
-            end_x = start_x + self.__cell_content_size
-            start_y = row * cell_size + self.__cell_border_size
-            end_y = start_y + self.__cell_content_size
-            self.__maze.np_put_pixel(start_x, end_x, start_y, end_y, RgbColors.WHITE)
 
     @property
     def cells_42(self) -> list[tuple[int, int]]:
@@ -219,4 +143,33 @@ class Maze:
         for i in range(x + 4, x + 7):
             cells_42.append((y + 4,i))
         return cells_42
+
+    @property
+    def cell_size(self) -> int:
+        return self.__cell_border_size * 2 + self.__cell_content_size
+
+    @property
+    def cell_content_size(self) -> int:
+        return self.__cell_content_size
+
+    @property
+    def maze(self) -> PixelImage:
+        return self.__maze
+
+    @property
+    def cell_border_size(self) -> int:
+        return self.__cell_border_size
+
+    @property
+    def vertical_cells(self) -> int:
+        return self.__vertical_cells
+
+
+    @property
+    def horizontal_cells(self) -> int: 
+        return self.__horizontal_cells
+
+    @property
+    def cells(self) -> list[list[Cell]]:
+        return self.__cells
 

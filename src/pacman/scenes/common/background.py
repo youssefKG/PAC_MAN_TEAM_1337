@@ -1,7 +1,7 @@
 from src.core import Engine, ImageType, PngImage, Vector2, RgbColors
 import random
 
-TOTAL_SPIRITS = 0
+TOTAL_SPIRITS = 40
 
 class Background:
     def __init__(self, engine: Engine) -> None:
@@ -77,21 +77,19 @@ class Background:
 
 
     def update(self, elapsed_time: float) -> None:
-        pass
-
-        # for idx, spirit in enumerate(self.__boucing_spirits):
-        #     if (spirit.position == self.__velocity[idx]):
-        #         self.__velocity[idx].x = random.randrange(-self.__window_width, self.__window_width)
-        #     if spirit.position.y + spirit.height >= self.__window_height or spirit.position.y <= 0:
-        #         self.__velocity[idx].y = -self.__velocity[idx].y
-        #     if spirit.position.x + spirit.width >= self.__window_width or spirit.position.x <= 0:
-        #         self.__velocity[idx].x = -self.__velocity[idx].x
-        #     spirit.move_to(
-        #         target=self.__velocity[idx],
-        #         dt=elapsed_time,
-        #         speed_per_frame_unit=100
-        #     )
-        #     spirit.update(elapsed_time)
+        for idx, spirit in enumerate(self.__boucing_spirits):
+            if (spirit.position == self.__velocity[idx]):
+                self.__velocity[idx].x = random.randrange(-self.__window_width, self.__window_width)
+            if spirit.position.y + spirit.height >= self.__window_height or spirit.position.y <= 0:
+                self.__velocity[idx].y = -self.__velocity[idx].y
+            if spirit.position.x + spirit.width >= self.__window_width or spirit.position.x <= 0:
+                self.__velocity[idx].x = -self.__velocity[idx].x
+            spirit.move_to(
+                target=self.__velocity[idx],
+                dt=elapsed_time,
+                speed_per_frame_unit=100
+            )
+            spirit.update(elapsed_time)
 
     def mount(self) -> None:
         self.__background_image.mount()

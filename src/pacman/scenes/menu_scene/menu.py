@@ -54,6 +54,7 @@ class MenuButton:
         self.__type: MenuButtonType = type
         self.__is_visible: bool = is_visible
         self.__title: str = title
+        self.__parent: PixelImage = parent
         self.__button_container: GridImage = (
                 self.__engine.new_image(
                     width=width,
@@ -87,7 +88,7 @@ class MenuButton:
             self.__engine.new_text(
                 text=self.__title,
                 lettere_spacing=2,
-                font_size=18,
+                font_size=int(self.__button_background.width * 0.05),
                 color=RgbColors.WHITE).to_center(),
                 position=(.5, .5)
         )

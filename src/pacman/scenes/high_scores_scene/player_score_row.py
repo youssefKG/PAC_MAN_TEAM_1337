@@ -35,7 +35,7 @@ class PlayerScoreRow:
         self.__background_image.add_text(
             text=self.__engine.new_text(
                 text=self.__player_score.name,
-                font_size=20,
+                font_size=int(self.__background_image.height * 0.3),
                 lettere_spacing=1,
                 color=RgbColors.WHITE,
 
@@ -45,7 +45,7 @@ class PlayerScoreRow:
         self.__background_image.add_text(
             text=self.__engine.new_text(
                 text=str(self.__player_score.points),
-                font_size=20,
+                font_size=int(self.__background_image.height * 0.3),
                 lettere_spacing=4,
                 color=RgbColors.WHITE,
 
@@ -142,7 +142,7 @@ class PlayerScoreRow:
                 rank_image.add_text(
                         text=self.__engine.new_text(
                             text=str(self.__rank + 1),
-                            font_size=30,
+                            font_size=int(rank_image.height * 0.4),
                             lettere_spacing=1,
                             color=RgbColors.WHITE
                         ).to_center(),

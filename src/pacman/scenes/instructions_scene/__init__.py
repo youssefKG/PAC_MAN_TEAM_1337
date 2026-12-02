@@ -12,13 +12,12 @@ from .pacgum import Pacgum
 
 from dataclasses import dataclass, field
 from src.mazegenerator import MazeGenerator
-from time import sleep
 
 from .maze import Maze
 from .guide import Guide
 
-VERTICAL_CELLS = 8
-HORIZONTAL_CELLS = 8
+VERTICAL_CELLS = 14
+HORIZONTAL_CELLS = 14
 import random
 
 class TutorialStep(Enum):

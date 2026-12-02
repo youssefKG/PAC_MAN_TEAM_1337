@@ -43,4 +43,3 @@ class Entity(ABC):
     @property
     def size(self) -> int:
         return self._size
-

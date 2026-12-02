@@ -72,7 +72,7 @@ class LeaderBoardTable:
         self.__leaderboard_panel.add_text(
             text=self.__engine.new_text(
                     text="LEADERBOARD",
-                    font_size=24,
+                    font_size=int(self.__leaderboard_panel.width * 0.03),
                     lettere_spacing=4,
                     color=RgbColors.WHITE,
             )

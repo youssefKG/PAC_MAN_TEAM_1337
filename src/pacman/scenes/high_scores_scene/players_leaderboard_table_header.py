@@ -21,7 +21,7 @@ class PlayersLeaderboardTableHeader:
             text=self.__engine.new_text(
                 text="RANK",
                 color=RgbColors.WHITE,
-                font_size=20,
+                font_size=int(self.__players_score_table_header_background.height * .3),
                 lettere_spacing=3
             )
             .center_y(),
@@ -31,7 +31,7 @@ class PlayersLeaderboardTableHeader:
             text=self.__engine.new_text(
                 text="NAMES",
                 color=RgbColors.WHITE,
-                font_size=20,
+                font_size=int(self.__players_score_table_header_background.height * .3),
                 lettere_spacing=3
             )
             .center_y(),
@@ -41,7 +41,7 @@ class PlayersLeaderboardTableHeader:
             text=self.__engine.new_text(
                 text="POINTS",
                 color=RgbColors.WHITE,
-                font_size=20,
+                font_size=int(self.__players_score_table_header_background.height * .3),
                 lettere_spacing=3
             )
             .center_y(),
