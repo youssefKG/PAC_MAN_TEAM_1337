@@ -28,7 +28,9 @@ class ImageFactory:
             total_cols: int = 1,
             total_rows: int = 1,
             position: tuple[int | float, int | float] | None = None,
-            is_visible:bool = True
+            is_visible:bool = True,
+            reverse: bool = False
+            
        ) -> FrameImage | GridImage | PngImage | PixelImage:
         match image_type: 
             case ImageType.FRAME_IMAGE:
@@ -41,7 +43,8 @@ class ImageFactory:
                             path=path,
                             time_per_frame=time_per_frame,
                             position=position,
-                            is_visible=is_visible
+                            is_visible=is_visible,
+                            reverse=reverse
                     )
             case ImageType.PIXEL_IMAGE:
                 return PixelImage(

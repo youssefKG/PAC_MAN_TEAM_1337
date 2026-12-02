@@ -83,7 +83,7 @@ class Blinky(__Ghost):
         speed: int=90,
         maze: Maze,
     ) -> None:
-        self._path = "src/assests/frames/blinky.png"
+        self._path: str = "src/assests/frames/blinky.png"
         super().__init__(
             engine=engine,
             parent=parent,
@@ -112,7 +112,7 @@ class Pinky(__Ghost):
         speed: int=90,
         maze: Maze,
     ) -> None:
-        self._path = "src/assests/frames/pinky.png"
+        self._path: str = "src/assests/frames/pinky.png"
         super().__init__(
             engine=engine,
             parent=parent,

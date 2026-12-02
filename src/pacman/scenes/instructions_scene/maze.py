@@ -76,8 +76,8 @@ class Maze:
 
     def __new_maze_wrapper(self) -> GridImage:
         max_cells: int = max(self.__vertical_cells, self.__horizontal_cells)
-        width = int ((self.__parent.height * .5) / max_cells) * self.__horizontal_cells
-        height = int ((self.__parent.height * .5) / max_cells) * self.__vertical_cells
+        width = int ((self.__parent.height * .8) / max_cells) * self.__horizontal_cells
+        height = int ((self.__parent.height * .8) / max_cells) * self.__vertical_cells
         return self.__engine.new_image(
             image_type=ImageType.GRID_IMAGE,
             width=width,

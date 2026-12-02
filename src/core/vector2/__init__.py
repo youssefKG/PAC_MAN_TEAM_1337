@@ -2,6 +2,7 @@ from typing import override
 import math
 
 class Vector2:
+    __slots__: tuple[str, str] = ("__x", "__y")
     def __init__(self, /, *, x: float, y: float) -> None:
         self.__x: float = x
         self.__y: float = y

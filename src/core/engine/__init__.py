@@ -86,7 +86,8 @@ class Engine:
             total_cols: int = 1,
             total_rows: int = 1,
             position: tuple[int | float, int | float] | None=None,
-            is_visible: bool = True
+            is_visible: bool = True,
+            reverse: bool = False,
         ) -> PixelImage:
         ...
 
@@ -106,7 +107,8 @@ class Engine:
             total_cols: int = 1,
             total_rows: int = 1,
             position: tuple[int | float, int | float] | None=None,
-            is_visible: bool = True
+            is_visible: bool = True,
+            reverse: bool = False
         ) -> GridImage:
         ...
 
@@ -126,7 +128,8 @@ class Engine:
             total_cols: int = 1,
             total_rows: int = 1,
             position: tuple[int | float, int | float] | None=None,
-            is_visible: bool = True
+            is_visible: bool = True,
+            reverse: bool = False
         ) -> PngImage:
         ...
 
@@ -146,7 +149,8 @@ class Engine:
             total_cols: int = 1,
             total_rows: int = 1,
             position: tuple[int | float, int | float] | None=None,
-            is_visible: bool = True
+            is_visible: bool = True,
+            reverse: bool=False
         ) -> FrameImage:
         ...
 
@@ -165,7 +169,8 @@ class Engine:
             total_cols: int = 1,
             total_rows: int = 1,
             position: tuple[int | float, int | float] | None=None,
-            is_visible: bool = True
+            is_visible: bool = True,
+            reverse: bool=False
         ) -> PixelImage | GridImage | FrameImage | PngImage:
         return self.__image_factory(
             width=width,
@@ -179,7 +184,8 @@ class Engine:
             col=col,
             row=row,
             position=position,
-            is_visible=is_visible
+            is_visible=is_visible,
+            reverse=reverse,
         )
 
     def new_text(
@@ -198,7 +204,7 @@ class Engine:
                 font_size=font_size,
                 lettere_spacing=lettere_spacing,
                 color=color,
-                line_spacing=line_spacing
+                line_spacing=line_spacing,
             )
 
     def set_window_to_monitor_size(self) -> None:

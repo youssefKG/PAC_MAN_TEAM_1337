@@ -24,7 +24,8 @@ class FrameImage(BaseImage):
         time_per_frame: float,
         position: tuple[int | float, int | float] | None,
         frames:  int = 1,
-        is_visible: bool
+        is_visible: bool,
+        reverse: bool=False
     ) -> None:
         super().__init__(
             renderer=renderer,
@@ -41,6 +42,7 @@ class FrameImage(BaseImage):
         self.__current_frame_idx: int = 0
         self.__time_per_frame: float = time_per_frame
         self.__has_been_on_screen: bool = False
+        self.__reverse: bool = reverse
 
 
     @override
@@ -52,10 +54,14 @@ class FrameImage(BaseImage):
             width=self._width,
             height=self._height
         )
+        if self.__reverse:
+            self.__frames_image.reverse()
         return self
 
     @override
     def mount(self) -> None:
+        self.__current_frame_idx = 0
+        self.__time_passed = self.__time_per_frame
         if not self.__has_been_on_screen:
             for idx, frame_image in enumerate(self.__frames_image):
                 if idx != 0 or not self._is_visible:

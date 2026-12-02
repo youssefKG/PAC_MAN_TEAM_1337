@@ -1,6 +1,6 @@
 from typing import override
 from .entities import Entity
-from src.core import Engine, FrameImage, ImageType, PngImage, PixelImage, Vector2
+from src.core import Engine, ImageType, PngImage, PixelImage, Vector2
 from .maze import Maze
 
 class Pacgum(Entity):
