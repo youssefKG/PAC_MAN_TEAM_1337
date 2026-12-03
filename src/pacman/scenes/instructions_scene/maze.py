@@ -9,34 +9,35 @@ class Maze:
         engine: Engine,
         maze_generator: MazeGenerator,
         parent: PixelImage,
-        vertical_cells: int,
-        horizontal_cells: int,
+        total_rows: int,
+        total_cols: int,
         size: float | int = .7
     ) -> None:
         self.__maze_generator: MazeGenerator = maze_generator
         self.__parent: PixelImage = parent
         self.__engine: Engine = engine
-        self.__vertical_cells: int = vertical_cells
-        self.__horizontal_cells: int =  horizontal_cells
+        self.__total_rows: int = total_rows
+        self.__total_cols: int =  total_cols
         self.__maze_wrapper: GridImage = self.__new_maze_wrapper()
         self.__maze_background: PixelImage = self.__new_maze_background()
         self.__cell_size: int = self.__cell_dimension
-        self.__cell_border_size: int = int(self.__cell_size * 0.10)
-        self.__cell_content_size: int = self.__cell_size - (
+        self.__cell_border_size: int = int(self.__cell_size * 0.1)
+        self.__size: int | float = size
+        self.__cell_content_size = self.__cell_size - (
             self.__cell_border_size * 2
         )
-        self.__size: int | float = size
         self.__cell_size = self.__cell_border_size * 2 + self.__cell_content_size
+        self.__cell_border_size = self.__cell_size - self.__cell_content_size  - self.__cell_border_size
         self.__maze: PixelImage = self.__new_maze()
         self.__cells_42: list[tuple[int, int]] = self._cells_42()
         self.__cells: list[list[Cell]] = self.__new_cells()
 
     def __new_maze_background(self) -> PixelImage:
         maze_background: PixelImage = self.__engine.new_image(
-                width=.76,
-                height=.75,
-                image_type=ImageType.PIXEL_IMAGE,
-                position=(.493, .5)
+            width=.76,
+            height=.75,
+            image_type=ImageType.PIXEL_IMAGE,
+            position=(.493, .5)
         ).set_parent(self.__maze_wrapper).to_center().create()
         maze_background.set_background_color(RgbColors.TRANSPARENT_GREEN)
         return maze_background
@@ -56,16 +57,16 @@ class Maze:
                     is_cell_42=(row, col) in self.__cells_42,
                     row=row,
                     col=col,
-                    total_rows=self.__vertical_cells,
-                    total_cols=self.__horizontal_cells
+                    total_rows=self.__total_rows,
+                    total_cols=self.__total_cols
               )
                 cells_row.append(cell)
             cells.append(cells_row)
         return cells
 
     def __new_maze(self) -> PixelImage:
-        width: int = (self.__cell_border_size * 2 + self.__cell_content_size) * self.__horizontal_cells
-        height: int = (self.__cell_border_size * 2 + self.__cell_content_size) * self.__vertical_cells
+        width: int = (self.__cell_border_size * 2 + self.__cell_content_size) * self.__total_cols
+        height: int = (self.__cell_border_size * 2 + self.__cell_content_size) * self.__total_rows
         maze: PixelImage = self.__engine.new_image(
             image_type=ImageType.PIXEL_IMAGE,
             width=width,
@@ -75,9 +76,10 @@ class Maze:
         return maze
 
     def __new_maze_wrapper(self) -> GridImage:
-        max_cells: int = max(self.__vertical_cells, self.__horizontal_cells)
-        width = int ((self.__parent.height * .8) / max_cells) * self.__horizontal_cells
-        height = int ((self.__parent.height * .8) / max_cells) * self.__vertical_cells
+        max_cells: int = max(self.__total_cols, self.__total_rows)
+        size: int = min(self.__parent.height, self.__parent.width)
+        width = int ((size * .8) / max_cells) * self.__total_cols
+        height = int ((size * .8) / max_cells) * self.__total_rows
         return self.__engine.new_image(
             image_type=ImageType.GRID_IMAGE,
             width=width,
@@ -92,7 +94,9 @@ class Maze:
 
     @property
     def __cell_dimension(self) -> int:
-        return int(self.__maze_background.height / self.__vertical_cells)
+        min_size: int = min(self.__maze_background.width, self.__maze_background.height)
+        max_cell: int = max(self.__total_rows, self.__total_rows)
+        return int(min_size / max_cell)
 
     def draw(self) -> None:
         for cells_row in self.__cells:
@@ -117,10 +121,10 @@ class Maze:
 
     def _cells_42(self) -> list[tuple[int, int]]:
         """Draw a “42” pattern in the maze for decoration."""
-        if self.__vertical_cells < 10 or self.__horizontal_cells < 10:
+        if self.__total_rows < 10 or self.__total_cols < 10:
             return list()
-        y = int(((self.__vertical_cells) / 2) - 3)
-        x = int(((self.__horizontal_cells) / 2) - 4)
+        y = int(((self.__total_rows) / 2) - 3)
+        x = int(((self.__total_cols) / 2) - 4)
         cells_42: list[tuple[int, int]] = list()
 
         for i in range(y, y + 3):
@@ -161,15 +165,16 @@ class Maze:
         return self.__cell_border_size
 
     @property
-    def vertical_cells(self) -> int:
-        return self.__vertical_cells
-
-
-    @property
-    def horizontal_cells(self) -> int: 
-        return self.__horizontal_cells
-
-    @property
     def cells(self) -> list[list[Cell]]:
         return self.__cells
 
+    @property
+    def total_rows(self) -> int:
+        return self.__total_rows
+
+    @property
+    def total_cols(self) -> int:
+        return self.__total_cols
+
+    def x_y_to_col_row(self, x: int, y: int) -> tuple[int, int]:
+        return int(x / self.__cell_size), int(y / self.__cell_size)

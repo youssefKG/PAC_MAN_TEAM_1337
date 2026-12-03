@@ -55,7 +55,7 @@ class Clyde(__Ghost):
         speed: int=90,
         maze: Maze,
     ) -> None:
-        self._path = "src/assests/frames/clyde.png"
+        self._path: str = "src/assests/frames/clyde.png"
         super().__init__(
             engine=engine,
             parent=parent,

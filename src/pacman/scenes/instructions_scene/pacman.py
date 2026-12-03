@@ -1,10 +1,11 @@
+import math
 from typing import override
-from functools import lru_cache
+
 from src.core import Engine, FrameImage, ImageType, PixelImage, PngImage, Vector2
+
 from .entities import Entity, Direction
 from .maze import Maze
 from .cell import Cell
-import math
 
 TOTAL_PARTICLES = 40
 
@@ -17,7 +18,7 @@ class Pacman(Entity):
         parent: PixelImage | PngImage,
         position: tuple[int, int],
         size: int,
-        speed: int=80,
+        speed: int=380,
         maze: Maze,
     ) -> None:
         super().__init__(
@@ -32,38 +33,31 @@ class Pacman(Entity):
         self._pacman: FrameImage = self.__right_pacman
         self.__direction: Direction | None = None
         self.__maze = maze
-        self.__speed: int = self.__maze.cell_size
+        self.__velocity: int = self.__maze.cell_size
         self.__next_direction: Direction | None = None
-        self.__cell_size_on_switch_direction = self.__maze.cell_size * .15
 
-
-    def update(self, elapsed_time: float) -> None:
-        step: int = int(max(1, ((self.__maze.cell_size)) * elapsed_time) + 3)
-        pacman_position = int(self._pacman.position.x - self._parent.position.x), int(self._pacman.position.y - self._parent.position.y)
-        x, y = pacman_position
-        col, row = self.__get_row_col(x, y)
+    def update(self, dt: float) -> None:
+        velocity: int = self.__maze.cell_size * 2
+        step: int = int(max(1, int(velocity * dt)))
+        pacman_x, pacman_y = self.pacman_position_on_maze
+        col, row = self.__maze.x_y_to_col_row(pacman_x, pacman_y)
         cell: Cell = self.__maze.cells[row][col]
-        self.__can_switch_direction(pacman_position, cell)
+        self.__can_switch_direction((pacman_x, pacman_y), cell)
         match self.__direction:
             case Direction.UP:
-                self.__move_up(step, pacman_position, cell)
+                self.__move_up(step, (pacman_x, pacman_y), cell)
             case Direction.DOWN:
-                self.__move_down(step, pacman_position, cell)
+                self.__move_down(step, (pacman_x, pacman_y), cell)
             case Direction.LEFT:
-                self.__move_left(step, pacman_position, cell)
+                self.__move_left(step, (pacman_x, pacman_y), cell)
             case Direction.RIGHT:
-                self.__move_right(step, pacman_position, cell)
+                self.__move_right(step, (pacman_x, pacman_y), cell)
             case None:
                 ...
-        self._pacman.update(elapsed_time)
+        self._pacman.update(dt)
 
     def change_direction(self, new_direction: Direction) -> None:
         self.__next_direction = new_direction
-
-
-    @lru_cache(maxsize=128)
-    def __get_row_col(self, x: int, y: int) -> tuple[int, int]:
-        return int(x / self.__maze.cell_size), int(y / self.__maze.cell_size)
 
     def __can_switch_direction(self, pacman_position: tuple[int, int], cell: Cell) -> None:
         x, y = pacman_position
@@ -81,69 +75,54 @@ class Pacman(Entity):
                 has_border = cell.south
         if has_border:
             return
+        wall_distance: float = math.dist((x, y), (cell.x + self.__maze.cell_border_size, cell.y + self.__maze.cell_border_size))
         if (
             (self.__direction in (Direction.UP, Direction.DOWN) and self.__next_direction in (Direction.UP, Direction.DOWN))
             or (self.__direction in (Direction.LEFT, Direction.RIGHT) and self.__next_direction in (Direction.LEFT, Direction.RIGHT))
+            or wall_distance == 0.
         ):
-            self.__change_pacman_direction()
             self.__direction = self.__next_direction
-        else:
-            distance: float = math.dist(
-                (x, y),
-                (
-                    cell.x + self.__maze.cell_border_size,
-                    cell.y + self.__maze.cell_border_size
-                )
-            )
-            if distance == .0:
-                    self.__change_pacman_direction()
-                    self.__direction = self.__next_direction
+            self.__change_pacman_direction(self.__direction)
 
     def __move_up(self, step: int, pacman_position: tuple[int, int], cell: Cell) -> None:
         _, y = pacman_position
         north_wall_y = cell.y + self.__maze.cell_border_size
-
+        distance_to_wall: int = y - north_wall_y
         if cell.north:
-            step = max(0, min(step, y - north_wall_y))
-
+            step = max(0, min(step, distance_to_wall))
+        elif 0 < distance_to_wall < step and self.__next_direction != Direction.UP:
+            step = distance_to_wall
         self._pacman.position.y -= step
-
 
     def __move_down(self, step: int, pacman_position: tuple[int, int], cell: Cell) -> None:
         _, y = pacman_position
         south_wall_y = cell.y + self.__maze.cell_content_size + self.__maze.cell_border_size
-
+        distance_to_wall: int = south_wall_y - (y + self.__maze.cell_content_size)
         if cell.south:
-            step = max(0, min(step, south_wall_y - y - self._size))
-
+            step = max(0, min(step, distance_to_wall))
+        elif 0 < distance_to_wall < step and self.__next_direction != Direction.DOWN:
+            step = distance_to_wall
         self._pacman.position.y += step
-
 
     def __move_left(self, step: int, pacman_position: tuple[int, int], cell: Cell) -> None:
         x, _ = pacman_position
         west_wall_x = cell.x + self.__maze.cell_border_size
-
+        distance_to_wall = x - west_wall_x
         if cell.west:
-            step = max(0, min(step, x - west_wall_x))
-
+            step = max(0, min(step, distance_to_wall))
+        elif 0 < distance_to_wall < step and self.__next_direction != Direction.LEFT:
+            step = distance_to_wall
         self._pacman.position.x -= step
-
 
     def __move_right(self, step: int, pacman_position: tuple[int, int], cell: Cell) -> None:
         x, _ = pacman_position
         east_wall_x = cell.x + self.__maze.cell_content_size + self.__maze.cell_border_size
-
+        distance_to_wall: int = east_wall_x - (x + self._size)
         if cell.east:
-            step = max(0, min(step, east_wall_x - x - self._size))
-
+            step =  max(0, min(step, distance_to_wall))
+        elif 0 < distance_to_wall < step and self.__next_direction != Direction.RIGHT:
+            step = distance_to_wall
         self._pacman.position.x += step
-    @override
-    def position(self) -> Vector2:
-        return self._pacman.position
-
-    @property
-    def direction(self) -> Direction | None:
-        return self.__direction
 
     def __new_pacman(self, path: str, reverse: bool=False) -> FrameImage:
         return self._engine.new_image(
@@ -157,10 +136,9 @@ class Pacman(Entity):
             reverse=reverse
         ).set_parent(self._parent).create()
 
-    def __change_pacman_direction(self) -> None:
-        if self.__next_direction == self.__direction:
-            return
-        match self.__next_direction:
+
+    def __change_pacman_direction(self, direction: Direction) -> None:
+        match direction:
             case Direction.DOWN:
                 pass
             case Direction.UP:
@@ -173,5 +151,15 @@ class Pacman(Entity):
                 self._pacman.unmount()
                 self._pacman = self.__right_pacman
                 self._pacman.mount()
-            case _:
-                ...
+
+    @override
+    def position(self) -> Vector2:
+        return self._pacman.position
+
+    @property
+    def pacman_position_on_maze(self) -> tuple[int, int]:
+        return int(self._pacman.position.x - self.__maze.position.x), int(self._pacman.position.y - self.__maze.position.y)
+
+    @property
+    def direction(self) -> Direction | None:
+        return self.__direction

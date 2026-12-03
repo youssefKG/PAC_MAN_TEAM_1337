@@ -16,8 +16,8 @@ from src.mazegenerator import MazeGenerator
 from .maze import Maze
 from .guide import Guide
 
-VERTICAL_CELLS = 14
-HORIZONTAL_CELLS = 14
+TOTAL_ROWS = 14
+TOTAL_COLS = 14
 import random
 
 class TutorialStep(Enum):
@@ -30,13 +30,14 @@ class TutorialStep(Enum):
     VICTORY = auto()
 
 
-@dataclass(frozen=False)
+@dataclass(frozen=False, slots=True)
 class _InstructionsState:
     eaten_gums_counter: int = 0
     tutorial_step: TutorialStep = TutorialStep.MOVEMENT
     pressed_movement_key_counter: int = 0
     pressed_keys: list[tuple[Key, Key]] = field(default_factory=lambda: list())
     is_maze_generated: bool = False
+    eaten_gums_row_col: list[tuple[int, int]] = field(default_factory=lambda: list())
 
 
 class InstructionsScene(BaseScene):
@@ -50,11 +51,11 @@ class InstructionsScene(BaseScene):
         self.__game_state_manager: GameStateManager = game_state_manager
         self.__window_width, self.__window_height = self._engine.window_dimension
         self.__scene_container: PixelImage = self.__new_scene_container()
-        self.__maze_generator: MazeGenerator = MazeGenerator(size=(HORIZONTAL_CELLS, VERTICAL_CELLS))
+        self.__maze_generator: MazeGenerator = MazeGenerator(size=(TOTAL_ROWS, TOTAL_COLS))
         self.__maze_guide_wrapper: PixelImage = self.__new_maze_guide_wrapper()
         self.__guide: Guide = Guide(engine=self._engine, parent=self.__maze_guide_wrapper)
         self.__maze: Maze = self.__new_maze()
-        self.__pacgums: list[Pacgum] = self.__new_gums()
+        self.__pacgums: list[Pacgum | None] = self.__new_gums()
         self.__state: _InstructionsState = _InstructionsState()
 
         # ************************ START LIVING ENTITIES *************************
@@ -84,21 +85,42 @@ class InstructionsScene(BaseScene):
         if self.__state.tutorial_step not in (TutorialStep.DEFEAT, TutorialStep.VICTORY):
             self.__pinky.update(elapsed_time)
             self.__pacman.update(elapsed_time)
-            self.__check_pacman_collision_with_pacgums(elapsed_time)
+            self.__check_pacman_collision_with_pacgums()
         else:
             if self.__state.tutorial_step == TutorialStep.VICTORY:
                 pass
             elif self.__state.tutorial_step == TutorialStep.DEFEAT:
                 pass
 
-    def __check_pacman_collision_with_pacgums(self, elapsed_time: float) -> None:
-        for idx, gum in enumerate(self.__pacgums.copy()):
-            if self.__pacman.is_collide(gum):
-                gum.delete()
-                del self.__pacgums[idx]
+    def __check_pacman_collision_with_pacgums(self) -> None:
+        pacman_x, pacman_y = self.__pacman.pacman_position_on_maze
+        pacman_col, pacman_row = self.__maze.x_y_to_col_row(pacman_x, pacman_y)
+        pacman_direction: Direction | None = self.__pacman.direction
+        pac_gum: Pacgum | None
+        match pacman_direction:
+            case Direction.UP if pacman_col != 0 and (pacman_row, pacman_col) not in self.__state.eaten_gums_row_col:
+                pac_gum = self.__pacgums[pacman_row * self.__maze.total_rows + pacman_col - 1]
+                if pac_gum is not None and self.__pacman.is_collide(pac_gum):
+                    pac_gum.delete()
+                    self.__state.eaten_gums_row_col.append((pacman_row, pacman_col))
+            case Direction.DOWN if pacman_col != self.__maze.total_cols - 1 and (pacman_row, pacman_col) not in self.__state.eaten_gums_row_col:
+                pac_gum = self.__pacgums[pacman_row * self.__maze.total_rows + pacman_col + 1]
+                if pac_gum is not None and self.__pacman.is_collide(pac_gum):
+                    pac_gum.delete()
+                    self.__state.eaten_gums_row_col.append((pacman_row, pacman_col))
 
-            else:
-                gum.update(elapsed_time)
+            case Direction.LEFT if pacman_row != 0 and (pacman_row, pacman_col) not in self.__state.eaten_gums_row_col:
+                pac_gum = self.__pacgums[(pacman_row + 1) * self.__maze.total_rows + pacman_col]
+                if pac_gum is not None and self.__pacman.is_collide(pac_gum):
+                    pac_gum.delete()
+                    self.__state.eaten_gums_row_col.append((pacman_row, pacman_col))
+            case Direction.RIGHT if pacman_row != self.__maze.total_rows - 1 and (pacman_row, pacman_col) not in self.__state.eaten_gums_row_col:
+                pac_gum = self.__pacgums[pacman_row * self.__maze.total_rows + pacman_col]
+                if pac_gum is not None and self.__pacman.is_collide(pac_gum):
+                    pac_gum.delete()
+                    self.__state.eaten_gums_row_col.append((pacman_row, pacman_col))
+            case _:
+                pass
 
     def __get_position(self, row: int, col: int) -> tuple[int, int]:
         return (
@@ -159,20 +181,22 @@ class InstructionsScene(BaseScene):
     # **************************** END EVENTS ********************
 
     # ************** START SCENE INSTRUCTIONS COMPONENTS ********************
-    def __new_gums(self) -> list[Pacgum]:
-        return [
-            self.__new_super_pacgum(col, row)
-            for col in range(VERTICAL_CELLS)
-            for row in range(HORIZONTAL_CELLS) if (col, row) not in self.__maze.cells_42 and (row, col) != (0, 0)
-        ]
+    def __new_gums(self) -> list[Pacgum | None]:
+        pac_gums: list[Pacgum | None] = list()
+        for row in range(TOTAL_ROWS):
+            for col in range(TOTAL_COLS):
+                gum: Pacgum | None = self.__new_super_pacgum(row, col) if (row, col) not in self.__maze.cells_42  else None
+                pac_gums.append(gum)
+        return pac_gums
+
 
     def __new_maze(self) -> Maze:
         return Maze(
             engine=self._engine,
             maze_generator=self.__maze_generator,
             parent=self.__maze_guide_wrapper,
-            vertical_cells=VERTICAL_CELLS,
-            horizontal_cells=HORIZONTAL_CELLS,
+            total_cols=TOTAL_COLS,
+            total_rows=TOTAL_ROWS,
         )
 
     def __new_maze_guide_wrapper(self) -> PixelImage:
