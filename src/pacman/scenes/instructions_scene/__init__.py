@@ -102,8 +102,8 @@ class InstructionsScene(BaseScene):
 
     def __get_position(self, row: int, col: int) -> tuple[int, int]:
         return (
-            self.__maze.cells[row][col].x,
-            self.__maze.cells[row][col].y
+            self.__maze.cells[row][col].x + self.__maze.cell_border_size,
+            self.__maze.cells[row][col].y + self.__maze.cell_border_size
         )
 
     # **************************** START EVENTS ********************

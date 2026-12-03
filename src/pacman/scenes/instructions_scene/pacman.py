@@ -38,7 +38,7 @@ class Pacman(Entity):
 
 
     def update(self, elapsed_time: float) -> None:
-        step: int = int(max(1, ((self.__maze.cell_size)) * elapsed_time) + 1)
+        step: int = int(max(1, ((self.__maze.cell_size)) * elapsed_time) + 3)
         pacman_position = int(self._pacman.position.x - self._parent.position.x), int(self._pacman.position.y - self._parent.position.y)
         x, y = pacman_position
         col, row = self.__get_row_col(x, y)
@@ -88,11 +88,16 @@ class Pacman(Entity):
             self.__change_pacman_direction()
             self.__direction = self.__next_direction
         else:
-            distance: float = math.dist((x, y), (cell.x, cell.y))
-            if distance <= self.__cell_size_on_switch_direction:
+            distance: float = math.dist(
+                (x, y),
+                (
+                    cell.x + self.__maze.cell_border_size,
+                    cell.y + self.__maze.cell_border_size
+                )
+            )
+            if distance == .0:
                     self.__change_pacman_direction()
                     self.__direction = self.__next_direction
-                    self._pacman.position.add(x=cell.x - x, y=cell.y - y)
 
     def __move_up(self, step: int, pacman_position: tuple[int, int], cell: Cell) -> None:
         _, y = pacman_position
