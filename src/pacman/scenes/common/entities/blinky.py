@@ -34,7 +34,7 @@ class Blinky(__Ghost):
     def update(
         self,
         elapsed_time: float,
-        pacman_position: Vector2
+        pacman_position: tuple[int, int]
     ) -> None:
 
         # TODO: make the step dynamic
