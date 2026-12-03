@@ -62,8 +62,8 @@ class __Ghost(LivingEntity):
 
         if self._direction is not None and len(directions) > 1:
             opposite_direction = Direction((self._direction.value + 2) % 4)
-            directions.remove(opposite_direction)
-
+            if opposite_direction in directions:
+                directions.remove(opposite_direction)
         return directions
 
     def _move_up(self, step: int, ghost_position: tuple[int, int], col: int, row: int) -> None:

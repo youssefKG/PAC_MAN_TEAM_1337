@@ -6,6 +6,7 @@ from src.pacman.scenes.common.maze import Maze
 from typing import override
 from src.enums import Direction
 
+
 class Blinky(__Ghost):
     def __init__(
         self,
@@ -97,6 +98,5 @@ class Blinky(__Ghost):
             y=cell_y - y
         )
 
-    
     def position(self) -> Vector2:
         return self._ghost.position

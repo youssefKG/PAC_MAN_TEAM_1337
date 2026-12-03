@@ -10,7 +10,7 @@ class Coin(Entity):
         /, *,
         engine: Engine,
         parent: PixelImage | PngImage,
-        position: tuple[int, int],
+        position: tuple[float, float],
         size: int,
     ) -> None:
         self._path: str = "src/assests/frames/coin.png"

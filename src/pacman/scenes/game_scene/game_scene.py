@@ -14,6 +14,7 @@ from src.pacman.scenes.common import Pacman, Pinky, Blinky, Clyde, Inky
 from src.enums import Direction
 from .coins import Coin
 from .heart import Heart
+from .game_container_panel import GameContainerPanel
 
 VERTICAL_CELLS = 16
 HORIZONTAL_CELLS = 16
@@ -26,29 +27,51 @@ class GameScene(BaseScene):
         self.__window_width, self.__window_height = self._engine.window_dimension
         self.__scene_container: PixelImage = self.__new_scene_container()
 
-
+        # self.__panel_wrapper: PixelImage = self.__new_panel_wrapper()
+        self.__panel: GameContainerPanel = GameContainerPanel(
+            engine=self._engine,
+            parent=self.__scene_container
+        )
 
         self.__maze_generator: MazeGenerator = MazeGenerator(
             size=(HORIZONTAL_CELLS, VERTICAL_CELLS)
         )
         self.__maze_generator.generate()
         self.__maze: Maze = self.__new_maze()
-        self.__maze.draw()
-
-        self.__pacman: Pacman = self.__new_pacman()
-        self.__pinky: Pinky = self.__new_pinky()
+        # self.__maze.draw()
+        #
+        # self.__pacman: Pacman = self.__new_pacman()
+        # self.__pinky: Pinky = self.__new_pinky()
         # self.__blinky: Blinky = self.__new_blinky()
         # self.__clyde: Clyde = self.__new_clyde()
         # self.__inky: Inky = self.__new_inky()
         
+        # self.__game_hud_wrapper = self.__new_container_panel_wrapper()
+        # self.__hud = self.__new_container_panel()
+
+
         # coin image
-        self.__coin_wrapper: PixelImage = self.__new_coin_wrapper()
-        self.__coin: Coin = self.__new_coin()
-        # heart image
-        self.__heart_wrapper: PixelImage = self.__new_heart_wrapper()
-        self.__heart: Heart = self.__new_heart()
+        # self.__coin_wrapper: PixelImage = self.__new_coin_wrapper()
+        # self.__coin: Coin = self.__new_coin()
+        # # heart image
+        # self.__heart_wrapper: PixelImage = self.__new_heart_wrapper()
+        # self.__heart: Heart = self.__new_heart()
 
         self.__set_events_to_events_container()
+
+    def __new_panel_wrapper(self) -> PixelImage:
+        return self._engine.new_image(
+            image_type=ImageType.PIXEL_IMAGE,
+            width=.99,
+            height=.1,
+            position=(.5, .1)
+        ).set_parent(self.__scene_container).to_center().create()
+
+    def __new_panel(self) -> GameContainerPanel:
+        return GameContainerPanel(
+            engine=self._engine,
+            parent=self.__scene_container
+        )
 
     @override
     def mount(self) -> None:
@@ -62,14 +85,16 @@ class GameScene(BaseScene):
 
     @override
     def update(self, elapsed_time: float) -> None:
-        self.__coin.update(elapsed_time)
-        self.__heart.update(elapsed_time)
-        self.__pacman.update(elapsed_time)
-        print("pacman position:", self.__pacman.position)
-        pacman_row, pacman_col = self.__pacman.pacman_cell
-
-        self.__pinky.update(elapsed_time, (pacman_row, pacman_col))
-        # self.__blinky.update(elapsed_time, (pacman_row, pacman_col))
+        print("hello")
+        self.__panel.update(elapsed_time)
+        # self.__coin.update(elapsed_time)
+        # self.__heart.update(elapsed_time)
+        # self.__pacman.update(elapsed_time)
+        # print("pacman position:", self.__pacman.position)
+        # pacman_row, pacman_col = self.__pacman.pacman_cell
+        #
+        # self.__pinky.update(elapsed_time, (pacman_row, pacman_col))
+        # # self.__blinky.update(elapsed_time, (pacman_row, pacman_col))
         # self.__clyde.update(elapsed_time, (pacman_row, pacman_col))
         # self.__inky.update(elapsed_time, (pacman_row, pacman_col))
 

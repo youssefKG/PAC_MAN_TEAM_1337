@@ -30,16 +30,17 @@ class Clyde(__Ghost):
         self._ghost = self._new_ghost()
 
     @override
-    def update(self, elapsed_time: float) -> None:
+    def update(self, elapsed_time: float, pacman_cell: tuple[int, int]) -> None:
 
         # TODO: make the step dynamic
+        pacman_row, pacman_col = pacman_cell
         step: int = int(self._maze.cell_size * elapsed_time) + 1
         ghost_position_in_maze = int(self._ghost.position.x - self._parent.position.x), int(self._ghost.position.y - self._parent.position.y)
         x, y = ghost_position_in_maze
         col = int(x / self._maze.cell_size)
         row = int(y / self._maze.cell_size)
 
-        self._can_switch_direction(ghost_position_in_maze, col, row)
+        self._can_switch_direction(ghost_position_in_maze, col, row, pacman_col, pacman_row)
         match self._direction:
             case Direction.UP:
                 self._move_up(step, ghost_position_in_maze, col, row)
@@ -61,38 +62,98 @@ class Clyde(__Ghost):
     def _can_switch_direction(
         self,
         ghost_position: tuple[int, int],
-        col: int,
-        row: int
+        ghost_col: int, ghost_row: int,
+        pacman_col: int, pacman_row: int
     ) -> None:
+        # HERE!!!! pacman check only neighbors cell if pacman inside them run shortest_path
+        # else move randomely in cell
         x, y = ghost_position
-        current_cell = (row, col)
-
-        if self._last_decision_cell == current_cell:
+        ghost_cell = (ghost_row, ghost_col)
+        pacman_cell = (pacman_row, pacman_col)
+        
+        if self._last_decision_cell == ghost_cell:
             return
 
-        directions = self._get_available_directions(row, col)
+        surrounding_cells = self.__surrounding_cells(ghost_row, ghost_col)
+        if pacman_cell not in surrounding_cells:
+            directions = self._get_available_directions(ghost_row, ghost_col)
+            if not directions:
+                return 
+            cell_x = ghost_col * self._maze.cell_size + self._maze.cell_border_size
+            cell_y = ghost_row * self._maze.cell_size + self._maze.cell_border_size
+            distance = math.dist((x, y), (cell_x, cell_y))
+            if distance > self._maze.cell_size * .2:
+                return
+            self._next_direction = random.choice(directions)
+            self._direction = self._next_direction
 
-        if not directions:
+            self._last_decision_cell = ghost_cell 
+            self._ghost.position.add(
+                x=cell_x - x,
+                y=cell_y - y
+            )
             return
 
-        cell_x = col * self._maze.cell_size + self._maze.cell_border_size
-        cell_y = row * self._maze.cell_size + self._maze.cell_border_size
-
-        distance = math.dist((x, y), (cell_x, cell_y))
-
-        if distance > self._maze.cell_size * 0.2:
-            return
-
-        self.__next_direction = random.choice(directions)
-        self._direction = self.__next_direction
-
-        self._last_decision_cell = current_cell
-
-        self._ghost.position.add(
-            x=cell_x - x,
-            y=cell_y - y
+        shortest_path: list[tuple[int, int]] = self.__get_shortest_path(
+            ghost_cell, pacman_cell
         )
+        if len(shortest_path) <= 2:
+            return
+        current_cell_row, current_cell_col = shortest_path[0]
+        next_cell_row, next_cell_col = shortest_path[1]
+        ghost_cell_x, ghost_cell_y = (
+            current_cell_col * self._maze.cell_size + self._maze.cell_border_size,
+            current_cell_row * self._maze.cell_size + self._maze.cell_border_size
+        )
+        distance = math((int(x), int(y)), (int(ghost_cell_x), int(ghost_cell_y)))
+        direction = self._directions.get((
+            next_cell_row - current_cell_row,
+            next_cell_col - current_cell_col
+        ))
 
-    
+        if distance > self._maze.cell_size * .2:
+            return
+        self._last_decision_cell = ghost_cell
+        self._direction = direction
+ 
+    def __get_shortest_path(
+        self,
+        ghost_cell: tuple[int, int],
+        pacman_cell: tuple[int, int]
+    ) -> list[tuple[int, int]]:
+
+        visited_cells: set[tuple[int, int]] = set()
+        my_queue: list[list[tuple[int, int]]] = list()
+
+        my_queue.append([ghost_cell])
+        visited_cells.add(ghost_cell)
+
+        while my_queue:
+            current_path: list[tuple[int, int]] = my_queue.pop(0)
+            current_row, current_col = current_path[-1]
+            
+            if (current_row, current_col) == pacman_cell:
+                return current_path
+
+            neighbors_cell = self._get_available_directions(current_row, current_col)
+
+            for neighbor_cell in neighbors_cell:
+                if neighbor_cell not in visited_cells:
+                    visited_cells.add(neighbor_cell)
+                    new_path: list[tuple[int, int]] = current_path + [neighbor_cell]
+                    my_queue.append(new_path)
+        return []
+
+    def __surrounding_cells(self, row: int, col: int) -> list[tuple[int, int]]:
+        
+        return [
+            (row - 1, col), # north
+            (row, col + 1), # east
+            (row + 1, col), # south
+            (row, col - 1)  # west
+        ]
+
     def position(self) -> Vector2:
         return self._ghost.position
+
+

@@ -4,8 +4,10 @@ from src.core import Engine, PixelImage, PngImage, FrameImage, ImageType, Vector
 from .ghost import __Ghost
 from src.pacman.scenes.common.maze import Maze
 from src.enums import Direction, Wall
-from typing import override
+from typing import override, final
 
+
+@final
 class Pinky(__Ghost):
     def __init__(
         self,
@@ -139,10 +141,12 @@ class Pinky(__Ghost):
             current_cell_row * self._maze.cell_size + self._maze.cell_border_size
         )
         distance = math.dist((int(x), int(y)), (int(ghost_cell_x), int(ghost_cell_y)))
-        print("DISTANCE:", distance)
-        direction = self._directions.get((next_cell_row - current_cell_row, next_cell_col - current_cell_col))
-       
-        if distance > 3:
+        direction = self._directions.get((
+            next_cell_row - current_cell_row, 
+            next_cell_col - current_cell_col
+        ))
+
+        if distance > self._maze.cell_size * .2:
             return
         self._last_decision_cell = ghost_cell
         self._direction = direction
