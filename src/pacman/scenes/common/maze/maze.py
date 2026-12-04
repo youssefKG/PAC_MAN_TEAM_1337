@@ -2,7 +2,6 @@ from src.mazegenerator import MazeGenerator
 from src.core import PixelImage, Engine, ImageType, GridImage, RgbColors, Vector2
 from .cell import Cell
 
-
 class Maze:
     def __init__(
         self,

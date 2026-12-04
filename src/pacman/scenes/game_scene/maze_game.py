@@ -131,15 +131,6 @@ class MazeGame:
         y = int(((self.__vertical_cells) / 2) - 3)
         x = int(((self.__horizontal_cells) / 2) - 4)
         cells_42: list[tuple[int, int]] = list()
-        print(x, y)
-
-
-        # for i in range(y, y + 3):
-        #     self.draw_cell_42(cells_grid[i][x])
-        # for i in range(x + 1, x + 3):
-        #     self.draw_cell_42(cells_grid[y + 2][i])
-        # for i in range(y + 3, y + 5):
-        #     self.draw_cell_42(cells_grid[i][x + 2])
 
         for i in range(y, y + 3):
             cells_42.append((i, x))

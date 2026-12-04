@@ -1,18 +1,17 @@
 from .background import Background
-from .entity import Entity, Direction
-from .pacman import Pacman, Wall
-from .ghosts import Clyde, Blinky, Pinky 
-from .maze import Maze
-
+from .entities import Pacman, Direction, Pacgum  #Pinky , Blinky , Inky , Clyde , Cell, Maze
+from .maze import Maze, Cell
 
 __all__ = [
     "Background",
     "Maze",
-    "Entity",
+    "Cell",
     "Pacman",
-    "Clyde",
-    "Blinky",
-    "Pinky",
-    "Wall",
-    "Direction"
+    "Direction",
+    "Pacgum"
+    # "Pinky",
+    # "Clyde",
+    # "Blinky",
+    # "Inky"
+
 ]

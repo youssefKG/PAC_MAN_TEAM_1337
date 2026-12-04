@@ -1,7 +1,7 @@
 from typing import override
-from .entities import Entity
+from .entity import Entity
 from src.core import Engine, ImageType, PngImage, PixelImage, Vector2
-from .maze import Maze
+from ..maze import Maze
 
 class Pacgum(Entity):
     def __init__(
@@ -31,9 +31,7 @@ class Pacgum(Entity):
             width=self._size,
             height=self._size,
             path="src/assests/Dot.png",
-            # time_per_frame=.1,
             position=self._position,
-            # frames=6
         ).set_parent(self._parent).create()
 
     def update(self, elapsed_time: float) -> None:

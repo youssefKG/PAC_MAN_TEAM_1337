@@ -1,24 +1,19 @@
 from typing import override 
 from enum import Enum, auto
+import random
+from dataclasses import dataclass, field
 
 from src.core import Engine, PixelImage, ImageType, Key
+
 from src.pacman.game_state import GameStateManager, GameState
-
 from src.pacman.scenes.base import BaseScene
-from .entities import Direction
-from .pacman import Pacman
-from .ghosts import Pinky
-from .pacgum import Pacgum
-
-from dataclasses import dataclass, field
+from src.pacman.scenes.common import Direction, Pacman, Maze, Pacgum
 from src.mazegenerator import MazeGenerator
 
-from .maze import Maze
 from .guide import Guide
 
 TOTAL_ROWS = 14
 TOTAL_COLS = 14
-import random
 
 class TutorialStep(Enum):
     MOVEMENT = auto()
@@ -60,7 +55,7 @@ class InstructionsScene(BaseScene):
 
         # ************************ START LIVING ENTITIES *************************
         self.__pacman: Pacman = self.__new_pacman()
-        self.__pinky: Pinky = self.__new_pinky()
+        # self.__pinky: Pinky = self.__new_pinky()
         # ************************ END LIVING ENTITIES *************************
 
     @override
@@ -83,7 +78,7 @@ class InstructionsScene(BaseScene):
     def update(self, elapsed_time: float) -> None:
         self.__guide.update(elapsed_time)
         if self.__state.tutorial_step not in (TutorialStep.DEFEAT, TutorialStep.VICTORY):
-            self.__pinky.update(elapsed_time)
+            # self.__pinky.update(elapsed_time)
             self.__pacman.update(elapsed_time)
             self.__check_pacman_collision_with_pacgums()
         else:
@@ -93,7 +88,7 @@ class InstructionsScene(BaseScene):
                 pass
 
     def __check_pacman_collision_with_pacgums(self) -> None:
-        pacman_x, pacman_y = self.__pacman.pacman_position_on_maze
+        pacman_x, pacman_y = self.__pacman.position_on_maze()
         pacman_col, pacman_row = self.__maze.x_y_to_col_row(pacman_x, pacman_y)
         pacman_direction: Direction | None = self.__pacman.direction
         pac_gum: Pacgum | None
@@ -225,15 +220,15 @@ class InstructionsScene(BaseScene):
             maze=self.__maze
         )
     
-    def __new_pinky(self) -> Pinky:
-        return Pinky(
-            engine=self._engine,
-            parent=self.__maze.maze,
-            position=self.__get_position(4, 4),
-            size=self.__maze.cell_content_size,
-            maze=self.__maze
-        )
-
+    # def __new_pinky(self) -> Pinky:
+    #     return Pinky(
+    #         engine=self._engine,
+    #         parent=self.__maze.maze,
+    #         position=self.__get_position(4, 4),
+    #         size=self.__maze.cell_content_size,
+    #         maze=self.__maze
+    #     )
+    #
     def __new_super_pacgum(self, row: int, col: int) -> Pacgum:
         return Pacgum(
             engine=self._engine,

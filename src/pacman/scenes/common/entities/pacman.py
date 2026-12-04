@@ -1,31 +1,34 @@
 import math
 from typing import override
+from enum import Enum
 
 from src.core import Engine, FrameImage, ImageType, PixelImage, PngImage, Vector2
 
-from .entities import Entity, Direction
-from .maze import Maze
-from .cell import Cell
+from src.pacman.scenes.common.maze import Cell, Maze
+from .living_entity import LivingEntity
+from .direction import Direction
 
 TOTAL_PARTICLES = 40
 
-class Pacman(Entity): 
+
+class Pacman(LivingEntity): 
     def __init__(
         self,
         /,
         *,
         engine: Engine,
         parent: PixelImage | PngImage,
-        position: tuple[int, int],
         size: int,
-        speed: int=380,
+        position: tuple[int, int],
         maze: Maze,
+        speed: int=380,
     ) -> None:
         super().__init__(
             engine=engine,
             parent=parent,
             size=size,
             position=position,
+            maze=maze
         )
         self.__right_pacman: FrameImage = self.__new_pacman(path="src/assests/frames/pacman.png")
         self.__left_pacman: FrameImage = self.__new_pacman(path="src/assests/frames/pacman_left.png", reverse=True)
@@ -36,10 +39,11 @@ class Pacman(Entity):
         self.__velocity: int = self.__maze.cell_size
         self.__next_direction: Direction | None = None
 
-    def update(self, dt: float) -> None:
+    @override
+    def update(self, elapsed_time: float) -> None:
         velocity: int = self.__maze.cell_size * 2
-        step: int = int(max(1, int(velocity * dt)))
-        pacman_x, pacman_y = self.pacman_position_on_maze
+        step: int = int(max(1, int(velocity * elapsed_time)))
+        pacman_x, pacman_y = self.position_on_maze()
         col, row = self.__maze.x_y_to_col_row(pacman_x, pacman_y)
         cell: Cell = self.__maze.cells[row][col]
         self.__can_switch_direction((pacman_x, pacman_y), cell)
@@ -54,7 +58,7 @@ class Pacman(Entity):
                 self.__move_right(step, (pacman_x, pacman_y), cell)
             case None:
                 ...
-        self._pacman.update(dt)
+        self._pacman.update(elapsed_time)
 
     def change_direction(self, new_direction: Direction) -> None:
         self.__next_direction = new_direction
@@ -156,8 +160,7 @@ class Pacman(Entity):
     def position(self) -> Vector2:
         return self._pacman.position
 
-    @property
-    def pacman_position_on_maze(self) -> tuple[int, int]:
+    def position_on_maze(self) -> tuple[int, int]:
         return int(self._pacman.position.x - self.__maze.position.x), int(self._pacman.position.y - self.__maze.position.y)
 
     @property
