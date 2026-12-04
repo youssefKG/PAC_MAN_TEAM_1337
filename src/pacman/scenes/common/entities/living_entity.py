@@ -3,7 +3,7 @@ from typing import override
 
 from src.core import Engine, PixelImage, PngImage, Vector2
 from .entity import Entity
-from src.pacman.scenes.common.maze import Maze
+from src.pacman.scenes.common.maze import Maze, Cell
 from src.enums import Direction
 
 
@@ -44,3 +44,8 @@ class LivingEntity(Entity):
     @abstractmethod
     def position(self) -> Vector2:
         ...
+
+    def position_on_maze(self) -> tuple[int, int]:
+        ...
+
+
