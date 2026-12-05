@@ -38,8 +38,8 @@ class Background:
         self.__banner.add_text(
             self._engine.new_text(
                 text="PACMAN",
-                font_size=40,
-                lettere_spacing=7,
+                font_size=int(self.__banner.width * 0.1),
+                lettere_spacing=1,
                 color=RgbColors.WHITE
             ).to_center(),
             (.5, 0.5)

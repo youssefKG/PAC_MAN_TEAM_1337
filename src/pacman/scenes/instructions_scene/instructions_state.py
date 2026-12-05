@@ -1,0 +1,35 @@
+from typing import Annotated
+from enum import Enum, auto
+from dataclasses import dataclass, field
+from src.core import Key
+from .instructions_maze import TOTAL_ROWS, TOTAL_COLS
+
+class TutorialStep(Enum):
+    MOVEMENT = auto()
+    COLLECT_GUM = auto()
+    COLLECT_SUPER_GUM = auto()
+    GHOST_ACTIVATION = auto()
+    DEFEAT = auto()
+    VICTORY = auto()
+
+class TutorialState(Enum):
+    INACTIVE = auto()       # Tutorial has not started
+    ACTIVE = auto()
+
+@dataclass(frozen=False, slots=True)
+class InstructionsState:
+    eaten_gums_counter: int = 0
+    tutorial_step: TutorialStep = TutorialStep.MOVEMENT
+    tutorial_state: TutorialState = TutorialState.INACTIVE
+    pressed_movement_key_counter: int = 0
+    pressed_keys: list[tuple[Key, Key]] = field(default_factory=lambda: list())
+    is_maze_generated: bool = False
+    eaten_gums_row_col: list[
+        tuple[
+            Annotated[int, "row"],
+            Annotated[int, "col"]
+        ]
+    ] = field(default_factory=lambda: list())
+    pacman_step: int = 0
+    total_gums: int = TOTAL_ROWS * TOTAL_COLS
+    is_super_pacgum_collected: bool = False

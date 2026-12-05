@@ -1,5 +1,5 @@
 import math
-from typing import override
+from typing import override, Annotated
 from enum import Enum
 
 from src.core import Engine, FrameImage, ImageType, PixelImage, PngImage, Vector2
@@ -7,9 +7,6 @@ from src.core import Engine, FrameImage, ImageType, PixelImage, PngImage, Vector
 from src.pacman.scenes.common.maze import Cell, Maze
 from .living_entity import LivingEntity
 from .direction import Direction
-
-TOTAL_PARTICLES = 40
-
 
 class Pacman(LivingEntity): 
     def __init__(
@@ -160,9 +157,21 @@ class Pacman(LivingEntity):
     def position(self) -> Vector2:
         return self._pacman.position
 
-    def position_on_maze(self) -> tuple[int, int]:
-        return int(self._pacman.position.x - self.__maze.position.x), int(self._pacman.position.y - self.__maze.position.y)
+    def position_on_maze(self) -> tuple[Annotated[int, "x"], Annotated[int, "y"]]:
+        """
+        Get Pacman's position relative to the maze's origin.
 
+        Calculates the coordinates by subtracting the maze's position
+        from Pacman's absolute position.
+
+        Returns:
+            tuple[Annotated[int, "x"], Annotated[int, "y"]]:
+                The (x, y) coordinates of Pacman relative to the maze.
+        """
+        return (
+            int(self._pacman.position.x - self.__maze.position.x),
+            int(self._pacman.position.y - self.__maze.position.y),
+        )
     @property
     def direction(self) -> Direction | None:
         return self.__direction

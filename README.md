@@ -10,3 +10,5 @@ https://bdragon1727.itch.io/basic-pixel-health-bar-and-scroll-bar
 remove the scene from the core to src/pacman/scenes to base
 ### lerp
 https://www.youtube.com/watch?v=LSNQuFEDOyQ
+## finite state machine for pacman instructions
+https://excalidraw.com/#json=zwMMTIgPN8LZpht8RXhqq,_7icc-yLXBFWsgUblVMOxg

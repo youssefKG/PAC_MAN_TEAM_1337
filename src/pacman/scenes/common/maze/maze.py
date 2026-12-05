@@ -1,3 +1,4 @@
+from typing import Annotated
 from src.mazegenerator import MazeGenerator
 from src.core import PixelImage, Engine, ImageType, GridImage, RgbColors, Vector2
 from .cell import Cell
@@ -175,5 +176,5 @@ class Maze:
     def total_cols(self) -> int:
         return self.__total_cols
 
-    def x_y_to_col_row(self, x: int, y: int) -> tuple[int, int]:
+    def x_y_to_col_row(self, x: int, y: int) -> tuple[Annotated[int, "col"], Annotated[int, "row"]]:
         return int(x / self.__cell_size), int(y / self.__cell_size)
