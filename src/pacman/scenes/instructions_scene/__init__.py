@@ -2,6 +2,7 @@ from typing import override
 import random
 
 from src.core import Engine, PixelImage, ImageType, Key
+from threading import Lock
 
 from src.pacman.game_state import GameStateManager, GameState
 from src.pacman.scenes.base import BaseScene
@@ -10,10 +11,7 @@ from src.mazegenerator import MazeGenerator
 
 from .guide import Guide
 from .instructions_state import TutorialStep, InstructionsState, TutorialState
-from .instructions_maze import InstructionsMaze
-
-TOTAL_ROWS = 8
-TOTAL_COLS = 8
+from .instructions_maze import InstructionsMaze, TOTAL_ROWS, TOTAL_COLS
 
 class InstructionsScene(BaseScene):
     def __init__(
@@ -41,10 +39,12 @@ class InstructionsScene(BaseScene):
         )
         # ************************ START LIVING ENTITIES *************************
         self.__pacman: Pacman = self.__new_pacman()
+        self.__lock: Lock = Lock()
         # ************************ END LIVING ENTITIES *************************
 
     @override
     def update(self, elapsed_time: float) -> None:
+        _ = self.__lock.acquire()
         self.__guide.update(elapsed_time)
         if self.__state.tutorial_state == TutorialState.ACTIVE:
             match self.__state.tutorial_step:
@@ -54,15 +54,16 @@ class InstructionsScene(BaseScene):
                         [gum.display() for gum in self.__pacgums if gum]
                         self.__state.tutorial_state = TutorialState.INACTIVE
                         self.__guide.update_dialogue()
-                        print("movement")
+                        self.__pacman.pause()
                 case TutorialStep.COLLECT_GUM:
-                    self.__check_pacman_collision_with_pacgums()
                     if self.__state.eaten_gums_counter >= 4:
+                        print("collect gums")
                         self.__state.tutorial_step = TutorialStep.GHOST_ACTIVATION
-                        [pacgum for pacgum in self.__pacgums if pacgum]
                         self.__state.tutorial_state = TutorialState.INACTIVE
                         self.__guide.update_dialogue()
-                        print("collect gums")
+                        self.__pacman.change_direction(None)
+                    else:
+                        self.__check_pacman_collision_with_pacgums()
                 case TutorialStep.GHOST_ACTIVATION:
                     if self.__state.pacman_steps_counter == 5:
                         self.__state.tutorial_step = TutorialStep.COLLECT_SUPER_GUM
@@ -73,31 +74,10 @@ class InstructionsScene(BaseScene):
                 case TutorialStep.COLLECT_SUPER_GUM:
                     if self.__state.is_super_pacgum_collected:
                         pass
-                        # self.__state.tutorial_step = TutorialStep.
-                        # pass
                 case _:
                     pass
-                # case TutorialStep.COLLECT_GUM:
-                #     if self.__state.eaten_gums_counter >= 4:
-                #         self.__state.tutorial_step = TutorialStep.GHOST_ACTIVATION
-                #         self.__state.tutorial_state = TutorialState.INACTIVE
-                #     self.__check_pacman_collision_with_pacgums()
-                # case TutorialStep.GHOST_ACTIVATION:
-                #     if self.__state.eaten_gums_counter == self.__state.total_gums:
-                #         self.__state.tutorial_step = TutorialStep.VICTORY
-                #         self.__state.tutorial_state = TutorialState.INACTIVE
-                #     if self.__state.pacman_step == 5:
-                #         self.__state.tutorial_step = TutorialStep.COLLECT_SUPER_GUM
-                #         self.__state.tutorial_state = TutorialState.INACTIVE
-                #     self.__check_pacman_collision_with_pacgums()
-                # case TutorialStep.COLLECT_SUPER_GUM:
-                #     self.__tutorial_state = TutorialState.ACTIVE
-                #     self.__check_pacman_collision_with_pacgums()
-                # case TutorialStep.DEFEAT:
-                #     pass
-                # case TutorialStep.VICTORY:
-                #     pass
         self.__pacman.update(elapsed_time)
+        _ = self.__lock.release()
 
     @override
     def mount(self) -> None:
@@ -155,6 +135,7 @@ class InstructionsScene(BaseScene):
 
 
     def __change_pacman_direction(self, pressed_key: Key) -> None:
+        _ = self.__lock.acquire()
         match pressed_key:
             case Key.UP | Key.W :
                 self.__pacman.change_direction(Direction.UP)
@@ -175,8 +156,9 @@ class InstructionsScene(BaseScene):
             case _:
                 ...
         if self.__state.tutorial_state == TutorialState.INACTIVE:
-            print("change to active")
             self.__tutorial_state = TutorialState.ACTIVE
+            self.__pacman.run()
+        _ = self.__lock.release()
     # **************************** END EVENTS ********************
 
     # ************** START SCENE INSTRUCTIONS COMPONENTS ********************

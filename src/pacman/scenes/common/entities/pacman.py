@@ -35,30 +35,40 @@ class Pacman(LivingEntity):
         self.__maze = maze
         self.__velocity: int = self.__maze.cell_size
         self.__next_direction: Direction | None = None
+        self.__is_paused: bool = False
 
     @override
     def update(self, elapsed_time: float) -> None:
-        velocity: int = self.__maze.cell_size * 2
-        step: int = int(max(1, int(velocity * elapsed_time)))
-        pacman_x, pacman_y = self.position_on_maze()
-        col, row = self.__maze.x_y_to_col_row(pacman_x, pacman_y)
-        cell: Cell = self.__maze.cells[row][col]
-        self.__can_switch_direction((pacman_x, pacman_y), cell)
-        match self.__direction:
-            case Direction.UP:
-                self.__move_up(step, (pacman_x, pacman_y), cell)
-            case Direction.DOWN:
-                self.__move_down(step, (pacman_x, pacman_y), cell)
-            case Direction.LEFT:
-                self.__move_left(step, (pacman_x, pacman_y), cell)
-            case Direction.RIGHT:
-                self.__move_right(step, (pacman_x, pacman_y), cell)
-            case None:
-                ...
+        if not self.__is_paused:
+            velocity: int = self.__maze.cell_size * 2
+            step: int = int(max(1, int(velocity * elapsed_time)))
+            pacman_x, pacman_y = self.position_on_maze()
+            col, row = self.__maze.x_y_to_col_row(pacman_x, pacman_y)
+            cell: Cell = self.__maze.cells[row][col]
+            self.__can_switch_direction((pacman_x, pacman_y), cell)
+            match self.__direction:
+                case Direction.UP:
+                    self.__move_up(step, (pacman_x, pacman_y), cell)
+                case Direction.DOWN:
+                    self.__move_down(step, (pacman_x, pacman_y), cell)
+                case Direction.LEFT:
+                    self.__move_left(step, (pacman_x, pacman_y), cell)
+                case Direction.RIGHT:
+                    self.__move_right(step, (pacman_x, pacman_y), cell)
+                case None:
+                    ...
         self._pacman.update(elapsed_time)
 
-    def change_direction(self, new_direction: Direction) -> None:
+    def change_direction(self, new_direction: Direction | None) -> None:
+        if new_direction is None:
+            self.__direction = new_direction
         self.__next_direction = new_direction
+
+    def pause(self) -> None:
+        self.__is_paused = True
+
+    def run(self) -> None:
+        self.__is_paused = False
 
     def __can_switch_direction(self, pacman_position: tuple[int, int], cell: Cell) -> None:
         x, y = pacman_position
