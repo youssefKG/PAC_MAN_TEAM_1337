@@ -13,7 +13,6 @@ class DialogueText(str, Enum):
     MOVEMENT = "Use the arrow keys or WASD \nto move Pac-Man through\nthe maze."
     COLLECT_GUM = "Collect all the small dots\nscattered throughout the\nmaze to earn points."
     COLLECT_SUPER_GUM = "Eat a Super Gum to gain\nhe power to defeat ghosts\ntemporarily!"
-    GHOST_INTERACTION = "Watch out! Ghosts will chase you. Avoid touching them unless you're powered up!"
     GHOST_ACTIVATION = "The ghosts are awake! Stay alert and use the maze to escape them."
     DEFEAT = "Oh no! A ghost caught you! Better luck next time."
     VICTORY = "Congratulations! You cleared the maze and collected all the gum. You win!"
@@ -48,8 +47,6 @@ class Guide:
                 text = DialogueText.COLLECT_GUM.value
             case TutorialStep.COLLECT_SUPER_GUM:
                 text = DialogueText.COLLECT_SUPER_GUM.value
-            case TutorialStep.GHOST_INTERACTION:
-                text = DialogueText.GHOST_INTERACTION.value
             case TutorialStep.GHOST_ACTIVATION:
                 text = DialogueText.GHOST_ACTIVATION.value
             case TutorialStep.VICTORY:

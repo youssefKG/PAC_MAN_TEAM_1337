@@ -6,7 +6,13 @@ TOTAL_ROWS = 8
 TOTAL_COLS = 8
 
 class InstructionsMaze:
-    def __init__(self, *, engine: Engine, parent: PixelImage, maze_generator: MazeGenerator) -> None:
+    def __init__(
+        self,
+        *,
+        engine: Engine,
+        parent: PixelImage,
+        maze_generator: MazeGenerator
+    ) -> None:
         self.__parent: PixelImage = parent
         self.__engine: Engine = engine
         self.__maze_generator: MazeGenerator = maze_generator

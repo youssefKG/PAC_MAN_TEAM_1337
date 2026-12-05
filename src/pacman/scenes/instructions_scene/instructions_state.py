@@ -30,6 +30,6 @@ class InstructionsState:
             Annotated[int, "col"]
         ]
     ] = field(default_factory=lambda: list())
-    pacman_step: int = 0
+    pacman_steps_counter: int = 0
     total_gums: int = TOTAL_ROWS * TOTAL_COLS
     is_super_pacgum_collected: bool = False

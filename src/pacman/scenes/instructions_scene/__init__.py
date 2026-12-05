@@ -28,7 +28,11 @@ class InstructionsScene(BaseScene):
         self.__maze_generator: MazeGenerator = MazeGenerator(size=(TOTAL_ROWS, TOTAL_COLS))
         self.__state: InstructionsState = InstructionsState()
         self.__maze_guide_wrapper: PixelImage = self.__new_maze_guide_wrapper()
-        self.__instructions_maze: InstructionsMaze = InstructionsMaze(engine=self._engine, parent=self.__maze_guide_wrapper, maze_generator=self.__maze_generator)
+        self.__instructions_maze: InstructionsMaze = InstructionsMaze(
+            engine=self._engine,
+            parent=self.__maze_guide_wrapper,
+            maze_generator=self.__maze_generator
+        )
         self.__pacgums: list[Pacgum | None] = self.__new_gums()
         self.__guide: Guide = Guide(
             engine=self._engine,
@@ -37,7 +41,6 @@ class InstructionsScene(BaseScene):
         )
         # ************************ START LIVING ENTITIES *************************
         self.__pacman: Pacman = self.__new_pacman()
-        self.__pacman.update(1)
         # ************************ END LIVING ENTITIES *************************
 
     @override
@@ -46,15 +49,32 @@ class InstructionsScene(BaseScene):
         if self.__state.tutorial_state == TutorialState.ACTIVE:
             match self.__state.tutorial_step:
                 case TutorialStep.MOVEMENT:
-                    if len(self.__state.pressed_keys) == 8:
+                    if len(self.__state.pressed_keys) == 4:
                         self.__state.tutorial_step = TutorialStep.COLLECT_GUM
                         [gum.display() for gum in self.__pacgums if gum]
                         self.__state.tutorial_state = TutorialState.INACTIVE
+                        self.__guide.update_dialogue()
+                        print("movement")
                 case TutorialStep.COLLECT_GUM:
+                    self.__check_pacman_collision_with_pacgums()
                     if self.__state.eaten_gums_counter >= 4:
                         self.__state.tutorial_step = TutorialStep.GHOST_ACTIVATION
+                        [pacgum for pacgum in self.__pacgums if pacgum]
                         self.__state.tutorial_state = TutorialState.INACTIVE
-                    self.__check_pacman_collision_with_pacgums()
+                        self.__guide.update_dialogue()
+                        print("collect gums")
+                case TutorialStep.GHOST_ACTIVATION:
+                    if self.__state.pacman_steps_counter == 5:
+                        self.__state.tutorial_step = TutorialStep.COLLECT_SUPER_GUM
+                        self.__state.tutorial_state = TutorialState.INACTIVE
+                        self.__guide.update_dialogue()
+                    else:
+                        self.__state.pacman_steps_counter += 1
+                case TutorialStep.COLLECT_SUPER_GUM:
+                    if self.__state.is_super_pacgum_collected:
+                        pass
+                        # self.__state.tutorial_step = TutorialStep.
+                        # pass
                 case _:
                     pass
                 # case TutorialStep.COLLECT_GUM:
@@ -77,7 +97,7 @@ class InstructionsScene(BaseScene):
                 #     pass
                 # case TutorialStep.VICTORY:
                 #     pass
-            self.__pacman.update(elapsed_time)
+        self.__pacman.update(elapsed_time)
 
     @override
     def mount(self) -> None:
@@ -154,46 +174,9 @@ class InstructionsScene(BaseScene):
                     self.__state.pressed_keys.append((Key.RIGHT, Key.D))
             case _:
                 ...
-
-        match self.__state.tutorial_step:
-            case TutorialStep.MOVEMENT if self.__state.tutorial_state == TutorialState.INACTIVE:
-                self.__tutorial_state = TutorialState.ACTIVE
-            case TutorialStep.COLLECT_GUM if self.__state.tutorial_state == TutorialState.INACTIVE:
-                self.__state.tutorial_state = TutorialState.ACTIVE
-            case TutorialStep.GHOST_ACTIVATION if self.__state.tutorial_state == TutorialState.INACTIVE:
-                self.__state.tutorial_state = TutorialState.ACTIVE
-            case TutorialStep.GHOST_ACTIVATION if self.__state.tutorial_state == TutorialState.ACTIVE:
-                if self.__state.eaten_gums_counter == self.__state.total_gums:
-                    self.__state.tutorial_step = TutorialStep.VICTORY
-                    self.__state.tutorial_state = TutorialState.INACTIVE
-                if self.__state.pacman_step == 5:
-                    self.__state.tutorial_step = TutorialStep.COLLECT_SUPER_GUM
-                    self.__state.tutorial_state = TutorialState.INACTIVE
-            case TutorialStep.COLLECT_SUPER_GUM if self.__state.tutorial_state == TutorialState.INACTIVE:
-                self.__tutorial_state = TutorialState.ACTIVE
-            case TutorialStep.COLLECT_SUPER_GUM if self.__state.tutorial_state == TutorialState.ACTIVE:
-                pass
-            case TutorialStep.DEFEAT:
-                pass
-            case TutorialStep.VICTORY:
-                pass
-            case _:
-                pass
-        # if (
-        #     self.__state.tutorial_state ==  TutorialState.INACTIVE
-        #     and self.__state.tutorial_step == TutorialStep.MOVEMENT
-        #     and len(self.__state.pressed_keys) == 0
-        # ):
-        #     self.__state.tutorial_state =  TutorialState.ACTIVE
-        # if (
-        #     len(self.__state.pressed_keys) == 4
-        #     and self.__state.tutorial_step == TutorialStep.MOVEMENT
-        # ):
-        #     self.__state.tutorial_step = TutorialStep.COLLECT_GUM
-        #     for gum in self.__pacgums:
-        #         if gum:
-        #             gum.display()
-        #     self.__guide.update_dialogue()
+        if self.__state.tutorial_state == TutorialState.INACTIVE:
+            print("change to active")
+            self.__tutorial_state = TutorialState.ACTIVE
     # **************************** END EVENTS ********************
 
     # ************** START SCENE INSTRUCTIONS COMPONENTS ********************
