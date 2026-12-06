@@ -13,9 +13,9 @@ class DialogueText(str, Enum):
     MOVEMENT = "Use the arrow keys or WASD \nto move Pac-Man through\nthe maze."
     COLLECT_GUM = "Collect all the small dots\nscattered throughout the\nmaze to earn points."
     COLLECT_SUPER_GUM = "Eat a Super Gum to gain\nhe power to defeat ghosts\ntemporarily!"
-    GHOST_ACTIVATION = "The ghosts are awake! Stay alert and use the maze to escape them."
-    DEFEAT = "Oh no! A ghost caught you! Better luck next time."
-    VICTORY = "Congratulations! You cleared the maze and collected all the gum. You win!"
+    GHOST_ACTIVATION = "The ghosts are awake! Stay\nalert and use the maze to escape them."
+    DEFEAT = "Oh no! A ghost caught you!\nBetter luck next time."
+    VICTORY = "Congratulations! You cleared\nthe maze and collected all the gum.\nYou win!"
 
 class Guide:
     def __init__(self, /, *, engine: Engine, parent: PixelImage, instructions_state: InstructionsState) -> None:

@@ -17,6 +17,7 @@ from src.core.image import ImageFactory, ImageType, PixelImage, GridImage, Frame
 from src.utils import Logger
 from src.core.rgb_colors import RgbColors
 from src.core.event import EventHandler, EventContainer
+from threading import Lock
 import time
 
 T = TypeVar("T")
@@ -31,6 +32,7 @@ class Engine:
         self.__is_initialized: bool = False
         self.__current_time: float
         self.__event_handler: EventHandler
+        self.__lock: Lock = Lock()
 
     def __call__(
         self,
@@ -59,11 +61,11 @@ class Engine:
         self.__renderer = Renderer(1, 1, title.encode("ASCII"), True)
         if monitor_size:
             self.__window_width, self.__window_height = get_monitor_size()
-            self.__window_width *= 2
+            # self.__window_width *= 2
         else:
             self.__window_width, self.__window_height = cast(int, window_width), cast(int, window_height)
         set_window_size(self.__renderer, self.__window_width, self.__window_height)
-        self.__event_handler = EventHandler(self.__renderer)
+        self.__event_handler = EventHandler(self.__renderer, self.__lock)
         self.__image_factory = ImageFactory(self.__renderer)
         self.__is_initialized = True
         self.__current_time = time.time()
@@ -215,6 +217,11 @@ class Engine:
         loop_hook(self.__renderer, lambda _: self.__game_loop(callback))
         loop(self.__renderer)
 
+
+    @property
+    def lock(self) -> Lock:
+        return self.__lock
+
     @property
     def window_dimension(self) -> tuple[int, int]:
         return self.__window_width, self.__window_height
@@ -224,9 +231,10 @@ class Engine:
         return Vector2(x=x, y=y)
 
     def __game_loop(self, callback: Callable[[float], None]) -> None:
-        elapsed_time = time.time() - self.__current_time
-        self.__current_time = time.time()
-        callback(elapsed_time)
+        with self.__lock:
+            elapsed_time = time.time() - self.__current_time
+            self.__current_time = time.time()
+            callback(elapsed_time)
 
     def add_events_container(self, event_container: EventContainer) -> None:
         self.__event_handler.add_container(event_container)

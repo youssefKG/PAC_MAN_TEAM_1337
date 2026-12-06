@@ -2,7 +2,6 @@ from typing import override
 import random
 
 from src.core import Engine, PixelImage, ImageType, Key
-from threading import Lock
 
 from src.pacman.game_state import GameStateManager, GameState
 from src.pacman.scenes.base import BaseScene
@@ -39,12 +38,34 @@ class InstructionsScene(BaseScene):
         )
         # ************************ START LIVING ENTITIES *************************
         self.__pacman: Pacman = self.__new_pacman()
-        self.__lock: Lock = Lock()
         # ************************ END LIVING ENTITIES *************************
+
+    def __change_pacman_direction(self, pressed_key: Key) -> None:
+        match pressed_key:
+            case Key.UP | Key.W :
+                self.__pacman.change_direction(Direction.UP)
+                if (Key.UP, Key.W) not in self.__state.pressed_keys:
+                    self.__state.pressed_keys.append((Key.UP, Key.W))
+            case Key.DOWN | Key.S:
+                self.__pacman.change_direction(Direction.DOWN)
+                if (Key.DOWN, Key.S) not in self.__state.pressed_keys:
+                    self.__state.pressed_keys.append((Key.DOWN, Key.S))
+            case Key.LEFT | Key.A:
+                self.__pacman.change_direction(Direction.LEFT)
+                if (Key.LEFT, Key.A) not in self.__state.pressed_keys:
+                    self.__state.pressed_keys.append((Key.LEFT, Key.A))
+            case Key.RIGHT | Key.D:
+                self.__pacman.change_direction(Direction.RIGHT)
+                if (Key.RIGHT, Key.D) not in self.__state.pressed_keys:
+                    self.__state.pressed_keys.append((Key.RIGHT, Key.D))
+            case _:
+                ...
+        if self.__state.tutorial_state == TutorialState.INACTIVE:
+            self.__state.tutorial_state= TutorialState.ACTIVE
+            self.__pacman.run()
 
     @override
     def update(self, elapsed_time: float) -> None:
-        _ = self.__lock.acquire()
         self.__guide.update(elapsed_time)
         if self.__state.tutorial_state == TutorialState.ACTIVE:
             match self.__state.tutorial_step:
@@ -54,30 +75,28 @@ class InstructionsScene(BaseScene):
                         [gum.display() for gum in self.__pacgums if gum]
                         self.__state.tutorial_state = TutorialState.INACTIVE
                         self.__guide.update_dialogue()
+                        print("enter")
                         self.__pacman.pause()
                 case TutorialStep.COLLECT_GUM:
                     if self.__state.eaten_gums_counter >= 4:
-                        print("collect gums")
                         self.__state.tutorial_step = TutorialStep.GHOST_ACTIVATION
                         self.__state.tutorial_state = TutorialState.INACTIVE
                         self.__guide.update_dialogue()
+                        print("movment enter")
                         self.__pacman.change_direction(None)
-                    else:
-                        self.__check_pacman_collision_with_pacgums()
+                    self.__check_pacman_collision_with_pacgums()
                 case TutorialStep.GHOST_ACTIVATION:
-                    if self.__state.pacman_steps_counter == 5:
+                    if self.__state.eaten_gums_counter >= 15:
                         self.__state.tutorial_step = TutorialStep.COLLECT_SUPER_GUM
                         self.__state.tutorial_state = TutorialState.INACTIVE
                         self.__guide.update_dialogue()
-                    else:
-                        self.__state.pacman_steps_counter += 1
+                    self.__check_pacman_collision_with_pacgums()
                 case TutorialStep.COLLECT_SUPER_GUM:
                     if self.__state.is_super_pacgum_collected:
                         pass
                 case _:
                     pass
         self.__pacman.update(elapsed_time)
-        _ = self.__lock.release()
 
     @override
     def mount(self) -> None:
@@ -134,31 +153,6 @@ class InstructionsScene(BaseScene):
         self._events_container.add_event(key=Key.ESC, callback=on_escape)
 
 
-    def __change_pacman_direction(self, pressed_key: Key) -> None:
-        _ = self.__lock.acquire()
-        match pressed_key:
-            case Key.UP | Key.W :
-                self.__pacman.change_direction(Direction.UP)
-                if (Key.UP, Key.W) not in self.__state.pressed_keys:
-                    self.__state.pressed_keys.append((Key.UP, Key.W))
-            case Key.DOWN | Key.S:
-                self.__pacman.change_direction(Direction.DOWN)
-                if (Key.DOWN, Key.S) not in self.__state.pressed_keys:
-                    self.__state.pressed_keys.append((Key.DOWN, Key.S))
-            case Key.LEFT | Key.A:
-                self.__pacman.change_direction(Direction.LEFT)
-                if (Key.LEFT, Key.A) not in self.__state.pressed_keys:
-                    self.__state.pressed_keys.append((Key.LEFT, Key.A))
-            case Key.RIGHT | Key.D:
-                self.__pacman.change_direction(Direction.RIGHT)
-                if (Key.RIGHT, Key.D) not in self.__state.pressed_keys:
-                    self.__state.pressed_keys.append((Key.RIGHT, Key.D))
-            case _:
-                ...
-        if self.__state.tutorial_state == TutorialState.INACTIVE:
-            self.__tutorial_state = TutorialState.ACTIVE
-            self.__pacman.run()
-        _ = self.__lock.release()
     # **************************** END EVENTS ********************
 
     # ************** START SCENE INSTRUCTIONS COMPONENTS ********************
