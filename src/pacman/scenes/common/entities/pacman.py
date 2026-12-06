@@ -1,5 +1,5 @@
 import math
-from typing import override
+from typing import override, Annotated
 from enum import Enum
 
 from src.core import Engine, FrameImage, ImageType, PixelImage, PngImage, Vector2
@@ -7,9 +7,6 @@ from src.core import Engine, FrameImage, ImageType, PixelImage, PngImage, Vector
 from src.pacman.scenes.common.maze import Cell, Maze
 from .living_entity import LivingEntity
 from .direction import Direction
-
-TOTAL_PARTICLES = 40
-
 
 class Pacman(LivingEntity): 
     def __init__(
@@ -38,30 +35,40 @@ class Pacman(LivingEntity):
         self.__maze = maze
         self.__velocity: int = self.__maze.cell_size
         self.__next_direction: Direction | None = None
+        self.__is_paused: bool = False
 
     @override
     def update(self, elapsed_time: float) -> None:
-        velocity: int = self.__maze.cell_size * 2
-        step: int = int(max(1, int(velocity * elapsed_time)))
-        pacman_x, pacman_y = self.position_on_maze()
-        col, row = self.__maze.x_y_to_col_row(pacman_x, pacman_y)
-        cell: Cell = self.__maze.cells[row][col]
-        self.__can_switch_direction((pacman_x, pacman_y), cell)
-        match self.__direction:
-            case Direction.UP:
-                self.__move_up(step, (pacman_x, pacman_y), cell)
-            case Direction.DOWN:
-                self.__move_down(step, (pacman_x, pacman_y), cell)
-            case Direction.LEFT:
-                self.__move_left(step, (pacman_x, pacman_y), cell)
-            case Direction.RIGHT:
-                self.__move_right(step, (pacman_x, pacman_y), cell)
-            case None:
-                ...
+        if not self.__is_paused:
+            velocity: int = self.__maze.cell_size * 2
+            step: int = int(max(1, int(velocity * elapsed_time)))
+            pacman_x, pacman_y = self.position_on_maze()
+            col, row = self.__maze.x_y_to_col_row(pacman_x, pacman_y)
+            cell: Cell = self.__maze.cells[row][col]
+            self.__can_switch_direction((pacman_x, pacman_y), cell)
+            match self.__direction:
+                case Direction.UP:
+                    self.__move_up(step, (pacman_x, pacman_y), cell)
+                case Direction.DOWN:
+                    self.__move_down(step, (pacman_x, pacman_y), cell)
+                case Direction.LEFT:
+                    self.__move_left(step, (pacman_x, pacman_y), cell)
+                case Direction.RIGHT:
+                    self.__move_right(step, (pacman_x, pacman_y), cell)
+                case None:
+                    ...
         self._pacman.update(elapsed_time)
 
-    def change_direction(self, new_direction: Direction) -> None:
+    def change_direction(self, new_direction: Direction | None) -> None:
+        if new_direction is None:
+            self.__direction = new_direction
         self.__next_direction = new_direction
+
+    def pause(self) -> None:
+        self.__is_paused = True
+
+    def run(self) -> None:
+        self.__is_paused = False
 
     def __can_switch_direction(self, pacman_position: tuple[int, int], cell: Cell) -> None:
         x, y = pacman_position
@@ -160,9 +167,21 @@ class Pacman(LivingEntity):
     def position(self) -> Vector2:
         return self._pacman.position
 
-    def position_on_maze(self) -> tuple[int, int]:
-        return int(self._pacman.position.x - self.__maze.position.x), int(self._pacman.position.y - self.__maze.position.y)
+    def position_on_maze(self) -> tuple[Annotated[int, "x"], Annotated[int, "y"]]:
+        """
+        Get Pacman's position relative to the maze's origin.
 
+        Calculates the coordinates by subtracting the maze's position
+        from Pacman's absolute position.
+
+        Returns:
+            tuple[Annotated[int, "x"], Annotated[int, "y"]]:
+                The (x, y) coordinates of Pacman relative to the maze.
+        """
+        return (
+            int(self._pacman.position.x - self.__maze.position.x),
+            int(self._pacman.position.y - self.__maze.position.y),
+        )
     @property
     def direction(self) -> Direction | None:
         return self.__direction

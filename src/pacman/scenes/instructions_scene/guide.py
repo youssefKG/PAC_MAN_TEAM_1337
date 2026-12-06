@@ -1,3 +1,4 @@
+from enum import Enum
 from src.core import (
     Engine,
     FrameImage,
@@ -6,20 +7,53 @@ from src.core import (
     RgbColors,
     PngImage
 )
+from .instructions_state import InstructionsState, TutorialStep
+
+class DialogueText(str, Enum):
+    MOVEMENT = "Use the arrow keys or WASD \nto move Pac-Man through\nthe maze."
+    COLLECT_GUM = "Collect all the small dots\nscattered throughout the\nmaze to earn points."
+    COLLECT_SUPER_GUM = "Eat a Super Gum to gain\nhe power to defeat ghosts\ntemporarily!"
+    GHOST_ACTIVATION = "The ghosts are awake! Stay alert and use the maze to escape them."
+    DEFEAT = "Oh no! A ghost caught you! Better luck next time."
+    VICTORY = "Congratulations! You cleared the maze and collected all the gum. You win!"
 
 class Guide:
-    def __init__(self, /, *, engine: Engine, parent: PixelImage) -> None:
+    def __init__(self, /, *, engine: Engine, parent: PixelImage, instructions_state: InstructionsState) -> None:
         self.__engine: Engine = engine
         self.__parent: PixelImage = parent
         self.__guide_background: PixelImage = self.__new_guide_background()
         self.__guide_character: FrameImage = self.__new_guide_character()
         self.__dialogue: PngImage = self.__new_dialogue()
-        self.__add_text_to_dialogue(
-            "Hey stranger Welcome to the world of\nPacMan A place full of twists surprises \nand mischievous ghosts Ready for a little\nadventure"
+        self.__instructions_state: InstructionsState = instructions_state
+        self.__dialogue.add_text(
+            text=self.__engine.new_text(
+                font_size=int(self.__dialogue.width * .03),
+                lettere_spacing=0,
+                color=RgbColors.BLACK,
+                text=DialogueText.MOVEMENT.value
+            ),
+            position=(.04, .12)
         )
 
     def update(self, elapsed_time: float) -> None:
         self.__guide_character.update(elapsed_time)
+
+    def update_dialogue(self) -> None:
+        text: str
+        match self.__instructions_state.tutorial_step:
+            case TutorialStep.MOVEMENT:
+                text = DialogueText.MOVEMENT.value
+            case TutorialStep.COLLECT_GUM:
+                text = DialogueText.COLLECT_GUM.value
+            case TutorialStep.COLLECT_SUPER_GUM:
+                text = DialogueText.COLLECT_SUPER_GUM.value
+            case TutorialStep.GHOST_ACTIVATION:
+                text = DialogueText.GHOST_ACTIVATION.value
+            case TutorialStep.VICTORY:
+                text = DialogueText.VICTORY.value
+            case TutorialStep.DEFEAT:
+                text = DialogueText.DEFEAT.value
+        self.__update_text(text)
 
     def __new_guide_character(self) -> FrameImage:
         return self.__engine.new_image(
@@ -51,22 +85,11 @@ class Guide:
             ).set_parent(self.__guide_background).to_center().create()
         return dialogue_message
 
-    def __add_text_to_dialogue(self, text: str) -> None:
-        self.__dialogue.add_text(
-            text=self.__engine.new_text(
-                font_size=13,
-                lettere_spacing=1,
-                color=RgbColors.BLACK,
-                text=text
-            ),
-            position=(.04, .12)
-        )
-
-    def update_text(self, text: str, font_size: int=13) -> None:
+    def __update_text(self, text: str) -> None:
         self.__dialogue.update_text(
             text=self.__engine.new_text(
-                font_size=font_size,
-                lettere_spacing=1,
+                font_size=int(self.__dialogue.width * .03),
+                lettere_spacing=0,
                 color=RgbColors.BLACK,
                 text=text
             ),

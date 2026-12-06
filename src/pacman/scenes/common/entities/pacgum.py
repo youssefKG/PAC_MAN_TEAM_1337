@@ -14,6 +14,7 @@ class Pacgum(Entity):
         size: int,
         speed: int=90,
         maze: Maze,
+        is_visible: bool=True
     ) -> None:
         super().__init__(
             engine=engine,
@@ -22,6 +23,7 @@ class Pacgum(Entity):
             position=position,
         )
         self._path: str
+        self.__is_visible: bool = is_visible
         self._pacgum: PngImage = self.__new_pacgum()
         self._maze: Maze = maze
 
@@ -32,6 +34,7 @@ class Pacgum(Entity):
             height=self._size,
             path="src/assests/Dot.png",
             position=self._position,
+            is_visible=self.__is_visible
         ).set_parent(self._parent).create()
 
     def update(self, elapsed_time: float) -> None:
@@ -43,3 +46,6 @@ class Pacgum(Entity):
 
     def delete(self) -> None:
         self._pacgum.delete()
+
+    def display(self) -> None:
+        self._pacgum.display()

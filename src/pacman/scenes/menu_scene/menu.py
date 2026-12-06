@@ -87,8 +87,8 @@ class MenuButton:
         self.__button_background.add_text(
             self.__engine.new_text(
                 text=self.__title,
-                lettere_spacing=2,
-                font_size=int(self.__button_background.width * 0.05),
+                lettere_spacing=0,
+                font_size=int(self.__button_background.width * .06),
                 color=RgbColors.WHITE).to_center(),
                 position=(.5, .5)
         )

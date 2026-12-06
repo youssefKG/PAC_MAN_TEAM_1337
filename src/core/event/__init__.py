@@ -18,7 +18,7 @@ class Key(Enum):
     ENTER           = 257
     DOWN            = 264
     UP              = 265
-    RIGHT              = 262
+    RIGHT           = 262
     ESC             = 256
     LEFT            = 263
     W               = 87

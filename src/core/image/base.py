@@ -158,6 +158,10 @@ class BaseImage:
         hide_image(self._image)
         self._is_visible = False
 
+    def display(self) -> None:
+        self._is_visible = True
+        self.mount()
+
     def __init_position(self, coordinates: tuple[int | float, int | float]) -> None:
         x, y = coordinates
         position: Vector2 = Vector2(x=x, y=y)
