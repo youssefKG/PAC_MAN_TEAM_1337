@@ -1,6 +1,4 @@
-import math
-
-from src.core import Engine, PixelImage, PngImage, FrameImage, ImageType, Vector2
+from src.core import Engine, PixelImage, PngImage, FrameImage, Vector2
 from .ghost import Ghost
 from src.pacman.scenes.common.maze import Maze, Cell
 from src.enums import Direction
@@ -34,21 +32,12 @@ class Pinky(Ghost):
         self._ghost: FrameImage = self._new_ghost()
 
         self.__direction: Direction | None = None
-        self.__next_direction: Direction | None = None
-        self._directions: dict[tuple[int, int], Direction] = {
-                (-1, 0): Direction(0),
-                (0, 1): Direction(1),
-                (1, 0): Direction(2),
-                (0, -1): Direction(3)
-        }
-        self.__next_cell: Cell | None = None
-        self.__last_decision_cell: Cell | None = None
-        
+ 
     @override
     def update(self, elapsed_time: float) -> None:
  
         # TODO: make the step dynamic
-        velocity: int = self._maze.cell_size * 2
+        velocity: int = int(self._maze.cell_size * 1.5)
         step: int = int(max(1, int(velocity * elapsed_time)))
         ghost_x, ghost_y = self.position_on_maze()
         ghost_col, ghost_row = self._maze.x_y_to_col_row(ghost_x, ghost_y)
@@ -67,9 +56,6 @@ class Pinky(Ghost):
                 ...
         self._can_switch_direction((ghost_x, ghost_y), cell)
         self._ghost.update(elapsed_time)
-
-    def change_direction(self, new_direction: Direction) -> None:
-        self.__next_direction = new_direction
 
     def _get_available_cells(self, cell: Cell) -> list[Cell]:
         available_cells: list[Cell] = []
@@ -115,32 +101,13 @@ class Pinky(Ghost):
                 return current_path
 
             open_cells = self._get_available_cells(current_cell)
-
             for cell in open_cells:
                 if cell not in visited_cells:
                     visited_cells.add(cell)
                     new_path: list[Cell] = current_path + [cell]
                     my_queue.append(new_path)
         return []
-
-    def __get_ghost_cell_boundary(self, ghost_x: int, ghost_y: int) -> Cell:
-        ghost_col, ghost_row = self._maze.x_y_to_col_row(ghost_x, ghost_y)
-        ghost_cell = self._maze.cells[ghost_row][ghost_col]
-
-        if self.__next_cell is None:
-            return ghost_cell
-
-        match self._direction:
-            case Direction.UP:
-                ghost_y += self._maze.cell_content_size
-            case Direction.LEFT:
-                ghost_x += self._maze.cell_content_size
-            case _:
-                ...
-       
-        ghost_col, ghost_row = self._maze.x_y_to_col_row(ghost_x, ghost_y)
-        return self._maze.cells[ghost_row][ghost_col]
-     
+    
     @override
     def _can_switch_direction(
         self,
@@ -152,21 +119,21 @@ class Pinky(Ghost):
         pacman_col, pacman_row = self._maze.x_y_to_col_row(pacman_x, pacman_y)
         pacman_cell: Cell = self._maze.cells[pacman_row][pacman_col]
 
-        ghost_cell = self.__get_ghost_cell_boundary(x, y)
-        if self.__next_cell != ghost_cell and self.__next_cell is not None:
+        ghost_cell = self._get_ghost_cell_boundary(x, y)
+        if self._next_cell != ghost_cell and self._next_cell is not None:
             return
         
         shortest_path: list[Cell] = self.__get_shortest_path(ghost_cell, pacman_cell)
         # length smaller than 2 can be collide  with pacman and finish the game
         if len(shortest_path) < 2:
-            self.__next_cell = None
+            self._next_cell = None
             return
         else:
-            self.__next_cell = shortest_path[1]
+            self._next_cell = shortest_path[1]
         
         self._direction = self._directions.get((
-            self.__next_cell.row - ghost_cell.row, 
-            self.__next_cell.col - ghost_cell.col
+            self._next_cell.row - ghost_cell.row, 
+            self._next_cell.col - ghost_cell.col
         ))
 
     @override

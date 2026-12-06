@@ -2,6 +2,9 @@ from .pacman import Pacman
 from .pacgum import Pacgum
 from .direction import Direction
 from .pinky import Pinky
+from .blinky import Blinky
+from .clyde import Clyde
+from .inky import Inky
 from .coin import Coin
 from .heart import Heart
 # from .Blin import Pinky
@@ -9,14 +12,13 @@ from .heart import Heart
 
 
 __all__ = [
-    # "Entity",
     "Pacman",
     "Direction",
     "Pacgum",
     "Pinky",
-    # "Blinky",
-    # "Inky",
-    # "Clyde",
+    "Blinky",
+    "Inky",
+    "Clyde",
     "Coin",
     "Heart"
 

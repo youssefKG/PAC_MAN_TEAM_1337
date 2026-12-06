@@ -1,12 +1,13 @@
-import math
 import random
-from src.core import Engine, PixelImage, PngImage, FrameImage, ImageType, Vector2
-from .ghost import __Ghost
-from src.pacman.scenes.common.maze import Maze
-from typing import override
-from src.enums import Direction, Wall
+from src.core import Engine, PixelImage, PngImage, FrameImage, Vector2
+from .ghost import Ghost
+from src.pacman.scenes.common.maze import Maze, Cell
+from typing import override, final
+from src.enums import Direction
 
-class Inky(__Ghost):
+
+@final
+class Inky(Ghost):
     def __init__(
         self,
         /,
@@ -16,41 +17,44 @@ class Inky(__Ghost):
         size: int,
         position: tuple[int, int],
         maze: Maze,
-        speed: int = 90
+        speed: int = 90,
+        pacman_position: Vector2
     ) -> None:
+        self._path: str = "src/assests/frames/inky.png"
         super().__init__(
             engine=engine,
             parent=parent,
             size=size,
             position=position,
             maze=maze,
-            speed=speed
+            speed=speed,
+            pacman_position=pacman_position
         )
-        self._path: str = "src/assests/frames/inky.png"
-        self._ghost = self._new_ghost()
+        self._ghost: FrameImage = self._new_ghost()
 
     @override
     def update(self, elapsed_time: float) -> None:
 
         # TODO: make the step dynamic
-        step: int = int(self._maze.cell_size * elapsed_time) + 1
-        ghost_position_in_maze = int(self._ghost.position.x - self._parent.position.x), int(self._ghost.position.y - self._parent.position.y)
-        x, y = ghost_position_in_maze
-        col = int(x / self._maze.cell_size)
-        row = int(y / self._maze.cell_size)
+        velocity: int = int(self._maze.cell_size * 1.5)
+        step: int = int(max(1, int(velocity * elapsed_time)))
+        ghost_x, ghost_y = self.position_on_maze()
+        ghost_col, ghost_row = self._maze.x_y_to_col_row(ghost_x, ghost_y)
+        cell: Cell = self._maze.cells[ghost_row][ghost_col]
 
-        self._can_switch_direction(ghost_position_in_maze, col, row)
         match self._direction:
             case Direction.UP:
-                self._move_up(step, ghost_position_in_maze, col, row)
+                self._move_up(step, (ghost_x, ghost_y), cell)
             case Direction.DOWN:
-                self._move_down(step, ghost_position_in_maze, col, row)
+                self._move_down(step, (ghost_x, ghost_y), cell)
             case Direction.LEFT:
-                self._move_left(step, ghost_position_in_maze, col, row)
+                self._move_left(step, (ghost_x, ghost_y), cell)
             case Direction.RIGHT:
-                self._move_right(step, ghost_position_in_maze, col, row)
+                self._move_right(step, (ghost_x, ghost_y), cell)
             case None:
                 ...
+
+        self._can_switch_direction((ghost_x, ghost_y), cell)
         self._ghost.update(elapsed_time)
 
     def change_direction(self, new_direction: Direction) -> None:
@@ -61,38 +65,37 @@ class Inky(__Ghost):
     def _can_switch_direction(
         self,
         ghost_position: tuple[int, int],
-        col: int,
-        row: int
+        ghost_cell: Cell
     ) -> None:
+        # ghost move randomly
         x, y = ghost_position
-        current_cell = (row, col)
 
-        if self._last_decision_cell == current_cell:
+        ghost_cell = self._get_ghost_cell_boundary(x, y)
+        if self._next_cell != ghost_cell and self._next_cell is not None:
             return
 
-        directions = self._get_available_directions(row, col)
+        open_cells: list[Cell] = self.__get_open_cells(ghost_cell)
+        if not open_cells:
+            self._direction = Direction((self._direction.value + 2) % 4)
+        else:
+            random_cell = random.choice(open_cells)
+            self._next_cell = random_cell
+            self._direction = self._directions.get((
+                self._next_cell.row - ghost_cell.row,
+                self._next_cell.col - ghost_cell.col
+            ))
 
-        if not directions:
-            return
+    def __get_open_cells(self, ghost_cell: Cell) -> list[Cell]:
+        open_cells: list[Cell] = list()
+         
+        if not ghost_cell.north and self._direction != Direction.DOWN:
+            open_cells.append(self._maze.cells[ghost_cell.row - 1][ghost_cell.col])
+        if not ghost_cell.east and self._direction != Direction.LEFT:
+            open_cells.append(self._maze.cells[ghost_cell.row][ghost_cell.col + 1])
+        if not ghost_cell.south and self._direction != Direction.UP:
+            open_cells.append(self._maze.cells[ghost_cell.row + 1][ghost_cell.col])
+        if not ghost_cell.west and self._direction != Direction.RIGHT:
+            open_cells.append(self._maze.cells[ghost_cell.row][ghost_cell.col - 1])
+        return open_cells
 
-        cell_x = col * self._maze.cell_size + self._maze.cell_border_size
-        cell_y = row * self._maze.cell_size + self._maze.cell_border_size
 
-        distance = math.dist((x, y), (cell_x, cell_y))
-
-        if distance > self._maze.cell_size * 0.2:
-            return
-
-        self.__next_direction = random.choice(directions)
-        self._direction = self.__next_direction
-
-        self._last_decision_cell = current_cell
-
-        self._ghost.position.add(
-            x=cell_x - x,
-            y=cell_y - y
-        )
-
-    
-    def position(self) -> Vector2:
-        return self._ghost.position
