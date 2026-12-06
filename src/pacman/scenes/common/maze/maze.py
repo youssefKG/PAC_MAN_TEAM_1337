@@ -11,13 +11,15 @@ class Maze:
         parent: PixelImage,
         total_rows: int,
         total_cols: int,
-        size: float | int = .7
+        size: float | int = .7,
+        position:tuple[int | float, int | float] = (.5, .5)
     ) -> None:
         self.__maze_generator: MazeGenerator = maze_generator
         self.__parent: PixelImage = parent
         self.__engine: Engine = engine
         self.__total_rows: int = total_rows
         self.__total_cols: int =  total_cols
+        self.__position: tuple[int | float, int | float] = position
         self.__maze_wrapper: GridImage = self.__new_maze_wrapper()
         self.__maze_background: PixelImage = self.__new_maze_background()
         self.__cell_size: int = self.__cell_dimension
@@ -89,7 +91,7 @@ class Maze:
             col=2,
             row=3,
             path="src/assests/menu/green_menu.png",
-            position=(.7, .5)
+            position=self.__position,
         ).set_parent(self.__parent).to_center().create()
 
     @property
@@ -175,6 +177,10 @@ class Maze:
     @property
     def total_cols(self) -> int:
         return self.__total_cols
+
+    @property
+    def maze_background(self) -> PixelImage:
+        return self.__maze_background
 
     def x_y_to_col_row(self, x: int, y: int) -> tuple[Annotated[int, "col"], Annotated[int, "row"]]:
         return int(x / self.__cell_size), int(y / self.__cell_size)

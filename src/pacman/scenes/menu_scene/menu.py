@@ -33,7 +33,7 @@ Buttons: list[Button] = [
     ("PLAY", MenuButtonType.PLAY),
     ("INSTRUCTIONS", MenuButtonType.INSTRUCTIONS),
     ("HIGH SCORES", MenuButtonType.HIGH_SCORES),
-    ("QUIT", MenuButtonType.QUIT)
+    ("QUIT", MenuButtonType.QUIT),
 ]
 
 class MenuButton:

@@ -20,7 +20,7 @@ class TutorialState(Enum):
 class InstructionsState:
     eaten_gums_counter: int = 0
     tutorial_step: TutorialStep = TutorialStep.MOVEMENT
-    tutorial_state: TutorialState = TutorialState.ACTIVE
+    tutorial_state: TutorialState = TutorialState.INACTIVE
     pressed_movement_key_counter: int = 0
     pressed_keys: list[tuple[Key, Key]] = field(default_factory=lambda: list())
     is_maze_generated: bool = False

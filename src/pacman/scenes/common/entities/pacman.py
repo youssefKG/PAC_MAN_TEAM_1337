@@ -1,6 +1,5 @@
 import math
 from typing import override, Annotated
-from enum import Enum
 
 from src.core import Engine, FrameImage, ImageType, PixelImage, PngImage, Vector2
 
@@ -101,8 +100,8 @@ class Pacman(LivingEntity):
         distance_to_wall: int = y - north_wall_y
         if cell.north:
             step = max(0, min(step, distance_to_wall))
-        elif 0 < distance_to_wall < step and self.__next_direction != Direction.UP:
-            step = distance_to_wall
+        # elif 0 < distance_to_wall < step and self.__next_direction != Direction.UP:
+        #     step = distance_to_wall
         self._pacman.position.y -= step
 
     def __move_down(self, step: int, pacman_position: tuple[int, int], cell: Cell) -> None:
@@ -111,8 +110,8 @@ class Pacman(LivingEntity):
         distance_to_wall: int = south_wall_y - (y + self.__maze.cell_content_size)
         if cell.south:
             step = max(0, min(step, distance_to_wall))
-        elif 0 < distance_to_wall < step and self.__next_direction != Direction.DOWN:
-            step = distance_to_wall
+        # elif 0 < distance_to_wall < step and self.__next_direction != Direction.DOWN:
+        #     step = distance_to_wall
         self._pacman.position.y += step
 
     def __move_left(self, step: int, pacman_position: tuple[int, int], cell: Cell) -> None:
@@ -121,8 +120,8 @@ class Pacman(LivingEntity):
         distance_to_wall = x - west_wall_x
         if cell.west:
             step = max(0, min(step, distance_to_wall))
-        elif 0 < distance_to_wall < step and self.__next_direction != Direction.LEFT:
-            step = distance_to_wall
+        # elif 0 < distance_to_wall < step and self.__next_direction != Direction.LEFT:
+        #     step = distance_to_wall
         self._pacman.position.x -= step
 
     def __move_right(self, step: int, pacman_position: tuple[int, int], cell: Cell) -> None:
@@ -131,8 +130,8 @@ class Pacman(LivingEntity):
         distance_to_wall: int = east_wall_x - (x + self._size)
         if cell.east:
             step =  max(0, min(step, distance_to_wall))
-        elif 0 < distance_to_wall < step and self.__next_direction != Direction.RIGHT:
-            step = distance_to_wall
+        # elif 0 < distance_to_wall < step and self.__next_direction != Direction.RIGHT:
+        #     step = distance_to_wall
         self._pacman.position.x += step
 
     def __new_pacman(self, path: str, reverse: bool=False) -> FrameImage:
@@ -182,6 +181,7 @@ class Pacman(LivingEntity):
             int(self._pacman.position.x - self.__maze.position.x),
             int(self._pacman.position.y - self.__maze.position.y),
         )
+
     @property
     def direction(self) -> Direction | None:
         return self.__direction

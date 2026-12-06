@@ -1,4 +1,4 @@
-from src.core import ImageType, PixelImage, Engine
+from src.core import ImageType, PixelImage, Engine, RgbColors
 from src.pacman.scenes.common import Maze, Cell
 from src.mazegenerator import MazeGenerator
 
@@ -18,14 +18,14 @@ class InstructionsMaze:
         self.__maze_generator: MazeGenerator = maze_generator
         self.__maze_container: PixelImage = self.__engine.new_image(
             image_type=ImageType.PIXEL_IMAGE,
-            width=.6,
-            height=.6,
+            width=0.7,
+            height=0.7,
             position=(.5, .5)
         ).set_parent(self.__parent).to_center().create()
         self.__maze: Maze = Maze(
             engine=self.__engine,
             maze_generator=self.__maze_generator, 
-            parent=self.__parent,
+            parent=self.__maze_container,
             total_cols=TOTAL_COLS,
             total_rows=TOTAL_ROWS,
         )
@@ -67,3 +67,7 @@ class InstructionsMaze:
     @property
     def cells_42(self) -> list[tuple[int, int]]:
         return self.__maze.cells_42
+
+    @property
+    def maze_background(self) -> PixelImage:
+        return self.__maze.maze_background
