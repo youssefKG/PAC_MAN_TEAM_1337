@@ -1,5 +1,4 @@
 from typing import override 
-import random
 
 from src.core import Engine, PixelImage, ImageType, Key
 
@@ -11,6 +10,9 @@ from src.mazegenerator import MazeGenerator
 from .guide import Guide
 from .instructions_state import TutorialStep, InstructionsState, TutorialState
 from .instructions_maze import InstructionsMaze, TOTAL_ROWS, TOTAL_COLS
+from .game_board import GameBoard
+
+
 
 class InstructionsScene(BaseScene):
     def __init__(
@@ -18,7 +20,6 @@ class InstructionsScene(BaseScene):
         engine: Engine,
         game_state_manager: GameStateManager
     ) -> None:
-        random.seed(10)
         super().__init__(engine=engine)
         self.__game_state_manager: GameStateManager = game_state_manager
         self.__scene_container: PixelImage = self.__new_scene_container()
@@ -37,11 +38,13 @@ class InstructionsScene(BaseScene):
         )
         # ************************ START LIVING ENTITIES *************************
         self.__pacman: Pacman = self.__new_pacman()
+        self.__game_board: GameBoard = GameBoard(
+            engine=self._engine,
+            parent=self.__scene_container
+        )
         # ************************ END LIVING ENTITIES *************************
 
     def __change_pacman_direction(self, pressed_key: Key) -> None:
-        if pressed_key == Key.ENTER:
-            print("pressed enter")
         if self.__state.tutorial_state == TutorialState.ACTIVE:
             match pressed_key:
                 case Key.UP | Key.W:
@@ -62,11 +65,7 @@ class InstructionsScene(BaseScene):
                         self.__state.pressed_keys.append((Key.RIGHT, Key.D))
                 case _:
                     ...
-        if pressed_key == Key.ENTER and self.__state.tutorial_state == TutorialState.INACTIVE:
-            print("enter")
-            self.__state.tutorial_state= TutorialState.ACTIVE
-            self.__guide.unmount()
-            self.__pacman.run()
+
 
     @override
     def update(self, elapsed_time: float) -> None:
@@ -75,7 +74,7 @@ class InstructionsScene(BaseScene):
                 case TutorialStep.MOVEMENT:
                     if len(self.__state.pressed_keys) == 4:
                         self.__state.tutorial_step = TutorialStep.COLLECT_GUM
-                        [gum.display() for gum in self.__pacgums if gum]
+                        (gum.display() for gum in self.__pacgums if gum)
                         self.__state.tutorial_state = TutorialState.INACTIVE
                         self.__guide.mount()
                         self.__pacman.pause()
@@ -101,6 +100,7 @@ class InstructionsScene(BaseScene):
                     pass
         self.__pacman.update(elapsed_time)
         self.__guide.update(elapsed_time)
+        self.__game_board.update(elapsed_time)
 
     @override
     def mount(self) -> None:
@@ -136,28 +136,22 @@ class InstructionsScene(BaseScene):
         )
 
     # **************************** START EVENTS ********************
+    def __hide_guide(self) -> None:
+        if self.__state.tutorial_state == TutorialState.INACTIVE:
+            self.__state.tutorial_state= TutorialState.ACTIVE
+            self.__guide.unmount()
+            self.__pacman.run()
+        self._events_container.add_event(key=Key.ENTER, callback=self.__hide_guide)
+
     def __add_pacman_events(self) -> None:
-        self._events_container.add_event(key=Key.W, callback=lambda: self.__change_pacman_direction(Key.UP))
-        self._events_container.add_event(key=Key.UP, callback=lambda: self.__change_pacman_direction(Key.W))
-
-        self._events_container.add_event(key=Key.DOWN, callback=lambda: self.__change_pacman_direction(Key.DOWN))
-        self._events_container.add_event(key=Key.S, callback=lambda: self.__change_pacman_direction(Key.S))
-
-        self._events_container.add_event(key=Key.LEFT, callback=lambda: self.__change_pacman_direction(Key.LEFT))
-        self._events_container.add_event(key=Key.A, callback=lambda: self.__change_pacman_direction(Key.A))
-
-        self._events_container.add_event(key=Key.RIGHT, callback=lambda: self.__change_pacman_direction(Key.RIGHT))
-        self._events_container.add_event(key=Key.D, callback=lambda: self.__change_pacman_direction(Key.D))
-        self._events_container.add_event(key=Key.ENTER, callback=lambda: self.__change_pacman_direction(Key.ENTER))
-
+        for key in (Key.W, Key.UP, Key.S, Key.DOWN, Key.A, Key.LEFT, Key.D, Key.RIGHT):
+            self._events_container.add_event(key=key, callback=lambda: self.__change_pacman_direction(key))
 
     def __add_scene_events(self) -> None:
         def on_escape() -> None:
             self.unmount()
             self.__game_state_manager.change_state(GameState.MENU)
         self._events_container.add_event(key=Key.ESC, callback=on_escape)
-
-
     # **************************** END EVENTS ********************
 
     # ************** START SCENE INSTRUCTIONS COMPONENTS ********************

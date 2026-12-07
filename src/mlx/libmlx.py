@@ -371,6 +371,12 @@ mlx.mlx_get_mouse_pos.restype = None
 mlx.mlx_key_hook.argtypes = [ctypes.POINTER(mlx_t), mlx_keyfunc, c_void_p]
 mlx.mlx_key_hook.restype = None
 
+
+# delete texture
+
+mlx.mlx_delete_texture.argtypes = [ctypes.POINTER(mlx_texture_t)]
+mlx.mlx_delete_texture.restype = None
+
 RendererType = mlx_t
 Renderer = mlx.mlx_init
 
@@ -383,6 +389,12 @@ refs: list[object] = []
 def put_pixel(image: mlx_image_t, x: int, y: int, color: int) -> None:
     mlx.mlx_put_pixel(image, x, y, color)
 
+
+def delete_texture(texture: mlx_texture_t) -> None:
+    mlx.mlx_delete_texture(texture)
+
+def delete_image(renderer: mlx_t, image: mlx_image_t) -> None:
+    mlx.mlx_delete_image(renderer, image)
 
 def get_monitor_size() -> tuple[int ,int]:
     width: ctypes.c_int32 = ctypes.c_int32()
@@ -402,8 +414,6 @@ def new_image(mlx_ptr: mlx_t, width: int, height: int) -> mlx_image_t:
 def set_window_size(renderer: mlx_t, width: int, height: int) -> None:
     mlx.mlx_set_window_size(renderer, width, height)
 
-def delete_image(renderer: mlx_t, image: mlx_image_t) -> None:
-    mlx.mlx_delete_image(renderer, image)
 
 def loop_hook(
     renderer: RendererType,
@@ -499,6 +509,8 @@ def get_image_from_grid_texture(
         start_x: start_x + image_width
     ]
     resize_image(image, width, height)
+    delete_image(renderer, texture_image)
+    delete_texture(texture)
     return image
 
 def image_from_bit_map(renderer: mlx_t, bit_map: list[list[int]], width: int, height: int, color: int) -> mlx_image_t:
@@ -513,6 +525,7 @@ def image_from_bit_map(renderer: mlx_t, bit_map: list[list[int]], width: int, he
                 pixels[y, x] = color
     resize_image(image, width, height)
     return image
+
 
 def get_frames_of_images(
     *,
@@ -554,6 +567,8 @@ def get_frames_of_images(
         image_pixels[:] = texture_image_pixels[0:image_height, start_x: start_x + image_width]
         resize_image(image, width, height)
         images.append(image)
+    delete_texture(texture)
+    delete_image(renderer, texture_image)
     return images
 
 
@@ -575,9 +590,6 @@ def display_image(image: mlx_image_t) -> None:
 
 def is_key_pressed(renderer: mlx_t, key: int) -> bool:
     return cast(bool, cast(object, mlx.mlx_is_key_down(renderer, key)))
-
-def delete_image(renderer: mlx_t, image: mlx_image_t) -> None:
-    mlx.mlx_delete_image(renderer, image)
 
 def np_put_pixel(image: mlx_image_t, width: int, height: int, start_x: int, end_x: int, start_y: int, end_y: int, color: int) -> None:
     image_view = get_image_view(image, width, height)

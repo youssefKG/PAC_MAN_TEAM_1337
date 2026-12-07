@@ -117,4 +117,3 @@ class Guide:
             ),
             position=(.04, .12)
         )
-

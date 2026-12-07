@@ -20,7 +20,7 @@ class InstructionsMaze:
             image_type=ImageType.PIXEL_IMAGE,
             width=0.7,
             height=0.7,
-            position=(.5, .5)
+            position=(.5, .55)
         ).set_parent(self.__parent).to_center().create()
         self.__maze: Maze = Maze(
             engine=self.__engine,

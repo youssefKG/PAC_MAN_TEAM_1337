@@ -117,7 +117,6 @@ class Menu:
         self.__menu_buttons: list[MenuButton] = self.__new_menu_buttons()
         self.__current_active_button_idx = 0;
 
-
     def __new_menu_background(self) -> PixelImage:
         return self._engine.new_image(
             image_type=ImageType.PIXEL_IMAGE,
