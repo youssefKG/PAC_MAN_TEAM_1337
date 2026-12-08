@@ -10,9 +10,11 @@ from src.mazegenerator import MazeGenerator
 from .guide import Guide
 from .instructions_state import TutorialStep, InstructionsState, TutorialState
 from .instructions_maze import InstructionsMaze, TOTAL_ROWS, TOTAL_COLS
-from .game_board import GameBoard
+from .maze_board import MazeBoard
 
 
+
+CAPSULE_TIME: float = 10.
 
 class InstructionsScene(BaseScene):
     def __init__(
@@ -23,7 +25,7 @@ class InstructionsScene(BaseScene):
         super().__init__(engine=engine)
         self.__game_state_manager: GameStateManager = game_state_manager
         self.__scene_container: PixelImage = self.__new_scene_container()
-        self.__maze_generator: MazeGenerator = MazeGenerator(size=(TOTAL_ROWS, TOTAL_COLS))
+        self.__maze_generator: MazeGenerator = MazeGenerator(size=(TOTAL_COLS, TOTAL_ROWS))
         self.__state: InstructionsState = InstructionsState()
         self.__instructions_maze: InstructionsMaze = InstructionsMaze(
             engine=self._engine,
@@ -38,33 +40,12 @@ class InstructionsScene(BaseScene):
         )
         # ************************ START LIVING ENTITIES *************************
         self.__pacman: Pacman = self.__new_pacman()
-        self.__game_board: GameBoard = GameBoard(
+        self.__maze_board: MazeBoard = MazeBoard(
             engine=self._engine,
-            parent=self.__scene_container
+            maze_wrapper=self.__instructions_maze.maze_wrapper,
+            capsule_time=CAPSULE_TIME
         )
         # ************************ END LIVING ENTITIES *************************
-
-    def __change_pacman_direction(self, pressed_key: Key) -> None:
-        if self.__state.tutorial_state == TutorialState.ACTIVE:
-            match pressed_key:
-                case Key.UP | Key.W:
-                    self.__pacman.change_direction(Direction.UP)
-                    if (Key.UP, Key.W) not in self.__state.pressed_keys:
-                        self.__state.pressed_keys.append((Key.UP, Key.W))
-                case Key.DOWN | Key.S:
-                    self.__pacman.change_direction(Direction.DOWN)
-                    if (Key.DOWN, Key.S) not in self.__state.pressed_keys:
-                        self.__state.pressed_keys.append((Key.DOWN, Key.S))
-                case Key.LEFT | Key.A:
-                    self.__pacman.change_direction(Direction.LEFT)
-                    if (Key.LEFT, Key.A) not in self.__state.pressed_keys:
-                        self.__state.pressed_keys.append((Key.LEFT, Key.A))
-                case Key.RIGHT | Key.D:
-                    self.__pacman.change_direction(Direction.RIGHT)
-                    if (Key.RIGHT, Key.D) not in self.__state.pressed_keys:
-                        self.__state.pressed_keys.append((Key.RIGHT, Key.D))
-                case _:
-                    ...
 
 
     @override
@@ -74,6 +55,7 @@ class InstructionsScene(BaseScene):
                 case TutorialStep.MOVEMENT:
                     if len(self.__state.pressed_keys) == 4:
                         self.__state.tutorial_step = TutorialStep.COLLECT_GUM
+                        print("movement")
                         (gum.display() for gum in self.__pacgums if gum)
                         self.__state.tutorial_state = TutorialState.INACTIVE
                         self.__guide.mount()
@@ -100,7 +82,7 @@ class InstructionsScene(BaseScene):
                     pass
         self.__pacman.update(elapsed_time)
         self.__guide.update(elapsed_time)
-        self.__game_board.update(elapsed_time)
+        self.__maze_board.update(elapsed_time)
 
     @override
     def mount(self) -> None:
@@ -109,7 +91,6 @@ class InstructionsScene(BaseScene):
             self.__state.is_maze_generated = True
             self.__maze_generator.generate()
             self.__instructions_maze.draw()
-            self.__add_pacman_events()
             self.__add_scene_events()
         self.__scene_container.mount()
 
@@ -129,11 +110,6 @@ class InstructionsScene(BaseScene):
                 self.__state.eaten_gums_counter += 1
                 pacgum.delete()
 
-    def __get_position(self, row: int, col: int) -> tuple[int, int]:
-        return (
-            self.__instructions_maze[row][col].x + self.__instructions_maze.cell_border_size,
-            self.__instructions_maze[row][col].y + self.__instructions_maze.cell_border_size
-        )
 
     # **************************** START EVENTS ********************
     def __hide_guide(self) -> None:
@@ -141,17 +117,43 @@ class InstructionsScene(BaseScene):
             self.__state.tutorial_state= TutorialState.ACTIVE
             self.__guide.unmount()
             self.__pacman.run()
-        self._events_container.add_event(key=Key.ENTER, callback=self.__hide_guide)
 
-    def __add_pacman_events(self) -> None:
-        for key in (Key.W, Key.UP, Key.S, Key.DOWN, Key.A, Key.LEFT, Key.D, Key.RIGHT):
-            self._events_container.add_event(key=key, callback=lambda: self.__change_pacman_direction(key))
+    def __change_pacman_direction(self, pressed_key: Key) -> None:
+        if self.__state.tutorial_state == TutorialState.ACTIVE:
+            match pressed_key:
+                case Key.UP | Key.W:
+                    self.__pacman.change_direction(Direction.UP)
+                    if (Key.UP, Key.W) not in self.__state.pressed_keys:
+                        self.__state.pressed_keys.append((Key.UP, Key.W))
+                case Key.DOWN | Key.S:
+                    self.__pacman.change_direction(Direction.DOWN)
+                    if (Key.DOWN, Key.S) not in self.__state.pressed_keys:
+                        self.__state.pressed_keys.append((Key.DOWN, Key.S))
+                case Key.LEFT | Key.A:
+                    self.__pacman.change_direction(Direction.LEFT)
+                    if (Key.LEFT, Key.A) not in self.__state.pressed_keys:
+                        self.__state.pressed_keys.append((Key.LEFT, Key.A))
+                case Key.RIGHT | Key.D:
+                    self.__pacman.change_direction(Direction.RIGHT)
+                    if (Key.RIGHT, Key.D) not in self.__state.pressed_keys:
+                        self.__state.pressed_keys.append((Key.RIGHT, Key.D))
+                case _:
+                    ...
 
     def __add_scene_events(self) -> None:
         def on_escape() -> None:
             self.unmount()
             self.__game_state_manager.change_state(GameState.MENU)
+        self._events_container.add_event(key=Key.W, callback=lambda: self.__change_pacman_direction(Key.W))
+        self._events_container.add_event(key=Key.UP, callback=lambda: self.__change_pacman_direction(Key.UP))
+        self._events_container.add_event(key=Key.DOWN, callback=lambda: self.__change_pacman_direction(Key.DOWN))
+        self._events_container.add_event(key=Key.S, callback=lambda: self.__change_pacman_direction(Key.S))
+        self._events_container.add_event(key=Key.LEFT, callback=lambda: self.__change_pacman_direction(Key.LEFT))
+        self._events_container.add_event(key=Key.D, callback=lambda: self.__change_pacman_direction(Key.D))
+        self._events_container.add_event(key=Key.RIGHT, callback=lambda: self.__change_pacman_direction(Key.RIGHT))
+        self._events_container.add_event(key=Key.A, callback=lambda: self.__change_pacman_direction(Key.A))
         self._events_container.add_event(key=Key.ESC, callback=on_escape)
+        self._events_container.add_event(key=Key.ENTER, callback=self.__hide_guide)
     # **************************** END EVENTS ********************
 
     # ************** START SCENE INSTRUCTIONS COMPONENTS ********************
@@ -162,7 +164,7 @@ class InstructionsScene(BaseScene):
                 gum: Pacgum | None = Pacgum(
                     engine=self._engine,
                     parent=self.__instructions_maze.maze_img,
-                    position=self.__get_position(col, row),
+                    position=self.__col_row_to_x_y_on_maze(row, col),
                     size=int(self.__instructions_maze.cell_content_size),
                     is_visible=False
                 ) if (row, col) not in self.__instructions_maze.cells_42  else None
@@ -182,10 +184,16 @@ class InstructionsScene(BaseScene):
         return Pacman(
             engine=self._engine,
             parent=self.__instructions_maze.maze_img,
-            position=self.__get_position(0, 0),
+            position=self.__col_row_to_x_y_on_maze(0, 0),
             size=int(self.__instructions_maze.cell_content_size),
             maze=self.__instructions_maze.maze
         )
     # ************** END SCENE INSTRUCTIONS COMPONENTS ********************
+
+    def __col_row_to_x_y_on_maze(self, row: int, col: int) -> tuple[int, int]:
+        return (
+            self.__instructions_maze[row][col].x + self.__instructions_maze.cell_border_size,
+            self.__instructions_maze[row][col].y + self.__instructions_maze.cell_border_size
+        )
 
 __all__ = ["InstructionsScene"]

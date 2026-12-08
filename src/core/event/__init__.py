@@ -4,13 +4,6 @@ from typing import Callable, Annotated
 from uuid import uuid4
 from threading import Lock
 
-class Event(Enum):
-    CLICK = auto()
-    MOUSE_MOVE = auto()
-    KEY_DOWN = auto()
-    HOVER = auto()
-
-
 class Key(Enum):
     I               = 73
     J               = 74

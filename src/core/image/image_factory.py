@@ -30,7 +30,6 @@ class ImageFactory:
             position: tuple[int | float, int | float] | None = None,
             is_visible:bool = True,
             reverse: bool = False
-            
        ) -> FrameImage | GridImage | PngImage | PixelImage:
         match image_type: 
             case ImageType.FRAME_IMAGE:

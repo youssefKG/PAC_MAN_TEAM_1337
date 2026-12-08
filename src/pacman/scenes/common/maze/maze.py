@@ -80,8 +80,9 @@ class Maze:
     def __new_maze_wrapper(self) -> GridImage:
         max_cells: int = max(self.__total_cols, self.__total_rows)
         size: int = min(self.__parent.height, self.__parent.width)
-        width = int ((size * .8) / max_cells) * self.__total_cols
-        height = int ((size * .8) / max_cells) * self.__total_rows
+        cell_size: int = int(size * .8 / max_cells)
+        width = cell_size * self.__total_cols
+        height = cell_size * self.__total_rows
         return self.__engine.new_image(
             image_type=ImageType.GRID_IMAGE,
             width=width,
@@ -184,3 +185,11 @@ class Maze:
 
     def x_y_to_col_row(self, x: int, y: int) -> tuple[Annotated[int, "col"], Annotated[int, "row"]]:
         return int(x / self.__cell_size), int(y / self.__cell_size)
+
+    @property
+    def maze_wrapper_x_y(self) -> tuple[int, int]:
+        return int(self.__maze_wrapper.position.x), int(self.__maze_wrapper.position.y)
+
+    @property
+    def maze_wrapper(self) -> GridImage:
+        return self.__maze_wrapper

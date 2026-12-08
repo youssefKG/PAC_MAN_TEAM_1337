@@ -12,3 +12,6 @@ remove the scene from the core to src/pacman/scenes to base
 https://www.youtube.com/watch?v=LSNQuFEDOyQ
 ## finite state machine for pacman instructions
 https://excalidraw.com/#json=zwMMTIgPN8LZpht8RXhqq,_7icc-yLXBFWsgUblVMOxg
+
+# Pixel art editor
+https://www.pixilart.com/draw?ref=home-page#
