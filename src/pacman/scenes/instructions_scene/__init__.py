@@ -4,7 +4,7 @@ from src.core import Engine, PixelImage, ImageType, Key
 
 from src.pacman.game_state import GameStateManager, GameState
 from src.pacman.scenes.base import BaseScene
-from src.pacman.scenes.common import Direction, Pacman, Pacgum, MazeBoard, MazeBoardState
+from src.pacman.scenes.common import Direction, Pacman, Pacgum, MazeBoard, MazeBoardState, Pinky
 from src.mazegenerator import MazeGenerator
 
 from .guide import Guide
@@ -50,6 +50,7 @@ class InstructionsScene(BaseScene):
                 total_hearts=self.__state.total_hearts
             )
         )
+        self.__pinky: Pinky = self.__new_pinky()
         # ************************ END LIVING ENTITIES *************************
         #NOTE: REMOVE it larter only for debuging
         # self.__DEUG()
@@ -86,14 +87,18 @@ class InstructionsScene(BaseScene):
                         self.__pacman.pause()
                         self.__maze_board.pause_time()
                     self.__check_pacman_collision_with_pacgums()
+                    self.__check_collision_with_ghost()
                 case TutorialStep.COLLECT_SUPER_GUM:
                     if self.__state.is_super_pacgum_collected:
                         pass
                     self.__check_pacman_collision_with_pacgums()
+                case TutorialStep.DEFEAT:
+                    self.__state.tutorial_state = TutorialState.INACTIVE
                 case _:
                     pass
         self.__pacman.update(elapsed_time)
         self.__guide.update(elapsed_time)
+        self.__pinky.update(elapsed_time)
         self.__maze_board.update(elapsed_time)
 
     @override
@@ -123,6 +128,17 @@ class InstructionsScene(BaseScene):
                 self.__state.score += self.__state.score_per_pacgum
                 self.__maze_board.update_score(self.__state.score)
                 pacgum.delete()
+
+    def __check_collision_with_ghost(self) -> None:
+        if self.__pacman.is_collide(self.__pinky):
+            print(self.__state)
+            # if self.__state.consumed_hearts == self.__state.total_hearts:
+            #     pass
+            #     # self.__state.tutorial_step = TutorialStep.DEFEAT
+            # else:
+            self.__state.consumed_hearts += 1
+            self.__maze_board.pop_heart()
+
 
     # **************************** START EVENTS ********************
     def __resume_game(self) -> None:
@@ -201,6 +217,16 @@ class InstructionsScene(BaseScene):
             position=self.__col_row_to_x_y_on_maze(0, 0),
             size=int(self.__instructions_maze.cell_content_size),
             maze=self.__instructions_maze.maze
+        )
+
+    def __new_pinky(self) -> Pinky:
+        return Pinky(
+            engine=self._engine,
+            parent=self.__instructions_maze.maze_img,
+            position=self.__col_row_to_x_y_on_maze(3, 3),
+            size=int(self.__instructions_maze.cell_content_size),
+            maze=self.__instructions_maze.maze,
+            pacman_position=self.__pacman.position()
         )
     # ************** END SCENE INSTRUCTIONS COMPONENTS ********************
 

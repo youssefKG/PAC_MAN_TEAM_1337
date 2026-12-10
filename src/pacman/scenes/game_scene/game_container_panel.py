@@ -21,7 +21,6 @@ class GameContainerPanel:
 
     def update(self, elapsed_time: float) -> None:
         self.__start_time += elapsed_time
-        print("update container panel")
         self.__score_wrapper.update()
         self.__lives_wrapper.update()
         self.__levels_wrapper.update()
