@@ -110,7 +110,7 @@ class Guide:
     def __update_text(self, text: str) -> None:
         self.__dialogue.update_text(
             text=self.__engine.new_text(
-                font_size=int(self.__dialogue.width * .03),
+                font_size=int(self.__dialogue.width * .04),
                 lettere_spacing=0,
                 color=RgbColors.BLACK,
                 text=text

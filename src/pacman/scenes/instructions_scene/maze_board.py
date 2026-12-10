@@ -1,32 +1,44 @@
 from src.core import FrameImage, PixelImage, GridImage, Engine, ImageType, RgbColors
+from dataclasses import dataclass
 
 _CAPSULE_WIDTH = 0.1
+_SCATTERED_HEART_FRAMES = 10
 _CAPSULE_HEIGHT = .4
 
-class HeartsCapsuleComponent:
-    def __init__(self, engine: Engine, maze_wrapper: GridImage) -> None:
+@dataclass(frozen=False, slots=True)
+class MazeBoardState:
+    total_score: int
+    time: int
+    total_hearts: int
+
+
+class _HeartsCapsuleComponent:
+    def __init__(self, engine: Engine, maze_wrapper: GridImage, total_hearts: int) -> None:
+        self.__total_hearts: int = total_hearts
         self.__engine: Engine = engine
         self.__parent: GridImage = maze_wrapper
         self.__hearts_container: GridImage = self.__new_hearts_container()
         self.__hearts_background: PixelImage = self.__new_hearts_background()
         self.__hearts: list[FrameImage] = self.__new_hearts()
-        self.__scatered_heart: FrameImage = self
-        self.__scatered_heart_frame_counter: int = 0
+        self.__scattered_heart: FrameImage | None = None
+        self.__scattered_heart_frame_counter: int = 0
 
     def __new_hearts(self) -> list[FrameImage]:
+        heart_height: int = int(self.__hearts_background.height / self.__total_hearts)
+        position_x: int = int(self.__hearts_background.width / 2)
         hearts: list[FrameImage] = [
             self.__engine.new_image(
                 width=1.,
-                height=.2,
+                height=heart_height,
                 time_per_frame=.2,
                 path="src/assests/frames/heart.png",
                 frames=5,
                 image_type=ImageType.FRAME_IMAGE,
-                position=(.5, idx * .2)
+                position=(position_x, idx * heart_height)
             )
             .set_parent(self.__hearts_background)
             .center_x()
-            .create() for idx in range(5)
+            .create() for idx in range(self.__total_hearts)
         ]
         return hearts
 
@@ -58,26 +70,47 @@ class HeartsCapsuleComponent:
     def update(self, elapsed_time: float) -> None:
         for heart in self.__hearts:
             heart.update(elapsed_time)
+        if self.__scattered_heart is not None:
+            if self.__scattered_heart_frame_counter >= _SCATTERED_HEART_FRAMES:
+                self.__scattered_heart.delete()
+                self.__scattered_heart = None
+            else:
+                self.__scattered_heart.update(elapsed_time)
+                self.__scattered_heart_frame_counter += 1
     
+
     def pop_heart(self) -> None:
-        poped_heart: FrameImage = self.__hearts.pop()
-        poped_heart.delete()
+        if len(self.__hearts) > 0 and self.__scattered_heart is None:
+            poped_heart: FrameImage = self.__hearts.pop()
+            poped_heart.delete()
+            self.__scattered_heart = self.__new_scattered_heart()
+            self.__scattered_heart.mount()
+            self.__scattered_heart_frame_counter = 0
 
-    def __new_scatered_heart(self) -> FrameImage:
+    def generate_new_hearts(self) -> None:
+        if len(self.__hearts) == 0:
+            self.__hearts = self.__new_hearts()
+            for heart in self.__hearts:
+                heart.mount()
+
+    def __new_scattered_heart(self) -> FrameImage:
         return self.__engine.new_image(
-                image_type=ImageType.FRAME_IMAGE,
                 width=1.,
-                height=0.2 * len(self.__hearts)
-                time_per_frame=.2,
-            )
+                height=.2,
+                time_per_frame=.06,
+                path="src/assests/frames/scattered_heart.png",
+                frames=6,
+                image_type=ImageType.FRAME_IMAGE,
+                position=(.5, len(self.__hearts) * .2)
+            ).set_parent(self.__hearts_background).center_x().create()
 
 
-class TimeCapsuleComponent:
+class _TimeCapsuleComponent:
     def __init__(self, engine: Engine, maze_wrapper: GridImage, capsule_time: float) -> None:
         self.__engine: Engine = engine
         self.__parent: GridImage = maze_wrapper
-        self.__hearts_container: GridImage = self.__new_time_container()
-        self.__hearts_background: PixelImage = self.__new_time_background()
+        self.__time_capsule_container: GridImage = self.__new_time_capsule_container()
+        self.__time_capsule_background: PixelImage = self.__new_capsule_time_background()
         self.__capsule_time: float = capsule_time
         self.__sandclock: FrameImage = self.__engine.new_image(
             image_type=ImageType.FRAME_IMAGE,
@@ -87,20 +120,25 @@ class TimeCapsuleComponent:
             time_per_frame=.1,
             frames=5,
             path="src/assests/frames/sandclock.png"
-        ).set_parent(self.__hearts_background).to_center().create()
+        ).set_parent(self.__time_capsule_background).to_center().create()
         self.__is_paused: bool = False
+        self.__time_passed: float = 0.
 
-    def __new_time_background(self) -> PixelImage:
+    def __new_capsule_time_background(self) -> PixelImage:
         game_board_background: PixelImage = self.__engine.new_image(
             image_type=ImageType.PIXEL_IMAGE,
             width=.75,
             height=.75,
             position=(.5, .5),
-        ).set_parent(self.__hearts_container).to_center().create()
+        ).set_parent(self.__time_capsule_container).to_center().create()
         game_board_background.set_background_color(RgbColors.GREEN)
         return game_board_background
 
-    def __new_time_container(self) -> GridImage:
+    def __new_time_capsule_container(self) -> GridImage:
+        x, y = (
+            self.__parent.width - int(self.__parent.width * .02),
+            int(self.__parent.height / 2)
+        )
         return self.__engine.new_image(
             width=_CAPSULE_WIDTH,
             height=_CAPSULE_HEIGHT,
@@ -110,21 +148,77 @@ class TimeCapsuleComponent:
             total_cols=5,
             total_rows=4,
             path="src/assests/menu/green_menu.png",
-            position=(self.__parent.width - int(self.__parent.width * .02), int(self.__parent.height / 2)),
+            position=(x, y)
         ).set_parent(self.__parent).center_y().create()
 
 
     def update(self, elapsed_time: float) -> None:
+        if self.__time_passed >= self.__capsule_time:
+            return
+        else:
+            self.__time_capsule_background.np_put_pixel(
+            start_x=0,
+            end_x=self.__time_capsule_background.width,
+           start_y=0,
+           end_y=int(self.__time_passed * self.__time_capsule_background.height / self.__capsule_time),
+           color= RgbColors.TRANSPARENT_GREEN
+       )
+
+            self.__time_passed += elapsed_time
         self.__sandclock.update(elapsed_time)
 
+    def start_time(self) -> None:
+        pass
 
 
-class ScoreCapsuleComponent:
-    def __init__(self, engine: Engine, maze_wrapper: GridImage) -> None:
+
+class _ScoreCapsuleComponent:
+    def __init__(self, engine: Engine, maze_wrapper: GridImage, total_score: int, score: int=0) -> None:
         self.__engine: Engine = engine
         self.__maze_wrapper: GridImage = maze_wrapper
+        self.__total_score: int = total_score
+        self.__score: int = score
         self.__score_container: GridImage = self.__new_score_container()
         self.__score_background: PixelImage = self.__new_score_background()
+        self.__total_score_part: PixelImage = self.__new_total_score_part()
+        self.__score_part: PixelImage = self.__new_score_part()
+
+
+    def __new_score_part(self) -> PixelImage:
+        score_part: PixelImage = self.__engine.new_image(
+                image_type=ImageType.PIXEL_IMAGE,
+                width=int(self.__score_background.width * .5),
+                height=1.,
+                position=(0., 0.)
+        ).set_parent(self.__score_background).create()
+        score_part.add_text(
+            text=self.__engine.new_text(
+                text=str(self.__score),
+                color=RgbColors.GREEN,
+                font_size=int(score_part.width * .2),
+                lettere_spacing=0
+            ).to_center(),
+            position=(.5, .5)
+        )
+        return score_part
+
+    def __new_total_score_part(self) -> PixelImage:
+        total_score_part: PixelImage = self.__engine.new_image(
+            image_type=ImageType.PIXEL_IMAGE,
+            width=.5,
+            height=1.,
+            position=(.5, .0)
+        ).set_parent(self.__score_background).create()
+        total_score_part.add_text(
+            text=self.__engine.new_text(
+                text=f"/{self.__total_score}",
+                font_size=int(total_score_part.width * .2),
+                lettere_spacing=0,
+                color=RgbColors.GREEN
+            ).to_center(),
+            position=(.5, .5)
+        )
+        return total_score_part
 
     def __new_score_container(self) -> GridImage:
         score_container_height: int = int(self.__maze_wrapper.height * .08)
@@ -151,35 +245,58 @@ class ScoreCapsuleComponent:
         score_background.set_background_color(RgbColors.TRANSPARENT_GREEN)
         return score_background
 
+    def update_score(self, new_score: int) -> None:
+        self.__score = new_score
+        self.__score_part.update_text(
+            text=self.__engine.new_text(
+                color=RgbColors.GREEN,
+                text=f"{self.__score}",
+                font_size=int(self.__score_part.width * .2),
+                lettere_spacing=0
+            ).to_center(),
+            position=(.5, .5)
+        )
+
+    def update_total_score(self, total_score: int) -> None:
+        self.__total_score = total_score
+        self.__total_score_part.update_text(
+                text=self.__engine.new_text(
+                color=RgbColors.GREEN,
+                text=f"{self.__score}",
+                font_size=int(self.__score_part.width * .2),
+                lettere_spacing=0
+            ).to_center(),
+            position=(.5, .5)
+        )
+
+
 class MazeBoard:
     def __init__(
         self,
         engine: Engine,
         maze_wrapper: GridImage,
-        capsule_time: float,
-        total_pacgums: int,
-        score_per_pacgum: int
+        state: MazeBoardState
      ) -> None:
         self.__engine: Engine = engine
         self.__maze_wrapper: GridImage = maze_wrapper
-        self.__capsult_time: float = capsule_time
-        self.__hearts: HeartsCapsuleComponent = HeartsCapsuleComponent(
-            engine=self.__engine,
-            maze_wrapper=self.__maze_wrapper
-        )
-        self.__capsule_time: float = capsule_time
-        self.__capsule_time_component: TimeCapsuleComponent = TimeCapsuleComponent(
+        self.__state: MazeBoardState = state
+        self.__is_paused: bool = False
+        self.__hearts_capsule_component: _HeartsCapsuleComponent = _HeartsCapsuleComponent(
             engine=self.__engine,
             maze_wrapper=self.__maze_wrapper,
-            capsule_time=self.__capsule_time
+            total_hearts=self.__state.total_hearts
         )
-        self.__score_capsule_components: ScoreCapsuleComponent = ScoreCapsuleComponent(
+        self.__capsule_time_component: _TimeCapsuleComponent = _TimeCapsuleComponent(
             engine=self.__engine,
-            maze_wrapper=self.__maze_wrapper
+            maze_wrapper=self.__maze_wrapper,
+            capsule_time=self.__state.time
         )
-        self.__total_pacgums: int = total_pacgums
-        self.__score_per_pacgum: int = score_per_pacgum
-        self.__is_paused: bool = False
+        self.__score_capsule_components: _ScoreCapsuleComponent = _ScoreCapsuleComponent(
+            engine=self.__engine,
+            maze_wrapper=self.__maze_wrapper,
+            total_score=self.__state.total_score
+        )
+
 
     def pause(self) -> None:
         self.__is_paused = True
@@ -187,11 +304,29 @@ class MazeBoard:
     def run(self) -> None:
         self.__is_paused = False
 
+    def update_total_score(self, new_total_score: int) -> None:
+        self.__score_capsule_components.update_total_score(new_total_score)
+
+    def update_score(self, new_score: int) -> None:
+        self.__score_capsule_components.update_score(new_score)
+
     def update(self, elapsed_time: float) -> None:
         if not self.__is_paused:
-            self.__hearts.update(elapsed_time)
+            self.__hearts_capsule_component.update(elapsed_time)
+            self.__capsule_time_component.update(elapsed_time)
             self.__capsule_time_component.update(elapsed_time)
 
+    def generate_new_hearts(self) -> None:
+        self.__hearts_capsule_component.generate_new_hearts()
+
+    def change_state(self, new_state: MazeBoardState) -> None:
+        self.__state = new_state
 
     def pop_heart(self) -> None:
+        self.__hearts_capsule_component.pop_heart()
+
+    def start_time(self) -> None:
+        pass
+
+    def pause_time(self) -> None:
         pass

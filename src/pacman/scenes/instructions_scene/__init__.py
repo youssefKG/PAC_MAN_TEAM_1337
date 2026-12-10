@@ -10,11 +10,11 @@ from src.mazegenerator import MazeGenerator
 from .guide import Guide
 from .instructions_state import TutorialStep, InstructionsState, TutorialState
 from .instructions_maze import InstructionsMaze, TOTAL_ROWS, TOTAL_COLS
-from .maze_board import MazeBoard
+from .maze_board import MazeBoard, MazeBoardState
 
 
 
-CAPSULE_TIME: float = 10.
+CAPSULE_TIME: float = 100
 
 class InstructionsScene(BaseScene):
     def __init__(
@@ -43,9 +43,15 @@ class InstructionsScene(BaseScene):
         self.__maze_board: MazeBoard = MazeBoard(
             engine=self._engine,
             maze_wrapper=self.__instructions_maze.maze_wrapper,
-            capsule_time=CAPSULE_TIME
+            state=MazeBoardState(
+                time=self.__state.total_time,
+                total_score=self.__state.total_score,
+                total_hearts=self.__state.total_hearts
+            )
         )
         # ************************ END LIVING ENTITIES *************************
+        #TODO: REMOVE it larter only for debuging
+        self.__DEUG()
 
 
     @override
@@ -55,8 +61,9 @@ class InstructionsScene(BaseScene):
                 case TutorialStep.MOVEMENT:
                     if len(self.__state.pressed_keys) == 4:
                         self.__state.tutorial_step = TutorialStep.COLLECT_GUM
-                        print("movement")
-                        (gum.display() for gum in self.__pacgums if gum)
+                        for gum in self.__pacgums:
+                            if gum:
+                                gum.display()
                         self.__state.tutorial_state = TutorialState.INACTIVE
                         self.__guide.mount()
                         self.__pacman.pause()
@@ -101,15 +108,16 @@ class InstructionsScene(BaseScene):
 
     def __check_pacman_collision_with_pacgums(self) -> None:
         pacman_x, pacman_y = self.__pacman.position_on_maze()
-        pacman_col, pacman_row = self.__instructions_maze.maze.x_y_to_col_row(pacman_y, pacman_x)
+        pacman_col, pacman_row = self.__instructions_maze.maze.x_y_to_col_row(pacman_x, pacman_y)
         if (pacman_col , pacman_row) not in self.__state.eaten_gums_row_col:
             pacgum_idx: int = pacman_row * self.__instructions_maze.total_rows + pacman_col
             pacgum: Pacgum | None = self.__pacgums[pacgum_idx]
             if pacgum and self.__pacman.is_collide(pacgum):
                 self.__state.eaten_gums_row_col.append((pacman_col, pacman_row))
                 self.__state.eaten_gums_counter += 1
+                self.__state.score += self.__state.score_per_pacgum
+                self.__maze_board.update_score(self.__state.score)
                 pacgum.delete()
-
 
     # **************************** START EVENTS ********************
     def __hide_guide(self) -> None:
@@ -154,6 +162,8 @@ class InstructionsScene(BaseScene):
         self._events_container.add_event(key=Key.A, callback=lambda: self.__change_pacman_direction(Key.A))
         self._events_container.add_event(key=Key.ESC, callback=on_escape)
         self._events_container.add_event(key=Key.ENTER, callback=self.__hide_guide)
+
+
     # **************************** END EVENTS ********************
 
     # ************** START SCENE INSTRUCTIONS COMPONENTS ********************
@@ -195,5 +205,19 @@ class InstructionsScene(BaseScene):
             self.__instructions_maze[row][col].x + self.__instructions_maze.cell_border_size,
             self.__instructions_maze[row][col].y + self.__instructions_maze.cell_border_size
         )
+
+    # DEBUG FUNCTIONS
+
+    # -------------------------------- DEBUG START -----------------------
+    #TODO: Remove it later only for debuging
+    def __DEUG(self) -> None:
+        self._events_container.add_event(key=Key.J, callback=self.__maze_board.pop_heart)
+        self._events_container.add_event(key=Key.K, callback=self.__maze_board.generate_new_hearts)
+        self._events_container.add_event(key=Key.L, callback=self.__increment_score)
+
+    def __increment_score(self) -> None:
+        self.__state.score += 1
+        self.__maze_board.update_score(self.__state.score)
+    # -------------------------------- DEBUG END -----------------------
 
 __all__ = ["InstructionsScene"]
