@@ -4,13 +4,12 @@ from src.core import Engine, PixelImage, ImageType, Key
 
 from src.pacman.game_state import GameStateManager, GameState
 from src.pacman.scenes.base import BaseScene
-from src.pacman.scenes.common import Direction, Pacman, Pacgum
+from src.pacman.scenes.common import Direction, Pacman, Pacgum, MazeBoard, MazeBoardState
 from src.mazegenerator import MazeGenerator
 
 from .guide import Guide
 from .instructions_state import TutorialStep, InstructionsState, TutorialState
 from .instructions_maze import InstructionsMaze, TOTAL_ROWS, TOTAL_COLS
-from .maze_board import MazeBoard, MazeBoardState
 
 
 #NOTE: is only for testing the maze board change state remove it later

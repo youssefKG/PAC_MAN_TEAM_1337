@@ -1,6 +1,6 @@
 from src.core import FrameImage, PixelImage, GridImage, Engine, ImageType, RgbColors
 from dataclasses import dataclass
-from src.pacman.scenes.common import Maze
+from src.pacman.scenes.common.maze.maze import Maze
 import math
 
 _CAPSULE_WIDTH = 0.1
