@@ -1,5 +1,7 @@
 from src.core import FrameImage, PixelImage, GridImage, Engine, ImageType, RgbColors
 from dataclasses import dataclass
+from src.pacman.scenes.common import Maze
+import math
 
 _CAPSULE_WIDTH = 0.1
 _SCATTERED_HEART_FRAMES = 10
@@ -8,7 +10,7 @@ _CAPSULE_HEIGHT = .4
 @dataclass(frozen=False, slots=True)
 class MazeBoardState:
     total_score: int
-    time: int
+    total_time: int
     total_hearts: int
 
 
@@ -94,16 +96,25 @@ class _HeartsCapsuleComponent:
                 heart.mount()
 
     def __new_scattered_heart(self) -> FrameImage:
+        heart_height: int = int(self.__hearts_background.height / self.__total_hearts)
+        position_x: int = int(self.__hearts_background.width / 2)
         return self.__engine.new_image(
                 width=1.,
-                height=.2,
+                height=heart_height,
                 time_per_frame=.06,
                 path="src/assests/frames/scattered_heart.png",
                 frames=6,
                 image_type=ImageType.FRAME_IMAGE,
-                position=(.5, len(self.__hearts) * .2)
+                position=(position_x, len(self.__hearts) * heart_height)
             ).set_parent(self.__hearts_background).center_x().create()
 
+    def update_total_hearts(self, total_hearts: int) -> None:
+        self.__total_hearts = total_hearts
+        for heart in self.__hearts:
+            heart.delete()
+        self.__hearts = self.__new_hearts()
+        for heart in self.__hearts:
+            heart.mount()
 
 class _TimeCapsuleComponent:
     def __init__(self, engine: Engine, maze_wrapper: GridImage, capsule_time: float) -> None:
@@ -153,7 +164,7 @@ class _TimeCapsuleComponent:
 
 
     def update(self, elapsed_time: float) -> None:
-        if self.__time_passed >= self.__capsule_time:
+        if self.__time_passed >= self.__capsule_time or self.__is_paused:
             return
         else:
             self.__time_capsule_background.np_put_pixel(
@@ -167,8 +178,16 @@ class _TimeCapsuleComponent:
             self.__time_passed += elapsed_time
         self.__sandclock.update(elapsed_time)
 
-    def start_time(self) -> None:
-        pass
+    def update_total_time(self, total_time: int) -> None:
+        self.__capsule_time =  total_time
+        self.__time_capsule_background.set_background_color(RgbColors.GREEN)
+        self.__time_passed = 0.
+
+    def start(self) -> None:
+        self.__is_paused = False
+
+    def pause(self) -> None:
+        self.__is_paused = True
 
 
 
@@ -194,7 +213,7 @@ class _ScoreCapsuleComponent:
         score_part.add_text(
             text=self.__engine.new_text(
                 text=str(self.__score),
-                color=RgbColors.GREEN,
+                color=RgbColors.WHITE,
                 font_size=int(score_part.width * .2),
                 lettere_spacing=0
             ).to_center(),
@@ -214,7 +233,7 @@ class _ScoreCapsuleComponent:
                 text=f"/{self.__total_score}",
                 font_size=int(total_score_part.width * .2),
                 lettere_spacing=0,
-                color=RgbColors.GREEN
+                color=RgbColors.WHITE
             ).to_center(),
             position=(.5, .5)
         )
@@ -246,39 +265,73 @@ class _ScoreCapsuleComponent:
         return score_background
 
     def update_score(self, new_score: int) -> None:
-        self.__score = new_score
-        self.__score_part.update_text(
-            text=self.__engine.new_text(
-                color=RgbColors.GREEN,
-                text=f"{self.__score}",
-                font_size=int(self.__score_part.width * .2),
-                lettere_spacing=0
-            ).to_center(),
-            position=(.5, .5)
-        )
+        if new_score <= self.__total_score:
+            old_score: int = self.__score
+            self.__score = new_score
+            self.__score_part.update_text(
+                text=self.__engine.new_text(
+                    color=RgbColors.WHITE,
+                    text=f"{self.__score}",
+                    font_size=int(self.__score_part.width * .2),
+                    lettere_spacing=0
+                ).to_center(),
+                position=(.5, .5)
+            )
+            start_x: int = math.floor(old_score * self.__score_background.width / self.__total_score)
+            end_x: int = int((new_score - old_score) * self.__score_background.width / self.__total_score) + start_x
+            end_y: int = self.__score_background.height
+            self.__score_background.np_put_pixel(start_x, end_x, 0, end_y, RgbColors.GREEN)
+
 
     def update_total_score(self, total_score: int) -> None:
         self.__total_score = total_score
         self.__total_score_part.update_text(
                 text=self.__engine.new_text(
-                color=RgbColors.GREEN,
+                color=RgbColors.WHITE,
                 text=f"{self.__score}",
                 font_size=int(self.__score_part.width * .2),
                 lettere_spacing=0
             ).to_center(),
             position=(.5, .5)
         )
+        self.__score_background.np_put_pixel(
+            start_x=0,
+            end_x=self.__score_background.width,
+            start_y=0,
+            end_y=self.__score_background.height,
+            color=RgbColors.TRANSPARENT_GREEN
+        )
+        self.__update_score_background()
+
+    def __update_score_background(self) -> None:
+        end_x: int = int(self.__score * self.__score_background.width / self.__total_score)
+        end_y: int = self.__score_background.height
+        self.__score_background.np_put_pixel(0,  end_x, 0, end_y, RgbColors.GREEN)
 
 
 class MazeBoard:
+    """Manages the maze board's HUD components and game state.
+
+    Coordinates the score, time, and hearts capsules displayed on the
+    maze board. Handles pausing and resuming updates, updating game
+    statistics, and synchronizing the board with a new game state.
+    """
+
     def __init__(
         self,
         engine: Engine,
-        maze_wrapper: GridImage,
+        maze: Maze,
         state: MazeBoardState
-     ) -> None:
+    ) -> None:
+        """Initialize the maze board and its HUD components.
+
+        Args:
+            engine: Engine instance used to manage game components.
+            maze_wrapper: Grid image representing the maze board.
+            state: Initial game state containing score, time, and hearts.
+        """
         self.__engine: Engine = engine
-        self.__maze_wrapper: GridImage = maze_wrapper
+        self.__maze_wrapper: GridImage = maze.maze_wrapper
         self.__state: MazeBoardState = state
         self.__is_paused: bool = False
         self.__hearts_capsule_component: _HeartsCapsuleComponent = _HeartsCapsuleComponent(
@@ -289,44 +342,82 @@ class MazeBoard:
         self.__capsule_time_component: _TimeCapsuleComponent = _TimeCapsuleComponent(
             engine=self.__engine,
             maze_wrapper=self.__maze_wrapper,
-            capsule_time=self.__state.time
+            capsule_time=self.__state.total_time
         )
-        self.__score_capsule_components: _ScoreCapsuleComponent = _ScoreCapsuleComponent(
+        self.__score_capsule_component: _ScoreCapsuleComponent = _ScoreCapsuleComponent(
             engine=self.__engine,
             maze_wrapper=self.__maze_wrapper,
             total_score=self.__state.total_score
         )
 
-
     def pause(self) -> None:
+        """Pause the maze board's component updates."""
         self.__is_paused = True
 
     def run(self) -> None:
+        """Resume the maze board's component updates."""
         self.__is_paused = False
 
     def update_total_score(self, new_total_score: int) -> None:
-        self.__score_capsule_components.update_total_score(new_total_score)
+        """Update the maximum available score.
+
+        Args:
+            new_total_score: New total score value.
+        """
+        self.__score_capsule_component.update_total_score(new_total_score)
 
     def update_score(self, new_score: int) -> None:
-        self.__score_capsule_components.update_score(new_score)
+        """Update the current score.
+
+        Args:
+            new_score: New score value.
+        """
+        self.__score_capsule_component.update_score(new_score)
 
     def update(self, elapsed_time: float) -> None:
+        """Update board components if the board is not paused.
+
+        Args:
+            elapsed_time: Time elapsed since the previous update, in seconds.
+        """
         if not self.__is_paused:
             self.__hearts_capsule_component.update(elapsed_time)
             self.__capsule_time_component.update(elapsed_time)
             self.__capsule_time_component.update(elapsed_time)
 
     def generate_new_hearts(self) -> None:
+        """Generate a new set of hearts."""
         self.__hearts_capsule_component.generate_new_hearts()
 
-    def change_state(self, new_state: MazeBoardState) -> None:
+    def update_state(self, new_state: MazeBoardState) -> None:
+        """Replace the current game state and reset HUD components.
+
+        Updates the score, hearts, and time capsules to reflect the
+        values provided by the new state.
+
+        Args:
+            new_state: New game state to apply to the board.
+        """
         self.__state = new_state
 
+        # Reset score
+        self.__score_capsule_component.update_total_score(self.__state.total_score)
+        self.__score_capsule_component.update_score(0)
+
+        # Reset hearts
+        self.__hearts_capsule_component.update_total_hearts(self.__state.total_hearts)
+
+        # Reset time
+        self.__capsule_time_component.update_total_time(self.__state.total_time)
+
     def pop_heart(self) -> None:
+        """Remove one heart from the hearts capsule."""
         self.__hearts_capsule_component.pop_heart()
 
     def start_time(self) -> None:
-        pass
+        """Start the time capsule."""
+        self.__capsule_time_component.start()
 
     def pause_time(self) -> None:
-        pass
+        """Pause the time capsule."""
+        self.__capsule_time_component.pause()

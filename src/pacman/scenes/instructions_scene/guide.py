@@ -9,6 +9,7 @@ from src.core import (
 )
 from .instructions_state import InstructionsState, TutorialStep
 
+#FIXME: fix the bug when  unmounting the scene and the guide is hidden and mouting it again the guide must be hidden but is still show up
 class DialogueText(str, Enum):
     MOVEMENT = "Use the arrow keys or WASD \nto move Pac-Man through\nthe maze."
     COLLECT_GUM = "Collect all the small dots\nscattered throughout the\nmaze to earn points."
@@ -87,7 +88,7 @@ class Guide:
         return dialogue_message
 
     def unmount(self) -> None:
-        self.__guide_background.unmount()
+        self.__guide_background.hide_all()
         self.__is_mounted = False
 
     def __new_guide_character(self) -> FrameImage:
@@ -104,7 +105,7 @@ class Guide:
 
     def mount(self) -> None:
         self.__update_dialogue()
-        self.__guide_background.mount()
+        self.__guide_background.display_all()
         self.__is_mounted = True
 
     def __update_text(self, text: str) -> None:

@@ -1,4 +1,4 @@
-from typing import override
+from typing import override, final
 from typing_extensions import Self
 from src.mlx.libmlx import (
     Image,
@@ -11,6 +11,7 @@ from src.mlx.libmlx import (
 )
 from .base import BaseImage, ImageType
 
+@final
 class FrameImage(BaseImage):
     def __init__(
         self,
@@ -78,16 +79,29 @@ class FrameImage(BaseImage):
     def unmount(self) -> None:
         hide_image(self.__frames_image[self.__current_frame_idx])
 
+    @override
+    def hide_all(self) -> None:
+        self._is_visible = False
+        hide_image(self.__frames_image[self.__current_frame_idx])
+
+    @override
+    def display_all(self) -> None:
+        display_image(self.__frames_image[self.__current_frame_idx])
+        self.__current_frame_idx = 0
+        self.__time_passed = self.__time_per_frame
+        self._is_visible = True
+
 
     def update(self, elapsed_time: float) -> None:
-        if self.__time_passed >= self.__time_per_frame:
-            hide_image(self.__frames_image[self.__current_frame_idx])
-            display_image(self.__frames_image[(self.__current_frame_idx + 1) % self.__total_frames])
-            self.__current_frame_idx = (self.__current_frame_idx + 1) % self.__total_frames
-            self.__time_passed = .0
-            self.__frames_image[self.__current_frame_idx].contents.instances[0].x = int(self._position.x)
-            self.__frames_image[self.__current_frame_idx].contents.instances[0].y = int(self._position.y)
-        self.__time_passed += elapsed_time
+        if self._is_visible:
+            if self.__time_passed >= self.__time_per_frame:
+                hide_image(self.__frames_image[self.__current_frame_idx])
+                display_image(self.__frames_image[(self.__current_frame_idx + 1) % self.__total_frames])
+                self.__current_frame_idx = (self.__current_frame_idx + 1) % self.__total_frames
+                self.__time_passed = .0
+                self.__frames_image[self.__current_frame_idx].contents.instances[0].x = int(self._position.x)
+                self.__frames_image[self.__current_frame_idx].contents.instances[0].y = int(self._position.y)
+            self.__time_passed += elapsed_time
      
     @property
     def __get_current_image(self) -> Image:

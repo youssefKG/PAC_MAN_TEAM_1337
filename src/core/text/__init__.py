@@ -26,6 +26,7 @@ class Text:
         lettere_spacing: int,
         color: RgbColors,
         line_spacing: int = 4,
+        is_visible: bool=True
      ) -> None:
         self.__text: str = text
         self.__font_size: int | float = font_size
@@ -38,6 +39,7 @@ class Text:
         self.__color: RgbColors = color
         self.__set_characteres_images()
         self.__has_been_on_window = False
+        self.__is_visible: bool = is_visible
 
     def set_position(self, position: Vector2) -> None:
         self.__position = position
@@ -70,6 +72,8 @@ class Text:
         if not self.__has_been_on_window:
             for idx, (image, ch) in enumerate(self.__characteres_images):
                 if image:
+                    if not self.__is_visible:
+                        hide_image(image)
                     image_to_window(
                         self.__renderer,
                         image,
@@ -85,11 +89,22 @@ class Text:
                     offset = int(self.__position.x)
         else:
             for  image, _ in self.__characteres_images:
-                if image:
+                if image and self.__is_visible:
                     display_image(image)
 
     def unmount(self) -> None:
         for  image, _ in self.__characteres_images:
+            if image:
+                hide_image(image)
+    def display(self) -> None:
+        self.__is_visible = True
+        for _, (image, _) in enumerate(self.__characteres_images):
+            if image:
+                display_image(image)
+
+    def hide(self) -> None:
+        self.__is_visible = False
+        for _, (image, _) in enumerate(self.__characteres_images):
             if image:
                 hide_image(image)
 

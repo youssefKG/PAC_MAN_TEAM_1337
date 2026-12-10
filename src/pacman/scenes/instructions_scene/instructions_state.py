@@ -37,5 +37,5 @@ class InstructionsState:
     total_score: int = 1000
     score: int = 0
     total_time: int  = 1000
-    total_hearts: int = 10
+    total_hearts: int = 5
     consumed_hearts: int = 0

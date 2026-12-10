@@ -13,6 +13,8 @@ from .instructions_maze import InstructionsMaze, TOTAL_ROWS, TOTAL_COLS
 from .maze_board import MazeBoard, MazeBoardState
 
 
+#NOTE: is only for testing the maze board change state remove it later
+# from collections.abc import Generator
 
 CAPSULE_TIME: float = 100
 
@@ -42,18 +44,19 @@ class InstructionsScene(BaseScene):
         self.__pacman: Pacman = self.__new_pacman()
         self.__maze_board: MazeBoard = MazeBoard(
             engine=self._engine,
-            maze_wrapper=self.__instructions_maze.maze_wrapper,
+            maze=self.__instructions_maze.maze,
             state=MazeBoardState(
-                time=self.__state.total_time,
-                total_score=self.__state.total_score,
+                total_time=self.__state.total_time,
+                total_score=(self.__state.score_per_pacgum * sum(1 for pacgum in self.__pacgums if pacgum)),
                 total_hearts=self.__state.total_hearts
             )
         )
         # ************************ END LIVING ENTITIES *************************
-        #TODO: REMOVE it larter only for debuging
-        self.__DEUG()
-
-
+        #NOTE: REMOVE it larter only for debuging
+        # self.__DEUG()
+        # #TEST: mock data for maze board
+        # self.__maze_board_state: Generator[MazeBoardState] = self.__maze_board_states_iter()
+        
     @override
     def update(self, elapsed_time: float) -> None:
         if self.__state.tutorial_state == TutorialState.ACTIVE:
@@ -67,12 +70,14 @@ class InstructionsScene(BaseScene):
                         self.__state.tutorial_state = TutorialState.INACTIVE
                         self.__guide.mount()
                         self.__pacman.pause()
+                        self.__maze_board.pause_time()
                 case TutorialStep.COLLECT_GUM:
                     if self.__state.eaten_gums_counter >= 4:
                         self.__state.tutorial_step = TutorialStep.GHOST_ACTIVATION
                         self.__state.tutorial_state = TutorialState.INACTIVE
                         self.__guide.mount()
                         self.__pacman.pause()
+                        self.__maze_board.pause_time()
                     self.__check_pacman_collision_with_pacgums()
                 case TutorialStep.GHOST_ACTIVATION:
                     if self.__state.eaten_gums_counter >= 15:
@@ -80,6 +85,7 @@ class InstructionsScene(BaseScene):
                         self.__state.tutorial_state = TutorialState.INACTIVE
                         self.__guide.mount()
                         self.__pacman.pause()
+                        self.__maze_board.pause_time()
                     self.__check_pacman_collision_with_pacgums()
                 case TutorialStep.COLLECT_SUPER_GUM:
                     if self.__state.is_super_pacgum_collected:
@@ -120,11 +126,12 @@ class InstructionsScene(BaseScene):
                 pacgum.delete()
 
     # **************************** START EVENTS ********************
-    def __hide_guide(self) -> None:
+    def __resume_game(self) -> None:
         if self.__state.tutorial_state == TutorialState.INACTIVE:
             self.__state.tutorial_state= TutorialState.ACTIVE
             self.__guide.unmount()
             self.__pacman.run()
+            self.__maze_board.start_time()
 
     def __change_pacman_direction(self, pressed_key: Key) -> None:
         if self.__state.tutorial_state == TutorialState.ACTIVE:
@@ -161,9 +168,7 @@ class InstructionsScene(BaseScene):
         self._events_container.add_event(key=Key.RIGHT, callback=lambda: self.__change_pacman_direction(Key.RIGHT))
         self._events_container.add_event(key=Key.A, callback=lambda: self.__change_pacman_direction(Key.A))
         self._events_container.add_event(key=Key.ESC, callback=on_escape)
-        self._events_container.add_event(key=Key.ENTER, callback=self.__hide_guide)
-
-
+        self._events_container.add_event(key=Key.ENTER, callback=self.__resume_game)
     # **************************** END EVENTS ********************
 
     # ************** START SCENE INSTRUCTIONS COMPONENTS ********************
@@ -209,15 +214,32 @@ class InstructionsScene(BaseScene):
     # DEBUG FUNCTIONS
 
     # -------------------------------- DEBUG START -----------------------
-    #TODO: Remove it later only for debuging
-    def __DEUG(self) -> None:
-        self._events_container.add_event(key=Key.J, callback=self.__maze_board.pop_heart)
-        self._events_container.add_event(key=Key.K, callback=self.__maze_board.generate_new_hearts)
-        self._events_container.add_event(key=Key.L, callback=self.__increment_score)
+    #NOTE: Remove it later only for debuging
+    # def __DEUG(self) -> None:
+    #     self._events_container.add_event(key=Key.J, callback=self.__maze_board.pop_heart)
+    #     self._events_container.add_event(key=Key.K, callback=self.__maze_board.generate_new_hearts)
+    #     self._events_container.add_event(key=Key.L, callback=self.__change_game_board_state)
 
-    def __increment_score(self) -> None:
-        self.__state.score += 1
-        self.__maze_board.update_score(self.__state.score)
+    # #TEST: testing the maze board on defferent data
+    # def __change_game_board_state(self) -> None:
+    #     try:
+    #         game_state: MazeBoardState = next(self.__maze_board_state)
+    #         self.__maze_board.update_state(game_state)
+    #     except StopIteration:
+    #         self.__maze_board_state = self.__maze_board_states_iter()
+    #         ...
+    # def __maze_board_states_iter(self) -> Generator[MazeBoardState]:
+    #     maze_board_states: list[MazeBoardState] = [
+    #         MazeBoardState(total_score=0, total_time=0, total_hearts=3),
+    #         MazeBoardState(total_score=100, total_time=30, total_hearts=3),
+    #         MazeBoardState(total_score=200, total_time=60, total_hearts=2),
+    #         MazeBoardState(total_score=300, total_time=90, total_hearts=2),
+    #         MazeBoardState(total_score=400, total_time=120, total_hearts=1),
+    #     ]
+    #     for maze_board_state in maze_board_states:
+    #         yield maze_board_state
+
     # -------------------------------- DEBUG END -----------------------
+
 
 __all__ = ["InstructionsScene"]
