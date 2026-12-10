@@ -75,3 +75,4 @@ class InstructionsMaze:
     @property
     def maze_wrapper(self) -> GridImage:
         return self.__maze.maze_wrapper
+
