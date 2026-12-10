@@ -1,13 +1,13 @@
-from abc import abstractmethod
+from abc import ABC, abstractmethod
 from typing import override
 
 from src.core import Engine, PixelImage, PngImage, Vector2
 from .entity import Entity
-from src.pacman.scenes.common.maze import Maze
+from src.pacman.scenes.common.maze import Maze, Cell
 from src.enums import Direction
 
 
-class LivingEntity(Entity):
+class LivingEntity(Entity, ABC):
 
     MIN_DISTANCE: int = 5
     SPEED: int = 1
@@ -44,3 +44,17 @@ class LivingEntity(Entity):
     @abstractmethod
     def position(self) -> Vector2:
         ...
+
+    @abstractmethod
+    def position_on_maze(self) -> tuple[int, int]:
+        ...
+
+    @override
+    def _can_switch_direction(
+        self,
+        position: tuple[int, int],
+        cell: Cell
+    ) -> None:
+        ...
+
+

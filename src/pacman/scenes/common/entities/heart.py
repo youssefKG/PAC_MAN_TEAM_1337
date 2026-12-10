@@ -1,6 +1,7 @@
+from typing import override
+from .entity import Entity
+from src.core import Engine, PixelImage, PngImage, FrameImage, ImageType, Vector2
 
-from src.pacman.scenes.common import Entity
-from src.core import Engine, PixelImage, PngImage, FrameImage, ImageType
 
 
 class Heart(Entity):
@@ -20,7 +21,7 @@ class Heart(Entity):
             size=size,
             position=position
         )
-        self._heart: FrameImage = self.__new_heart()
+        self.__heart: FrameImage = self.__new_heart()
 
 
     def __new_heart(self) -> FrameImage:
@@ -35,5 +36,8 @@ class Heart(Entity):
         ).set_parent(self._parent).create()
 
     def update(self, elapsed_time: float) -> None:
-        self._heart.update(elapsed_time)
+        self.__heart.update(elapsed_time)
 
+    @override
+    def position(self) -> Vector2:
+        return self.__heart.position

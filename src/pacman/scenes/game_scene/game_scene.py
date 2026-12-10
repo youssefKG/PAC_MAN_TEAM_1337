@@ -10,14 +10,13 @@ from src.pacman.game_state import GameState, GameStateManager
 
 from src.mazegenerator import MazeGenerator
 from src.pacman.scenes.common import Maze
-from src.pacman.scenes.common import Pacman, Pinky, Blinky, Clyde, Inky
-from src.enums import Direction
-from .coins import Coin
-from .heart import Heart
+from src.pacman.scenes.common.entities import Pacman, Pinky, Blinky, Clyde, Inky, Direction
 from .game_container_panel import GameContainerPanel
+from .timer import Timer
 
-VERTICAL_CELLS = 16
-HORIZONTAL_CELLS = 16
+
+TOTAL_ROWS = 16
+TOTAL_COLS = 16
 
 
 class GameScene(BaseScene):
@@ -31,25 +30,28 @@ class GameScene(BaseScene):
             engine=self._engine,
             parent=self.__scene_container
         )
-
         self.__maze_generator: MazeGenerator = MazeGenerator(
-            size=(HORIZONTAL_CELLS, VERTICAL_CELLS)
+            size=(TOTAL_ROWS, TOTAL_COLS)
         )
-        self.__maze_generator.generate()
         self.__maze: Maze = self.__new_maze()
-        self.__maze.draw()
 
         self.__pacman: Pacman = self.__new_pacman()
         self.__pinky: Pinky = self.__new_pinky()
         self.__blinky: Blinky = self.__new_blinky()
         self.__clyde: Clyde = self.__new_clyde()
         self.__inky: Inky = self.__new_inky()
+
+        self.__timer: Timer = Timer(
+            engine=self._engine,
+            parent=self.__scene_container
+        )
         
         self.__set_events_to_events_container()
 
     @override
     def mount(self) -> None:
         super().mount()
+        self.__maze.draw()
         self.__scene_container.mount()
 
     @override
@@ -59,16 +61,14 @@ class GameScene(BaseScene):
 
     @override
     def update(self, elapsed_time: float) -> None:
-        print("hello")
         self.__panel.update(elapsed_time)
+        self.__timer.update(elapsed_time)
         self.__pacman.update(elapsed_time)
-        # print("pacman position:", self.__pacman.position)
-        pacman_row, pacman_col = self.__pacman.pacman_cell
 
-        self.__pinky.update(elapsed_time, (pacman_row, pacman_col))
-        self.__blinky.update(elapsed_time, (pacman_row, pacman_col))
-        # self.__clyde.update(elapsed_time, (pacman_row, pacman_col))
-        # self.__inky.update(elapsed_time, (pacman_row, pacman_col))
+        self.__pinky.update(elapsed_time)
+        self.__blinky.update(elapsed_time)
+        self.__clyde.update(elapsed_time)
+        self.__inky.update(elapsed_time)
 
 
     def __new_scene_container(self) -> PixelImage:
@@ -84,41 +84,43 @@ class GameScene(BaseScene):
             engine=self._engine,
             maze_generator=self.__maze_generator,
             parent=self.__scene_container,
-            vertical_cells=VERTICAL_CELLS,
-            horizontal_cells=HORIZONTAL_CELLS,
+            total_rows=TOTAL_ROWS,
+            total_cols=TOTAL_COLS,
+            size=.5
         )
 
-    def __new_heart_wrapper(self) -> PixelImage:
-        return self._engine.new_image(
-            image_type=ImageType.PIXEL_IMAGE,
-            width=.9,
-            height=0.9,
-            position=(.2, .10)
-        ).set_parent(self.__scene_container).to_center().create()
+    # def __new_heart_wrapper(self) -> PixelImage:
+    #     return self._engine.new_image(
+    #         image_type=ImageType.PIXEL_IMAGE,
+    #         width=.9,
+    #         height=0.9,
+    #         position=(.2, .10)
+    #     ).set_parent(self.__scene_container).to_center().create()
+    #
+    # def __new_heart(self) -> Heart:
+    #     return Heart(
+    #         engine=self._engine,
+    #         parent=self.__scene_container,
+    #         position=self.__get_position(0, 2),
+    #         size=int(self.__maze.cell_size)
+    #     )
+    #
+    # def __new_coin_wrapper(self) -> PixelImage:
+    #     return self._engine.new_image(
+    #         image_type=ImageType.PIXEL_IMAGE,
+    #         width=.9,
+    #         height=0.9,
+    #         position=(.2, .2)
+    #     ).set_parent(self.__scene_container).to_center().create()
+    #
+    # def __new_coin(self) -> Coin:
+    #     return Coin(
+    #         engine=self._engine,
+    #         parent=self.__scene_container,
+    #         position=self.__get_position(0, 0),
+    #         size=int(self.__maze.cell_size)
+    #     )
 
-    def __new_heart(self) -> Heart:
-        return Heart(
-            engine=self._engine,
-            parent=self.__scene_container,
-            position=self.__get_position(0, 2),
-            size=int(self.__maze.cell_size)
-        )
- 
-    def __new_coin_wrapper(self) -> PixelImage:
-        return self._engine.new_image(
-            image_type=ImageType.PIXEL_IMAGE,
-            width=.9,
-            height=0.9,
-            position=(.2, .2)
-        ).set_parent(self.__scene_container).to_center().create()
-
-    def __new_coin(self) -> Coin:
-        return Coin(
-            engine=self._engine,
-            parent=self.__scene_container,
-            position=self.__get_position(0, 0),
-            size=int(self.__maze.cell_size)
-        )
     def __new_pacman(self) -> Pacman:
          return Pacman(
             engine=self._engine,
@@ -132,9 +134,10 @@ class GameScene(BaseScene):
         return Pinky(
             engine=self._engine,
             parent=self.__maze.maze,
-            position=self.__get_position(10, 10),
+            position=self.__get_position(1, 10),
             size=self.__maze.cell_content_size,
-            maze=self.__maze
+            maze=self.__maze,
+            pacman_position=self.__pacman.position()
         )
 
     def __new_blinky(self) -> Blinky:
@@ -143,7 +146,8 @@ class GameScene(BaseScene):
             parent=self.__maze.maze,
             position=self.__get_position(9, 8),
             size=self.__maze.cell_content_size,
-            maze=self.__maze
+            maze=self.__maze,
+            pacman_position=self.__pacman.position()
         )
 
     def __new_clyde(self) -> Clyde:
@@ -152,16 +156,18 @@ class GameScene(BaseScene):
             parent=self.__maze.maze,
             position=self.__get_position(3, 8),
             size=self.__maze.cell_content_size,
-            maze=self.__maze
+            maze=self.__maze,
+            pacman_position=self.__pacman.position()
         )
- 
-    def __new_inky(self) -> Clyde:
+
+    def __new_inky(self) -> Inky:
         return Inky(
             engine=self._engine,
             parent=self.__maze.maze,
             position=self.__get_position(3, 8),
             size=self.__maze.cell_content_size,
-            maze=self.__maze
+            maze=self.__maze,
+            pacman_position=self.__pacman.position()
         )
  
     def __get_position(self, row: int, col: int) -> tuple[int, int]:
@@ -170,13 +176,13 @@ class GameScene(BaseScene):
             col * self.__maze.cell_size + self.__maze.cell_border_size
         )
 
-    def __move_pacman(self, pressed_key: Key) -> None:
-        match pressed_key:
-            case Key.LEFT:
-                pass
-            case _:
-                pass
-
+    # def __move_pacman(self, pressed_key: Key) -> None:
+    #     match pressed_key:
+    #         case Key.LEFT:
+    #             pass
+    #         case _:
+    #             pass
+    #
     def __on_key_pressed(self, pressed_key: Key) -> None:
         match pressed_key:
             case Key.ESC:

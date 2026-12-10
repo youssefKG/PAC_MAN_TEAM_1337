@@ -1,6 +1,6 @@
-
-from src.pacman.scenes.common import Entity
-from src.core import Engine, PixelImage, PngImage, FrameImage, ImageType
+from .entity import Entity
+from src.core import Engine, PixelImage, PngImage, FrameImage, ImageType, Vector2
+from typing import override
 
 
 class Coin(Entity):
@@ -37,3 +37,6 @@ class Coin(Entity):
     def update(self, elapsed_time: float) -> None:
         self._coin.update(elapsed_time)
 
+    @override
+    def position(self) -> Vector2:
+        return self._coin.position

@@ -1,5 +1,5 @@
 from src.core import Engine, PixelImage, FrameImage, ImageType, GridImage, RgbColors, PngImage
-from .coins import Coin
+from src.pacman.scenes.common.entities import Coin
 
 
 class GameContainerPanel:
@@ -7,136 +7,74 @@ class GameContainerPanel:
     def __init__(self, /, *, engine: Engine, parent: PixelImage) -> None:
         self.__engine: Engine = engine
         self.__window_width, self.__window_height = self.__engine.window_dimension
-        print(self.__window_width, self.__window_height)
         self.__parent: PixelImage = parent
-        self.__panel_background: PixelImage = self.__new_panel_background()
-        self.__panel: GridImage = self.__new_panel()
-        # self.__coin_wrapper: PixelImage = self.__new_coin_wrapper()
-        self.__coin: FrameImage = self.__new_coin()
-        self.__text_coin: PngImage = self.__new_text_coin()
-        self.__add_coins_number_to_panel("x012")
-        self.__heart: FrameImage = self.__new_heart()
-        self.__text_heart: PngImage = self.__new_text_heart()
-        self.__add_hearts_number_to_panel("x3")
+
+        self.__panel: PngImage = self.__new_panel()
+        self.__lives_wrapper: PixelImage = self.__new_lives_wrapper()
+        self.__add_number_to_wrapper(self.__lives_wrapper, "000000")
+        self.__score_wrapper: PixelImage = self.__new_score_wrapper()
+        self.__add_number_to_wrapper(self.__score_wrapper, "000000")
+        self.__levels_wrapper: PixelImage = self.__new_levels_wrapper()
+        self.__add_number_to_wrapper(self.__levels_wrapper, "000000")
+
+        self.__start_time: float = .0
 
     def update(self, elapsed_time: float) -> None:
-        self.__coin.update(elapsed_time)
-        self.__heart.update(elapsed_time)
+        self.__start_time += elapsed_time
+        print("update container panel")
+        self.__score_wrapper.update()
+        self.__lives_wrapper.update()
+        self.__levels_wrapper.update()
 
-    def __new_text_heart(self) -> PngImage:
-        return self.__engine.new_image(
-            image_type=ImageType.PNG_IMAGE,
-            width=.06,
-            height=.7,
-            path="src/assests/dialogue/dialogue.png",
-            position=(.506, .5)
-        ).set_parent(self.__panel).to_center().create()
 
-    def __add_hearts_number_to_panel(self, text: str) -> None:
-        self.__text_heart.add_text(
+    def __add_number_to_wrapper(self, wrapper: PixelImage, text: str) -> None:
+        wrapper.add_text(
             text=self.__engine.new_text(
-                font_size=15,
+                font_size=25,
                 lettere_spacing=1,
-                color=RgbColors.BLACK,
+                color=RgbColors.WHITE,
                 text=text
             ),
-            position=(.04, .28)
+            position=(.03, .23)
         )
 
-    def __new_text_coin(self) -> PngImage:
-        return self.__engine.new_image(
-            image_type=ImageType.PNG_IMAGE,
-            width=.06,
-            height=.7,
-            path="src/assests/dialogue/dialogue.png",
-            position=(.279, .5)
-        ).set_parent(self.__panel_background).to_center().create()
-
-    def __add_coins_number_to_panel(self, text: str) -> None:
-        self.__text_coin.add_text(
-            text=self.__engine.new_text(
-                font_size=15,
-                lettere_spacing=1,
-                color=RgbColors.BLACK,
-                text=text
-            ),
-            position=(.04, .28)
-        )
-
-    def __new_coin(self) -> FrameImage:
-        return self.__engine.new_image(
-            image_type=ImageType.FRAME_IMAGE,
-            width=.05,
-            height=.7,
-            time_per_frame=.15,
-            path="src/assests/frames/coin.png",
-            position=(.2, .5),
-            frames=8
-        ).set_parent(self.__panel).to_center().create()
-
-    def __new_heart(self) -> FrameImage:
-        return self.__engine.new_image(
-            image_type=ImageType.FRAME_IMAGE,
-            width=.05,
-            height=.7,
-            time_per_frame=.2,
-            path="src/assests/frames/heart.png",
-            position=(.45, .5),
-            frames=5
-        ).set_parent(self.__panel).to_center().create()
-
-    # def __new_coin(self) -> Coin:
-    #     return Coin(
-    #         engine=self.__engine,
-    #         parent=self.__panel_background,
-    #         position=(0, 0),
-    #         size=30,
-    #     )
-
-    def __new_panel_background(self) -> PixelImage:
+    def __new_lives_wrapper(self) -> PixelImage:
         panel_background = self.__engine.new_image(
-            width=.6,
-            height=.05,
+            width=.23,
+            height=.188,
             image_type=ImageType.PIXEL_IMAGE,
-            position=(.5, .13)
-        ).set_parent(self.__parent).to_center().create()
-        panel_background.set_background_color(RgbColors.WHITE)
+            position=(.175, .528)
+        ).set_parent(self.__panel).to_center().create()
+        panel_background.set_background_color(RgbColors.BLACK)
         return panel_background
 
-    def __new_panel(self) -> GridImage:
-        return self.__engine.new_image(
-            image_type=ImageType.GRID_IMAGE,
-            width=.90,
-            height=.99,
-            row=1,
-            col=1,
-            total_rows=4,
-            total_cols=5,
-            path="src/assests/menu/green_menu.png",
-            position=(.5, .5),
-        ).set_parent(self.__panel_background).to_center().create()
+    def __new_score_wrapper(self) -> PixelImage:
+        panel_background = self.__engine.new_image(
+            width=.237,
+            height=.188,
+            image_type=ImageType.PIXEL_IMAGE,
+            position=(.50, .528)
+        ).set_parent(self.__panel).to_center().create()
+        panel_background.set_background_color(RgbColors.BLACK)
+        return panel_background
 
-    # def __new_coin(self) -> FrameImage:
-    #     return self._engine,new_image(
-    #         image_type=ImageType.GRID_IMAGE,
-    #         width=self._size * 2,
-    #         height=self._size * 2,
-    #         path=self._path,
-    #         time_per_frame=.1,
-    #         position=self._position,
-    #         frames=5
-    #     )
-    #
-    # def __new_heart(self) -> FrameImage:
-    #     return self._engine.new_image(
-    #         image_type=ImageType.GRID_IMAGE,
-    #         width=self._size * 2,
-    #         height=self._size * 2,
-    #         path=self._path,
-    #         time_per_frame=.1,
-    #         position=self._position,
-    #         frames=5
-    #     ).set_parent(self._parent).create()
-    #
-    # pass
+    def __new_levels_wrapper(self) -> PixelImage:
+        panel_background = self.__engine.new_image(
+            width=.237,
+            height=.188,
+            image_type=ImageType.PIXEL_IMAGE,
+            position=(.823, .528)
+        ).set_parent(self.__panel).to_center().create()
+        panel_background.set_background_color(RgbColors.BLACK)
+        return panel_background
+
+
+    def __new_panel(self) -> PngImage:
+        return self.__engine.new_image(
+            image_type=ImageType.PNG_IMAGE,
+            width=.38,
+            height=.21,
+            path="src/assests/container_panel.png",
+            position=(.5, .18),
+        ).set_parent(self.__parent).to_center().create()
 
