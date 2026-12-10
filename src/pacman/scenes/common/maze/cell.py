@@ -128,3 +128,11 @@ class Cell:
     @property
     def y(self) -> int:
         return self.__y
+
+    @property
+    def row(self) -> int:
+        return self.__row
+
+    @property
+    def col(self) -> int:
+        return self.__col

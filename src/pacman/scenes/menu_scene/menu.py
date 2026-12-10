@@ -33,7 +33,7 @@ Buttons: list[Button] = [
     ("PLAY", MenuButtonType.PLAY),
     ("INSTRUCTIONS", MenuButtonType.INSTRUCTIONS),
     ("HIGH SCORES", MenuButtonType.HIGH_SCORES),
-    ("QUIT", MenuButtonType.QUIT)
+    ("QUIT", MenuButtonType.QUIT),
 ]
 
 class MenuButton:
@@ -88,7 +88,7 @@ class MenuButton:
             self.__engine.new_text(
                 text=self.__title,
                 lettere_spacing=0,
-                font_size=int(self.__button_background.width * .06),
+                font_size=int(self.__button_background.width * .08),
                 color=RgbColors.WHITE).to_center(),
                 position=(.5, .5)
         )
@@ -116,7 +116,6 @@ class Menu:
         self.__menu_background.set_background_color(RgbColors.TRANSPARENT_GREEN)
         self.__menu_buttons: list[MenuButton] = self.__new_menu_buttons()
         self.__current_active_button_idx = 0;
-
 
     def __new_menu_background(self) -> PixelImage:
         return self._engine.new_image(

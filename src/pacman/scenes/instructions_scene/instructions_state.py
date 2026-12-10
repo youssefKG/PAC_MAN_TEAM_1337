@@ -20,7 +20,7 @@ class TutorialState(Enum):
 class InstructionsState:
     eaten_gums_counter: int = 0
     tutorial_step: TutorialStep = TutorialStep.MOVEMENT
-    tutorial_state: TutorialState = TutorialState.ACTIVE
+    tutorial_state: TutorialState = TutorialState.INACTIVE
     pressed_movement_key_counter: int = 0
     pressed_keys: list[tuple[Key, Key]] = field(default_factory=lambda: list())
     is_maze_generated: bool = False
@@ -31,5 +31,11 @@ class InstructionsState:
         ]
     ] = field(default_factory=lambda: list())
     pacman_steps_counter: int = 0
-    total_gums: int = TOTAL_ROWS * TOTAL_COLS
+    total_pacgums: int = TOTAL_ROWS * TOTAL_COLS
     is_super_pacgum_collected: bool = False
+    score_per_pacgum: int = 10
+    total_score: int = 1000
+    score: int = 0
+    total_time: int  = 1000
+    total_hearts: int = 8
+    consumed_hearts: int = 0

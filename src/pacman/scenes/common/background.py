@@ -27,7 +27,6 @@ class Background:
             position=(0, 0),
         ).set_parent().create()
         self.__black_transparent_background.set_background_color(RgbColors.TRANSPARENT_GREEN)
-
         self.__banner: PngImage = self._engine.new_image(
             width= 0.2,
             height=0.1,
