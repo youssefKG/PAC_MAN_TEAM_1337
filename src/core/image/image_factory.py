@@ -76,6 +76,5 @@ class ImageFactory:
                             image_type=image_type,
                             path=path,
                             position=position,
-                            time_per_frame=time_per_frame,
                             is_visible=is_visible
                     )

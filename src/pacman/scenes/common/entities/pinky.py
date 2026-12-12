@@ -37,7 +37,7 @@ class Pinky(Ghost):
     def update(self, elapsed_time: float) -> None:
  
         # TODO: make the step dynamic
-        velocity: int = int(self._maze.cell_size * 1.5)
+        velocity: int = int(self._maze.cell_size)
         step: int = int(max(1, int(velocity * elapsed_time)))
         ghost_x, ghost_y = self.position_on_maze()
         ghost_col, ghost_row = self._maze.x_y_to_col_row(ghost_x, ghost_y)

@@ -7,6 +7,8 @@ _CAPSULE_WIDTH = 0.1
 _SCATTERED_HEART_FRAMES = 10
 _CAPSULE_HEIGHT = .4
 
+_TIME_BACKGROUND_STEP: int = 5
+
 @dataclass(frozen=False, slots=True)
 class MazeBoardState:
     total_score: int
@@ -166,16 +168,19 @@ class _TimeCapsuleComponent:
     def update(self, elapsed_time: float) -> None:
         if self.__time_passed >= self.__capsule_time or self.__is_paused:
             return
-        else:
-            self.__time_capsule_background.np_put_pixel(
-            start_x=0,
-            end_x=self.__time_capsule_background.width,
-           start_y=0,
-           end_y=int(self.__time_passed * self.__time_capsule_background.height / self.__capsule_time),
-           color= RgbColors.TRANSPARENT_GREEN
+        start_x: int = 0
+        end_x: int = self.__time_capsule_container.width
+        start_y: int = int(self.__time_passed * _TIME_BACKGROUND_STEP)
+        end_y: int = int(start_y + elapsed_time * _TIME_BACKGROUND_STEP)
+        self.__time_capsule_background.np_put_pixel(
+            start_x=start_x,
+            end_x=end_x,
+            start_y=start_x,
+            end_y=end_y,
+            color= RgbColors.TRANSPARENT_GREEN
        )
 
-            self.__time_passed += elapsed_time
+        self.__time_passed += elapsed_time
         self.__sandclock.update(elapsed_time)
 
     def update_total_time(self, total_time: int) -> None:
@@ -333,7 +338,6 @@ class MazeBoard:
         self.__engine: Engine = engine
         self.__maze_wrapper: GridImage = maze.maze_wrapper
         self.__state: MazeBoardState = state
-        self.__is_paused: bool = False
         self.__hearts_capsule_component: _HeartsCapsuleComponent = _HeartsCapsuleComponent(
             engine=self.__engine,
             maze_wrapper=self.__maze_wrapper,
@@ -349,14 +353,7 @@ class MazeBoard:
             maze_wrapper=self.__maze_wrapper,
             total_score=self.__state.total_score
         )
-
-    def pause(self) -> None:
-        """Pause the maze board's component updates."""
-        self.__is_paused = True
-
-    def run(self) -> None:
-        """Resume the maze board's component updates."""
-        self.__is_paused = False
+        self.__is_time_paused: bool = True
 
     def update_total_score(self, new_total_score: int) -> None:
         """Update the maximum available score.
@@ -380,9 +377,8 @@ class MazeBoard:
         Args:
             elapsed_time: Time elapsed since the previous update, in seconds.
         """
-        if not self.__is_paused:
-            self.__hearts_capsule_component.update(elapsed_time)
-            self.__capsule_time_component.update(elapsed_time)
+        self.__hearts_capsule_component.update(elapsed_time)
+        if not self.__is_time_paused:
             self.__capsule_time_component.update(elapsed_time)
 
     def generate_new_hearts(self) -> None:
@@ -416,8 +412,8 @@ class MazeBoard:
 
     def start_time(self) -> None:
         """Start the time capsule."""
-        self.__capsule_time_component.start()
+        self.__is_time_paused = False
 
     def pause_time(self) -> None:
         """Pause the time capsule."""
-        self.__capsule_time_component.pause()
+        self.__is_time_paused = True

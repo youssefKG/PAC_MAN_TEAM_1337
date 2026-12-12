@@ -92,6 +92,7 @@ class FrameImage(BaseImage):
         self._is_visible = True
 
 
+    @override
     def update(self, elapsed_time: float) -> None:
         if self._is_visible:
             if self.__time_passed >= self.__time_per_frame:

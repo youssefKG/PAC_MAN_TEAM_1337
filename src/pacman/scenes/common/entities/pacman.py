@@ -39,7 +39,7 @@ class Pacman(LivingEntity):
     @override
     def update(self, elapsed_time: float) -> None:
         if not self.__is_paused:
-            velocity: int = self.__maze.cell_size * 2
+            velocity: int = self.__maze.cell_size
             step: int = int(max(1, int(velocity * elapsed_time)))
             pacman_x, pacman_y = self.position_on_maze()
             col, row = self.__maze.x_y_to_col_row(pacman_x, pacman_y)
@@ -170,6 +170,7 @@ class Pacman(LivingEntity):
     def position(self) -> Vector2:
         return self._pacman.position
 
+    @override
     def position_on_maze(self) -> tuple[Annotated[int, "x"], Annotated[int, "y"]]:
         """
         Get Pacman's position relative to the maze's origin.

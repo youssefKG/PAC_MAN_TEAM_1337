@@ -13,7 +13,6 @@ class PngImage(BaseImage):
             height: int | float,
             image_type: ImageType,
             path: str,
-            time_per_frame: float,
             position: tuple[int | float, int | float] | None=None,
             is_visible: bool,
     ) -> None:
@@ -27,7 +26,6 @@ class PngImage(BaseImage):
         )
         self.__path: str = path
         self.__time_passed: float = .0
-        self.__time_per_frame: float = time_per_frame
         self._image: Image
 
     # @override
@@ -48,11 +46,4 @@ class PngImage(BaseImage):
         )
         return self
 
-    def update(self, elapsed_time: float) -> None:
-        if self.__time_passed >= self.__time_per_frame:
-            self.__time_passed -= self.__time_per_frame
-            return
-        self.__time_passed += elapsed_time
-        self._image.contents.instances[0].x = int(self._position.x)
-        self._image.contents.instances[0].y = int(self._position.y)
         

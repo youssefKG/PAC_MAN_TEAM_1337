@@ -232,8 +232,8 @@ class Engine:
     def __game_loop(self, callback: Callable[[float], None]) -> None:
         with self.__lock:
             elapsed_time = time.time() - self.__current_time
-            self.__current_time = time.time()
             callback(elapsed_time)
+            self.__current_time = time.time()
 
     def add_events_container(self, event_container: EventContainer) -> None:
         self.__event_handler.add_container(event_container)

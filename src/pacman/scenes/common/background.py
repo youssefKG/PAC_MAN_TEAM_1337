@@ -66,7 +66,6 @@ class Background:
                                 "src/assests/pacman_static.png"
                             ]
                         ),
-                        time_per_frame=10,
                         position=(
                             random.randrange(0, self.__window_width),
                             random.randrange(0, self.__window_height)
