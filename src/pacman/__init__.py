@@ -9,7 +9,7 @@ class Pacman:
     def __init__(self) -> None:
         self.__engine: Engine = engine(
            title="PACMAN",
-           # window_width=1920,
+           # window_width=1020,
            # window_height=1020,
            monitor_size=True,
         )

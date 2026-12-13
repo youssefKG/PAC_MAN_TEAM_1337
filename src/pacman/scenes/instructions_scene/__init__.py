@@ -57,10 +57,13 @@ class InstructionsScene(BaseScene):
         # self.__DEUG()
         # #TEST: mock data for maze board
         # self.__maze_board_state: Generator[MazeBoardState] = self.__maze_board_states_iter()
+        self.__elapsed_time: float = 0.
+        self.__add_debug_events()
 
     # ********************************** UPDATE START ***********************************
     def __debug_update(self, elapsed_time: float) -> None:
-        self.__pacman.update(elapsed_time)
+        self.__elapsed_time = elapsed_time
+        # self.__pacman.update(elapsed_time)
 
     def __update(self, elapsed_time: float) -> None:
         if self.__state.tutorial_state == TutorialState.ACTIVE:
@@ -125,7 +128,7 @@ class InstructionsScene(BaseScene):
         self.__check_pacman_collision_with_pacgums()
         self.__check_collision_with_ghost()
         self.__pacman.update(elapsed_time)
-        self.__pinky.update(elapsed_time) 
+        # self.__pinky.update(elapsed_time) 
 
     def __update_in_collect_pacgums_step(self, elapsed_time: float) -> None:
         if self.__state.eaten_gums_counter >= 4:
@@ -136,7 +139,7 @@ class InstructionsScene(BaseScene):
             self.__maze_board.pause_time()
         self.__check_pacman_collision_with_pacgums()
         self.__pacman.update(elapsed_time)
-        self.__pinky.update(elapsed_time) 
+        # self.__pinky.update(elapsed_time) 
 
     def __update_in_collect_super_pacgum_step(self, elapsed_time: float) -> None:
         if self.__state.is_super_pacgum_collected:
@@ -144,7 +147,7 @@ class InstructionsScene(BaseScene):
         self.__check_pacman_collision_with_pacgums()
         self.__check_collision_with_ghost()
         self.__pacman.update(elapsed_time)
-        self.__pinky.update(elapsed_time) 
+        # self.__pinky.update(elapsed_time) 
 
     def __update_in_victory_step(self, _: float) -> None:
         self.__state.tutorial_state = TutorialState.INACTIVE
@@ -291,7 +294,21 @@ class InstructionsScene(BaseScene):
         )
 
     # DEBUG FUNCTIONS
-
+    def __add_debug_events(self) -> None:
+        self._events_container.add_event(key=Key.J, callback = lambda : self.__pacman.update(self.__elapsed_time))
+        self._events_container.add_event(key=Key.W, callback=lambda: self.__change_pacman_direction(Key.W))
+        self._events_container.add_event(key=Key.UP, callback=lambda: self.__change_pacman_direction(Key.UP))
+        self._events_container.add_event(key=Key.DOWN, callback=lambda: self.__change_pacman_direction(Key.DOWN))
+        self._events_container.add_event(key=Key.S, callback=lambda: self.__change_pacman_direction(Key.S))
+        self._events_container.add_event(key=Key.LEFT, callback=lambda: self.__change_pacman_direction(Key.LEFT))
+        self._events_container.add_event(key=Key.D, callback=lambda: self.__change_pacman_direction(Key.D))
+        self._events_container.add_event(key=Key.RIGHT, callback=lambda: self.__change_pacman_direction(Key.RIGHT))
+        self._events_container.add_event(key=Key.A, callback=lambda: self.__change_pacman_direction(Key.A))
+        def on_escape() -> None:
+            self.unmount()
+            self.__game_state_manager.change_state(GameState.MENU)
+        self._events_container.add_event(key=Key.ESC, callback=on_escape)
+        self._events_container.add_event(key=Key.ENTER, callback=self.__resume_game)
     # -------------------------------- DEBUG START -----------------------
     #NOTE: Remove it later only for debuging
     # def __DEUG(self) -> None:

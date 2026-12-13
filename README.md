@@ -15,3 +15,7 @@ https://excalidraw.com/#json=zwMMTIgPN8LZpht8RXhqq,_7icc-yLXBFWsgUblVMOxg
 
 # Pixel art editor
 https://www.pixilart.com/draw?ref=home-page#
+
+## GAME LOOP
+https://gafferongames.com/post/fix_your_timestep/?utm_source=chatgpt.com
+https://perso.liris.cnrs.fr/nicolas.pronost/UUCourses/GameEngineProgramming/lectures/GEP%20lecture%2005.pdf
