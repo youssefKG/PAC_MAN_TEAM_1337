@@ -282,8 +282,8 @@ class InstructionsScene(BaseScene):
         )
         maze_board.pause_time()
         return maze_board
-    # ************** END SCENE INSTRUCTIONS COMPONENTS ********************
 
+    # ************** END SCENE INSTRUCTIONS COMPONENTS ********************
     def __col_row_to_x_y_on_maze(self, row: int, col: int) -> tuple[int, int]:
         return (
             self.__instructions_maze[row][col].x + self.__instructions_maze.cell_border_size,
