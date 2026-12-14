@@ -81,6 +81,12 @@ class Pinky(Ghost):
 
         return available_cells
 
+    def start(self, direction: Direction) -> None:
+        self._direction = direction
+
+    def stop(self) -> None:
+        self._direction = None
+
     def __get_shortest_path(
         self,
         ghost_cell: Cell,

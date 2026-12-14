@@ -68,3 +68,4 @@ class Timer:
         self.__start_time += elapsed_time
         self.__update_timer()
         self.__counter_wrapper.update(elapsed_time)
+
