@@ -154,13 +154,29 @@ class BaseImage:
         for text in self._texts:
             text.unmount()
 
+    def hide_all(self) -> None:
+        for children in self._childrens.values():
+            children.hide_all()
+        self.hide()
+        self._is_visible = False
+        for text in self._texts:
+            text.hide()
+
     def hide(self) -> None:
         hide_image(self._image)
         self._is_visible = False
 
     def display(self) -> None:
         self._is_visible = True
-        self.mount()
+        display_image(self._image)
+
+    def display_all(self) -> None:
+        self._is_visible = True
+        self.display()
+        for children in self._childrens.values():
+            children.display_all()
+        for text in self._texts:
+            text.display()
 
     def __init_position(self, coordinates: tuple[int | float, int | float]) -> None:
         x, y = coordinates
