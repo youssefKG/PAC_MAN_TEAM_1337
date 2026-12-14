@@ -197,7 +197,7 @@ class _TimeCapsuleComponent:
 
 
 class _ScoreCapsuleComponent:
-    def __init__(self, engine: Engine, maze_wrapper: GridImage, total_score: int, score: int=0) -> None:
+    def __init__(self, engine: Engine, maze_wrapper: GridImage, total_score: int, score: int=100) -> None:
         self.__engine: Engine = engine
         self.__maze_wrapper: GridImage = maze_wrapper
         self.__total_score: int = total_score
@@ -215,11 +215,12 @@ class _ScoreCapsuleComponent:
                 height=1.,
                 position=(0., 0.)
         ).set_parent(self.__score_background).create()
+        text: str = str(self.__score)
         score_part.add_text(
             text=self.__engine.new_text(
-                text=str(self.__score),
+                text=text,
                 color=RgbColors.WHITE,
-                font_size=int(score_part.width * .2),
+                font_size=int(score_part.width / len(text)),
                 lettere_spacing=0
             ).to_center(),
             position=(.5, .5)
@@ -233,10 +234,11 @@ class _ScoreCapsuleComponent:
             height=1.,
             position=(.5, .0)
         ).set_parent(self.__score_background).create()
+        text: str = f"/{self.__total_score}"
         total_score_part.add_text(
             text=self.__engine.new_text(
-                text=f"/{self.__total_score}",
-                font_size=int(total_score_part.width * .2),
+                text=text,
+                font_size=int(total_score_part.width / len(text)),
                 lettere_spacing=0,
                 color=RgbColors.WHITE
             ).to_center(),

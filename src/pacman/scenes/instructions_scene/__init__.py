@@ -18,6 +18,8 @@ from enum import Enum, auto
 
 CAPSULE_TIME: float = 100
 FRAME_PASSED = 0
+SPEED = 2
+DT = 1 / 60
 
 class DevlopementMode(Enum):
     DEV = auto()
@@ -66,24 +68,31 @@ class InstructionsScene(BaseScene):
         # self.__pacman.update(elapsed_time)
 
     def __update(self, elapsed_time: float) -> None:
-        if self.__state.tutorial_state == TutorialState.ACTIVE:
-            match self.__state.tutorial_step:
-                case TutorialStep.MOVEMENT:
-                    self.__update_in_movement_step(elapsed_time)
-                case TutorialStep.COLLECT_GUM:
-                    self.__update_in_collect_pacgums_step(elapsed_time)
-                case TutorialStep.GHOST_ACTIVATION:
-                    self.__update_in_ghost_activation_step(elapsed_time)
-                case TutorialStep.COLLECT_SUPER_GUM:
-                    self.__update_in_collect_super_pacgum_step(elapsed_time)
-                case TutorialStep.DEFEAT:
-                    self.__update_in_defeat_step(elapsed_time)
-                case TutorialStep.VICTORY:
-                    self.__update_in_victory_step(elapsed_time)
-        else:
-            self.__guide.update(elapsed_time)
+        step_remaining: float = elapsed_time
+        # if self.__state.tutorial_state == TutorialState.ACTIVE:
+        while step_remaining >= DT:
+            step_remaining -= DT
+            self.__pacman.update(DT)
+        self.__pacman.render(DT)
+        # if self.__state.tutorial_state == TutorialState.ACTIVE:
+        #     match self.__state.tutorial_step:
+        #         case TutorialStep.MOVEMENT:
+        #             self.__update_in_movement_step(elapsed_time)
+        #         case TutorialStep.COLLECT_GUM:
+        #             self.__update_in_collect_pacgums_step(elapsed_time)
+        #         case TutorialStep.GHOST_ACTIVATION:
+        #             self.__update_in_ghost_activation_step(elapsed_time)
+        #         case TutorialStep.COLLECT_SUPER_GUM:
+        #             self.__update_in_collect_super_pacgum_step(elapsed_time)
+        #         case TutorialStep.DEFEAT:
+        #             self.__update_in_defeat_step(elapsed_time)
+        #         case TutorialStep.VICTORY:
+        #             self.__update_in_victory_step(elapsed_time)
+        # else:
+        #     self.__guide.update(elapsed_time)
         if self.__state.tutorial_step not in (TutorialStep.VICTORY, TutorialStep.DEFEAT):
             self.__maze_board.update(elapsed_time)
+
 
     def __check_pacman_collision_with_pacgums(self) -> None:
         pacman_x, pacman_y = self.__pacman.position_on_maze()
@@ -128,7 +137,7 @@ class InstructionsScene(BaseScene):
         self.__check_pacman_collision_with_pacgums()
         self.__check_collision_with_ghost()
         self.__pacman.update(elapsed_time)
-        # self.__pinky.update(elapsed_time) 
+        self.__pinky.update(elapsed_time) 
 
     def __update_in_collect_pacgums_step(self, elapsed_time: float) -> None:
         if self.__state.eaten_gums_counter >= 4:
@@ -139,7 +148,7 @@ class InstructionsScene(BaseScene):
             self.__maze_board.pause_time()
         self.__check_pacman_collision_with_pacgums()
         self.__pacman.update(elapsed_time)
-        # self.__pinky.update(elapsed_time) 
+        self.__pinky.update(elapsed_time) 
 
     def __update_in_collect_super_pacgum_step(self, elapsed_time: float) -> None:
         if self.__state.is_super_pacgum_collected:
@@ -147,7 +156,7 @@ class InstructionsScene(BaseScene):
         self.__check_pacman_collision_with_pacgums()
         self.__check_collision_with_ghost()
         self.__pacman.update(elapsed_time)
-        # self.__pinky.update(elapsed_time) 
+        self.__pinky.update(elapsed_time) 
 
     def __update_in_victory_step(self, _: float) -> None:
         self.__state.tutorial_state = TutorialState.INACTIVE
