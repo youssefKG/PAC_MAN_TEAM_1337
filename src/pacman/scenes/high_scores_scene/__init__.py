@@ -51,5 +51,9 @@ class HighScoresScene(BaseScene):
         self.__scene_container.unmount()
 
     @override
-    def update(self, elapsed_time: float) -> None:
+    def update(self) -> None:
+        pass
+
+    @override
+    def render(self) -> None:
         pass

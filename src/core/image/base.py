@@ -28,8 +28,6 @@ class ImageInterface(Protocol):
     def set_position(self, position: Vector2) -> None:
         ...
 
-    def move_to(self, /, *,  target: Vector2, dt: float, speed_per_frame_unit: int=1) -> None:
-        ...
 
     def update(self, elapsed_time: float) -> None:
         ...
@@ -92,26 +90,22 @@ class BaseImage:
         if id in self._childrens:
             del self._childrens[id]
 
-    def move_to(
-        self,
-        /,
-        *,
-        target: Vector2,
-        dt: float,
-        speed_per_frame_unit: int=1
-    ) -> None:
-        distance_vector: Vector2 = self._position.sub(target)
-        distance_vector_normalized: Vector2 = distance_vector.normalize()
-        velocity = Vector2(
-            x=distance_vector_normalized.x * speed_per_frame_unit,
-            y=distance_vector_normalized.y * speed_per_frame_unit
-        )
-        self._position.move_to(
-            Vector2(
-                x=self._position.x + velocity.x * dt,
-                y=self._position.y + velocity.y * dt,
-            )
-        )
+    # def move_to(
+    #     self,
+    #     /,
+    #     *,
+    #     target: Vector2,
+    #     dt: float,
+    #     speed_per_frame_unit: int=1
+    # ) -> None:
+    #     distance_vector: Vector2 = self._position.sub(target)
+    #     distance_vector_normalized: Vector2 = distance_vector.normalize()
+    #     x: float = distance_vector_normalized.x * speed_per_frame_unit * dt
+    #     y: float = distance_vector_normalized.y * speed_per_frame_unit *dt
+    #     self._position.add(
+    #         x=x,
+    #         y=y
+    #     )
 
     @property
     def position(self) -> Vector2:
@@ -261,3 +255,7 @@ class BaseImage:
         self._texts.clear()
         self.add_text(text, position)
         text.mount()
+
+    def render(self) -> None:
+        self._image.contents.instances[0].x = int(self._position.x)
+        self._image.contents.instances[0].y = int(self._position.y)

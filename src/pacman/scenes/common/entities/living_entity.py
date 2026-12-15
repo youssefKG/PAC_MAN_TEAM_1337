@@ -37,7 +37,7 @@ class LivingEntity(Entity, ABC):
 
 
     @abstractmethod
-    def update(self, elapsed_time: float) -> None:
+    def update(self) -> None:
         ...
 
     @override

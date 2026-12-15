@@ -66,7 +66,6 @@ class Background:
                                 "src/assests/pacman_static.png"
                             ]
                         ),
-                        time_per_frame=10,
                         position=(
                             random.randrange(0, self.__window_width),
                             random.randrange(0, self.__window_height)
@@ -75,7 +74,7 @@ class Background:
             ) for _ in range(total)]
 
 
-    def update(self, elapsed_time: float) -> None:
+    def update(self) -> None:
         for idx, spirit in enumerate(self.__boucing_spirits):
             if (spirit.position == self.__velocity[idx]):
                 self.__velocity[idx].x = random.randrange(-self.__window_width, self.__window_width)
@@ -83,12 +82,13 @@ class Background:
                 self.__velocity[idx].y = -self.__velocity[idx].y
             if spirit.position.x + spirit.width >= self.__window_width or spirit.position.x <= 0:
                 self.__velocity[idx].x = -self.__velocity[idx].x
-            spirit.move_to(
-                target=self.__velocity[idx],
-                dt=elapsed_time,
-                speed_per_frame_unit=100
-            )
-            spirit.update(elapsed_time)
+            spirit.position.x += self.__velocity[idx].x * 0.0001
+            spirit.position.y += self.__velocity[idx].y * 0.0001
+        pass
+
+    def render(self) -> None:
+        for spirit in self.__boucing_spirits:
+            spirit.render()
 
     def mount(self) -> None:
         self.__background_image.mount()

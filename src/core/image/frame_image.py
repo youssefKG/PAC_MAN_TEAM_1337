@@ -9,6 +9,7 @@ from src.mlx.libmlx import (
     display_image,
     delete_image
 )
+import time
 from .base import BaseImage, ImageType
 
 @final
@@ -39,7 +40,8 @@ class FrameImage(BaseImage):
         self._path: str = path
         self.__total_frames: int = frames
         self.__frames_image: list[Image]
-        self.__time_passed: float = 0.
+        self.__start_time: float = time.time()
+        self.__last_update: float = 0.
         self.__current_frame_idx: int = 0
         self.__time_per_frame: float = time_per_frame
         self.__has_been_on_screen: bool = False
@@ -62,7 +64,8 @@ class FrameImage(BaseImage):
     @override
     def mount(self) -> None:
         self.__current_frame_idx = 0
-        self.__time_passed = self.__time_per_frame
+        self.__start_time = time.time()
+        self.__last_update = self.__start_time + self.__time_per_frame
         if not self.__has_been_on_screen:
             for idx, frame_image in enumerate(self.__frames_image):
                 if idx != 0 or not self._is_visible:
@@ -88,24 +91,27 @@ class FrameImage(BaseImage):
     def display_all(self) -> None:
         display_image(self.__frames_image[self.__current_frame_idx])
         self.__current_frame_idx = 0
-        self.__time_passed = self.__time_per_frame
+        self.__last_update = self.__time_per_frame
         self._is_visible = True
 
-
-    def update(self, elapsed_time: float) -> None:
-        if self._is_visible:
-            if self.__time_passed >= self.__time_per_frame:
-                hide_image(self.__frames_image[self.__current_frame_idx])
-                display_image(self.__frames_image[(self.__current_frame_idx + 1) % self.__total_frames])
-                self.__current_frame_idx = (self.__current_frame_idx + 1) % self.__total_frames
-                self.__time_passed = .0
-                self.__frames_image[self.__current_frame_idx].contents.instances[0].x = int(self._position.x)
-                self.__frames_image[self.__current_frame_idx].contents.instances[0].y = int(self._position.y)
-            self.__time_passed += elapsed_time
-     
     @property
     def __get_current_image(self) -> Image:
         return self.__frames_image[self.__current_frame_idx]
+
+    @override
+    def render(self) -> None:
+        current_time: float = time.time()
+        elapsed_time: float = current_time - self.__start_time
+        self.__start_time = current_time
+        if self._is_visible:
+            if self.__last_update >= self.__time_per_frame:
+                hide_image(self.__frames_image[self.__current_frame_idx])
+                display_image(self.__frames_image[(self.__current_frame_idx + 1) % self.__total_frames])
+                self.__current_frame_idx = (self.__current_frame_idx + 1) % self.__total_frames
+                self.__last_update = 0.
+            self.__last_update += elapsed_time
+        self.__frames_image[self.__current_frame_idx].contents.instances[0].x = int(self._position.x)
+        self.__frames_image[self.__current_frame_idx].contents.instances[0].y = int(self._position.y)
 
     @override
     def delete(self) -> None:

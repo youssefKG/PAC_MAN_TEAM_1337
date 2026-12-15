@@ -10,12 +10,23 @@ from src.mazegenerator import MazeGenerator
 from .guide import Guide
 from .instructions_state import TutorialStep, InstructionsState, TutorialState
 from .instructions_maze import InstructionsMaze, TOTAL_ROWS, TOTAL_COLS
+from enum import Enum, auto
 
 
 #NOTE: is only for testing the maze board change state remove it later
 # from collections.abc import Generator
 
 CAPSULE_TIME: float = 100
+FRAME_PASSED = 0
+SPEED = 2
+DT = 1 / 60
+
+class DevlopementMode(Enum):
+    DEV = auto()
+    PRO = auto()
+
+DEVLOPEMENT_MODE = DevlopementMode.PRO
+
 
 class InstructionsScene(BaseScene):
     def __init__(
@@ -41,65 +52,111 @@ class InstructionsScene(BaseScene):
         )
         # ************************ START LIVING ENTITIES *************************
         self.__pacman: Pacman = self.__new_pacman()
-        self.__maze_board: MazeBoard = MazeBoard(
-            engine=self._engine,
-            maze=self.__instructions_maze.maze,
-            state=MazeBoardState(
-                total_time=self.__state.total_time,
-                total_score=(self.__state.score_per_pacgum * sum(1 for pacgum in self.__pacgums if pacgum)),
-                total_hearts=self.__state.total_hearts
-            )
-        )
+        self.__maze_board: MazeBoard = self.__new_maze_board()
         self.__pinky: Pinky = self.__new_pinky()
         # ************************ END LIVING ENTITIES *************************
-        #NOTE: REMOVE it larter only for debuging
-        # self.__DEUG()
-        # #TEST: mock data for maze board
-        # self.__maze_board_state: Generator[MazeBoardState] = self.__maze_board_states_iter()
-        
+
     @override
-    def update(self, elapsed_time: float) -> None:
+    def update(self) -> None:
+        # if self.__state.tutorial_state == TutorialState.ACTIVE:
         if self.__state.tutorial_state == TutorialState.ACTIVE:
             match self.__state.tutorial_step:
                 case TutorialStep.MOVEMENT:
-                    if len(self.__state.pressed_keys) == 4:
-                        self.__state.tutorial_step = TutorialStep.COLLECT_GUM
-                        for gum in self.__pacgums:
-                            if gum:
-                                gum.display()
-                        self.__state.tutorial_state = TutorialState.INACTIVE
-                        self.__guide.mount()
-                        self.__pacman.pause()
-                        self.__maze_board.pause_time()
+                    self.__update_in_movement_step()
                 case TutorialStep.COLLECT_GUM:
-                    if self.__state.eaten_gums_counter >= 4:
-                        self.__state.tutorial_step = TutorialStep.GHOST_ACTIVATION
-                        self.__state.tutorial_state = TutorialState.INACTIVE
-                        self.__guide.mount()
-                        self.__pacman.pause()
-                        self.__maze_board.pause_time()
-                    self.__check_pacman_collision_with_pacgums()
+                    self.__update_in_collect_pacgums_step()
                 case TutorialStep.GHOST_ACTIVATION:
-                    if self.__state.eaten_gums_counter >= 15:
-                        self.__state.tutorial_step = TutorialStep.COLLECT_SUPER_GUM
-                        self.__state.tutorial_state = TutorialState.INACTIVE
-                        self.__guide.mount()
-                        self.__pacman.pause()
-                        self.__maze_board.pause_time()
-                    self.__check_pacman_collision_with_pacgums()
-                    self.__check_collision_with_ghost()
-                case TutorialStep.COLLECT_SUPER_GUM:
-                    if self.__state.is_super_pacgum_collected:
-                        pass
-                    self.__check_pacman_collision_with_pacgums()
-                case TutorialStep.DEFEAT:
-                    self.__state.tutorial_state = TutorialState.INACTIVE
+                    pass
                 case _:
                     pass
-        self.__pacman.update(elapsed_time)
-        self.__guide.update(elapsed_time)
-        self.__pinky.update(elapsed_time)
-        self.__maze_board.update(elapsed_time)
+                # case TutorialStep.GHOST_ACTIVATION:
+                #     self.__update_in_ghost_activation_step()
+                # case TutorialStep.COLLECT_SUPER_GUM:
+                #     self.__update_in_collect_super_pacgum_step()
+                # case TutorialStep.DEFEAT:
+                #     self.__update_in_defeat_step()
+                # case TutorialStep.VICTORY:
+                #     self.__update_in_victory_step()
+
+    @override
+    def render(self) -> None:
+        if self.__state.tutorial_state == TutorialState.ACTIVE:
+            self.__pacman.render()
+        else:
+            self.__guide.render()
+        if self.__state.tutorial_step not in (TutorialStep.VICTORY, TutorialStep.DEFEAT):
+            self.__maze_board.render()
+
+
+    def __check_pacman_collision_with_pacgums(self) -> None:
+        pacman_x, pacman_y = self.__pacman.position_on_maze()
+        pacman_col, pacman_row = self.__instructions_maze.maze.x_y_to_col_row(pacman_x, pacman_y)
+        if (pacman_col, pacman_row) not in self.__state.eaten_gums_row_col:
+            pacgum_idx: int = pacman_row * self.__instructions_maze.total_rows + pacman_col
+            pacgum: Pacgum | None = self.__pacgums[pacgum_idx]
+            if pacgum and self.__pacman.is_collide(pacgum):
+                self.__state.eaten_gums_row_col.append((pacman_col, pacman_row))
+                self.__state.eaten_gums_counter += 1
+                self.__state.score += self.__state.score_per_pacgum
+                self.__maze_board.update_score(self.__state.score)
+                self.__pacgums[pacgum_idx] = None
+                pacgum.delete()
+            del pacgum
+
+    def __check_collision_with_ghost(self) -> None:
+        if self.__pacman.is_collide(self.__pinky):
+            if self.__state.consumed_hearts == self.__state.total_hearts:
+                self.__state.tutorial_step = TutorialStep.DEFEAT
+            else:
+                self.__state.consumed_hearts += 1
+                self.__maze_board.pop_heart()
+
+    def __update_in_movement_step(self) -> None:
+        if len(self.__state.pressed_keys) == 4:
+            self.__state.tutorial_step = TutorialStep.COLLECT_GUM
+            self.__show_pacgums()
+            self.__state.tutorial_state = TutorialState.INACTIVE
+            self.__guide.mount()
+            self.__maze_board.pause_time()
+        else:
+            self.__pacman.update()
+
+    def __update_in_ghost_activation_step(self) -> None:
+        if self.__state.eaten_gums_counter >= 15:
+            self.__state.tutorial_step = TutorialStep.COLLECT_SUPER_GUM
+            self.__state.tutorial_state = TutorialState.INACTIVE
+            self.__guide.mount()
+            self.__pacman.pause()
+            self.__maze_board.pause_time()
+        self.__check_pacman_collision_with_pacgums()
+        self.__check_collision_with_ghost()
+        self.__pacman.update()
+        # self.__pinky.update(elapsed_time) 
+
+    def __update_in_collect_pacgums_step(self) -> None:
+        # if self.__state.eaten_gums_counter >= 4:
+        #     # self.__state.tutorial_step = TutorialStep.GHOST_ACTIVATION
+        #     # self.__state.tutorial_state = TutorialState.INACTIVE
+        #     self.__guide.mount()
+        self.__check_pacman_collision_with_pacgums()
+        self.__pacman.update()
+        # self.__pinky.update() 
+
+    def __update_in_collect_super_pacgum_step(self) -> None:
+        if self.__state.is_super_pacgum_collected:
+            pass
+        self.__check_pacman_collision_with_pacgums()
+        self.__check_collision_with_ghost()
+        self.__pacman.update()
+        # self.__pinky.update(elapsed_time) 
+
+    def __update_in_victory_step(self, _: float) -> None:
+        self.__state.tutorial_state = TutorialState.INACTIVE
+
+    def __update_in_defeat_step(self, _: float) -> None:
+        self.__state.tutorial_state = TutorialState.INACTIVE
+
+    # ********************************** UPDATE END ***********************************
 
     @override
     def mount(self) -> None:
@@ -116,29 +173,11 @@ class InstructionsScene(BaseScene):
         super().unmount()
         self.__scene_container.unmount()
 
-    def __check_pacman_collision_with_pacgums(self) -> None:
-        pacman_x, pacman_y = self.__pacman.position_on_maze()
-        pacman_col, pacman_row = self.__instructions_maze.maze.x_y_to_col_row(pacman_x, pacman_y)
-        if (pacman_col , pacman_row) not in self.__state.eaten_gums_row_col:
-            pacgum_idx: int = pacman_row * self.__instructions_maze.total_rows + pacman_col
-            pacgum: Pacgum | None = self.__pacgums[pacgum_idx]
-            if pacgum and self.__pacman.is_collide(pacgum):
-                self.__state.eaten_gums_row_col.append((pacman_col, pacman_row))
-                self.__state.eaten_gums_counter += 1
-                self.__state.score += self.__state.score_per_pacgum
-                self.__maze_board.update_score(self.__state.score)
-                pacgum.delete()
 
-    def __check_collision_with_ghost(self) -> None:
-        if self.__pacman.is_collide(self.__pinky):
-            print(self.__state)
-            # if self.__state.consumed_hearts == self.__state.total_hearts:
-            #     pass
-            #     # self.__state.tutorial_step = TutorialStep.DEFEAT
-            # else:
-            self.__state.consumed_hearts += 1
-            self.__maze_board.pop_heart()
-
+    def __show_pacgums(self) -> None:
+        for pacgum in self.__pacgums:
+            if pacgum:
+                pacgum.display()
 
     # **************************** START EVENTS ********************
     def __resume_game(self) -> None:
@@ -228,8 +267,21 @@ class InstructionsScene(BaseScene):
             maze=self.__instructions_maze.maze,
             pacman_position=self.__pacman.position()
         )
-    # ************** END SCENE INSTRUCTIONS COMPONENTS ********************
 
+    def __new_maze_board(self) -> MazeBoard:
+        maze_board: MazeBoard = MazeBoard(
+            engine=self._engine,
+            maze=self.__instructions_maze.maze,
+            state=MazeBoardState(
+                total_time=self.__state.total_time,
+                total_score=(self.__state.score_per_pacgum * sum(1 for pacgum in self.__pacgums if pacgum)),
+                total_hearts=self.__state.total_hearts
+            )
+        )
+        maze_board.pause_time()
+        return maze_board
+
+    # ************** END SCENE INSTRUCTIONS COMPONENTS ********************
     def __col_row_to_x_y_on_maze(self, row: int, col: int) -> tuple[int, int]:
         return (
             self.__instructions_maze[row][col].x + self.__instructions_maze.cell_border_size,
@@ -237,34 +289,7 @@ class InstructionsScene(BaseScene):
         )
 
     # DEBUG FUNCTIONS
-
     # -------------------------------- DEBUG START -----------------------
-    #NOTE: Remove it later only for debuging
-    # def __DEUG(self) -> None:
-    #     self._events_container.add_event(key=Key.J, callback=self.__maze_board.pop_heart)
-    #     self._events_container.add_event(key=Key.K, callback=self.__maze_board.generate_new_hearts)
-    #     self._events_container.add_event(key=Key.L, callback=self.__change_game_board_state)
-
-    # #TEST: testing the maze board on defferent data
-    # def __change_game_board_state(self) -> None:
-    #     try:
-    #         game_state: MazeBoardState = next(self.__maze_board_state)
-    #         self.__maze_board.update_state(game_state)
-    #     except StopIteration:
-    #         self.__maze_board_state = self.__maze_board_states_iter()
-    #         ...
-    # def __maze_board_states_iter(self) -> Generator[MazeBoardState]:
-    #     maze_board_states: list[MazeBoardState] = [
-    #         MazeBoardState(total_score=0, total_time=0, total_hearts=3),
-    #         MazeBoardState(total_score=100, total_time=30, total_hearts=3),
-    #         MazeBoardState(total_score=200, total_time=60, total_hearts=2),
-    #         MazeBoardState(total_score=300, total_time=90, total_hearts=2),
-    #         MazeBoardState(total_score=400, total_time=120, total_hearts=1),
-    #     ]
-    #     for maze_board_state in maze_board_states:
-    #         yield maze_board_state
-
     # -------------------------------- DEBUG END -----------------------
-
 
 __all__ = ["InstructionsScene"]

@@ -124,7 +124,7 @@ class Maze:
 
     def _cells_42(self) -> list[tuple[int, int]]:
         """Draw a “42” pattern in the maze for decoration."""
-        if self.__total_rows < 10 or self.__total_cols < 10:
+        if self.__total_rows < 10 or self.__total_cols < 14:
             return list()
         y = int(((self.__total_rows) / 2) - 3)
         x = int(((self.__total_cols) / 2) - 4)

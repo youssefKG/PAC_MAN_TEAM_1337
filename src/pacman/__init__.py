@@ -9,22 +9,17 @@ class Pacman:
     def __init__(self) -> None:
         self.__engine: Engine = engine(
            title="PACMAN",
-           # window_width=1920,
            # window_height=1020,
+           # window_width=2020,
            monitor_size=True,
         )
-        self.__game_state_manager: GameStateManager = GameStateManager(
-            default_state=GameState.INSTRUCTIONS
-        )
+        self.__game_state_manager: GameStateManager = GameStateManager()
         self.__scene_manager: SceneManager = SceneManager(
             engine=self.__engine,
             game_state_manager=self.__game_state_manager
         )
 
     def run(self) -> None:
-        self.__engine.game_loop(lambda elapsed_time: self.__scene_manager.update(elapsed_time))
-
-    def stop(self) -> None:
-        self.__engine.close_window()
+        self.__engine.game_loop(update=self.__scene_manager.update, render=self.__scene_manager.render)
 
 __all__ = ["Pacman"]

@@ -13,10 +13,7 @@ def main() -> None:
     from src.pacman import Pacman
 
     pacman: Pacman = Pacman()
-    try:
-        pacman.run()
-    except KeyboardInterrupt:
-        pacman.stop()
+    pacman.run()
 
 
 if __name__ == "__main__":

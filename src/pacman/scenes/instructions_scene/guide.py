@@ -45,9 +45,11 @@ class Guide:
         )
         self.__is_mounted: bool = True
 
-    def update(self, elapsed_time: float) -> None:
-        if self.__is_mounted:
-            self.__guide_character.update(elapsed_time)
+    def update(self) -> None:
+        pass
+
+    def render(self) -> None:
+        self.__guide_character.render()
 
     def __update_dialogue(self) -> None:
         text: str
@@ -111,7 +113,7 @@ class Guide:
     def __update_text(self, text: str) -> None:
         self.__dialogue.update_text(
             text=self.__engine.new_text(
-                font_size=int(self.__dialogue.width * .04),
+                font_size=int(self.__dialogue.width * .03),
                 lettere_spacing=0,
                 color=RgbColors.BLACK,
                 text=text

@@ -33,13 +33,17 @@ class Engine:
         self.__current_time: float
         self.__event_handler: EventHandler
         self.__lock: Lock = Lock()
+        self.__accumulator: float = 0.
+        self.__delta_time: float
+        self.__lag: float = 0.
 
     def __call__(
         self,
         window_width: int | None=None,
         window_height: int | None=None,
         title: str="Engine",
-        monitor_size: bool = False
+        monitor_size: bool = False,
+        delta_time: float = 0.008
     ) -> Self:
         if self.__is_initialized:
             return self
@@ -61,6 +65,7 @@ class Engine:
         self.__renderer = Renderer(1, 1, title.encode("ASCII"), True)
         if monitor_size:
             self.__window_width, self.__window_height = get_monitor_size()
+            self.__window_width *= 2
         else:
             self.__window_width, self.__window_height = cast(int, window_width), cast(int, window_height)
         set_window_size(self.__renderer, self.__window_width, self.__window_height)
@@ -68,6 +73,7 @@ class Engine:
         self.__image_factory = ImageFactory(self.__renderer)
         self.__is_initialized = True
         self.__current_time = time.time()
+        self.__delta_time = delta_time
         self.__event_handler.receive()
         return self
 
@@ -212,8 +218,8 @@ class Engine:
         self.__window_width, self.__window_height = get_monitor_size()
         set_window_size(self.__renderer, self.__window_width, self.__window_height)
 
-    def game_loop(self, callback: Callable[[float], None]) -> None:
-        loop_hook(self.__renderer, lambda _: self.__game_loop(callback))
+    def game_loop(self, *, update: Callable[[], None], render: Callable[[], None]) -> None:
+        loop_hook(self.__renderer, lambda _: self.__game_loop(update=update, render=render))
         loop(self.__renderer)
 
 
@@ -229,17 +235,25 @@ class Engine:
         x, y = get_mouse_position(self.__renderer)
         return Vector2(x=x, y=y)
 
-    def __game_loop(self, callback: Callable[[float], None]) -> None:
+    def __game_loop(self, *, update: Callable[[], None], render: Callable[[], None]) -> None:
         with self.__lock:
             elapsed_time = time.time() - self.__current_time
+            self.__lag += elapsed_time
+            while self.__lag >= self.__delta_time:
+                self.__lag -= self.__delta_time
+                update()
+            render()
             self.__current_time = time.time()
-            callback(elapsed_time)
 
     def add_events_container(self, event_container: EventContainer) -> None:
         self.__event_handler.add_container(event_container)
 
     def close_window(self) -> None:
         close_window(self.__renderer)
+
+    @property
+    def delta_time(self) -> float:
+        return self.__delta_time
 
 engine: Engine = Engine()
 __all__ = ["engine", "Engine"]

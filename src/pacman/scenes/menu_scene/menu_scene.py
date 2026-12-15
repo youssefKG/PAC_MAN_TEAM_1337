@@ -46,17 +46,21 @@ class MenuScene(BaseScene):
         self.__container.unmount()
 
     def __change_scene(self) -> None:
-        self.unmount()
         match self.__menu.active_button:
-            case MenuButtonType.SETTINGS:
-                self.__game_state_manager.change_state(GameState.SETTINGS)
             case MenuButtonType.PLAY:
                 self.__game_state_manager.change_state(GameState.PLAY)
             case MenuButtonType.QUIT:
-                self._engine.close_window()
+                self.__game_state_manager.change_state(GameState.QUIT)
             case MenuButtonType.HIGH_SCORES:
                 self.__game_state_manager.change_state(GameState.HIGH_SCORES)
             case MenuButtonType.INSTRUCTIONS:
                 self.__game_state_manager.change_state(GameState.INSTRUCTIONS)
-            case MenuButtonType.NORDINE:
-                self.__game_state_manager.change_state(GameState.HIGH_SCORES)
+        self.unmount()
+
+    @override
+    def update(self) -> None:
+        pass
+
+    @override
+    def render(self) -> None:
+        pass

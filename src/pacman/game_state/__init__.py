@@ -7,8 +7,6 @@ from src.utils import Logger
 class GameState(Enum):
     MENU = auto()
     PLAY = auto()
-    SETTINGS = auto()
-    SCORE = auto()
     QUIT = auto()
     HIGH_SCORES = auto()
     INSTRUCTIONS = auto()
