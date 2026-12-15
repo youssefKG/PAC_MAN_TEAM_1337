@@ -18,7 +18,8 @@ class Inky(Ghost):
         position: tuple[int, int],
         maze: Maze,
         speed: int = 90,
-        pacman_position: Vector2
+        pacman_position: Vector2,
+        pacman_direction: Direction | None = None
     ) -> None:
         self._path: str = "src/assests/frames/inky.png"
         super().__init__(
@@ -28,7 +29,8 @@ class Inky(Ghost):
             position=position,
             maze=maze,
             speed=speed,
-            pacman_position=pacman_position
+            pacman_position=pacman_position,
+            pacman_direction=pacman_direction
         )
         self._ghost: FrameImage = self._new_ghost()
 

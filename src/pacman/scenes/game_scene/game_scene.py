@@ -12,7 +12,7 @@ from src.mazegenerator import MazeGenerator
 from src.pacman.scenes.common import Maze, MazeBoard, MazeBoardState
 from src.pacman.scenes.common.entities import Pacman, Pinky, Blinky, Clyde, Inky, Direction
 from .game_container_panel import GameContainerPanel
-from .timer import Timer
+# from .timer import Timer
 
 
 TOTAL_ROWS = 16
@@ -41,17 +41,17 @@ class GameScene(BaseScene):
         )
         
         self.__pacman: Pacman = self.__new_pacman()
+        self.__blinky: Blinky = self.__new_blinky()
         self.__pinky: Pinky = self.__new_pinky()
 
-        # self.__blinky: Blinky = self.__new_blinky()
         # self.__clyde: Clyde = self.__new_clyde()
         # self.__inky: Inky = self.__new_inky()
         #
-        self.__timer: Timer = Timer(
-            engine=self._engine,
-            parent=self.__scene_container
-        )
-        self.elem = 1
+        # self.__timer: Timer = Timer(
+        #     engine=self._engine,
+        #     parent=self.__scene_container
+        # )
+
         self.__set_events_to_events_container()
 
     @override
@@ -69,16 +69,11 @@ class GameScene(BaseScene):
     def update(self, elapsed_time: float) -> None:
         # self.__panel.update(elapsed_time)
         self.__maze_board.update(elapsed_time)
-        # self.__timer.update(elapsed_time)
         self.__pacman.update(elapsed_time)
+        self.__blinky.update(elapsed_time)
         self.__pinky.update(elapsed_time)
 
- 
-        if self.elem >= 30:
-            self.__pinky.stop()
-        else:
-            self.elem += 1
-        # self.__blinky.update(elapsed_time)
+
         # self.__clyde.update(elapsed_time)
         # self.__inky.update(elapsed_time)
 
@@ -156,11 +151,13 @@ class GameScene(BaseScene):
         return Blinky(
             engine=self._engine,
             parent=self.__maze.maze,
-            position=self.__get_position(9, 8),
+            position=self.__get_position(3, 3),
             size=self.__maze.cell_content_size,
             maze=self.__maze,
-            pacman_position=self.__pacman.position()
+            pacman_position=self.__pacman.position(),
+            pacman_direction=self.__pacman.direction
         )
+
 
     def __new_clyde(self) -> Clyde:
         return Clyde(
