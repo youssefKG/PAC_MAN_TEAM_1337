@@ -9,6 +9,11 @@ class TutorialStep(Enum):
     COLLECT_GUM = auto()
     COLLECT_SUPER_GUM = auto()
     GHOST_ACTIVATION = auto()
+    GHOST_CHASE = auto()
+    GHOST_EATEN = auto()
+    PLAYER_RESPAWN = auto()
+    COLLECT_LIFE = auto()
+    GHOST_DEFEATED = auto()
     DEFEAT = auto()
     VICTORY = auto()
 

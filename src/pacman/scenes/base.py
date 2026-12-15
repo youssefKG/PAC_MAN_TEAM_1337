@@ -24,5 +24,11 @@ class BaseScene(ABC):
         self._events_container.off()
         ...
 
-    def update(self, elapsed_time: float) -> None:
-        _ = elapsed_time
+    @abstractmethod
+    def update(self) -> None:
+        ...
+
+    @abstractmethod
+    def render(self) -> None:
+        ...
+

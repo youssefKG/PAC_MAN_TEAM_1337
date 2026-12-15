@@ -45,9 +45,11 @@ class Guide:
         )
         self.__is_mounted: bool = True
 
-    def update(self, elapsed_time: float) -> None:
-        if self.__is_mounted:
-            self.__guide_character.update(elapsed_time)
+    def update(self) -> None:
+        pass
+
+    def render(self) -> None:
+        self.__guide_character.render()
 
     def __update_dialogue(self) -> None:
         text: str

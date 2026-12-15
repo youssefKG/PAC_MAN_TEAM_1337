@@ -55,43 +55,37 @@ class InstructionsScene(BaseScene):
         self.__maze_board: MazeBoard = self.__new_maze_board()
         self.__pinky: Pinky = self.__new_pinky()
         # ************************ END LIVING ENTITIES *************************
-        #NOTE: REMOVE it larter only for debuging
-        # self.__DEUG()
-        # #TEST: mock data for maze board
-        # self.__maze_board_state: Generator[MazeBoardState] = self.__maze_board_states_iter()
-        self.__elapsed_time: float = 0.
-        self.__add_debug_events()
 
-    # ********************************** UPDATE START ***********************************
-    def __debug_update(self, elapsed_time: float) -> None:
-        self.__elapsed_time = elapsed_time
-        # self.__pacman.update(elapsed_time)
+    @override
+    def update(self) -> None:
+        # if self.__state.tutorial_state == TutorialState.ACTIVE:
+        if self.__state.tutorial_state == TutorialState.ACTIVE:
+            match self.__state.tutorial_step:
+                case TutorialStep.MOVEMENT:
+                    self.__update_in_movement_step()
+                case TutorialStep.COLLECT_GUM:
+                    self.__update_in_collect_pacgums_step()
+                case TutorialStep.GHOST_ACTIVATION:
+                    pass
+                case _:
+                    pass
+                # case TutorialStep.GHOST_ACTIVATION:
+                #     self.__update_in_ghost_activation_step()
+                # case TutorialStep.COLLECT_SUPER_GUM:
+                #     self.__update_in_collect_super_pacgum_step()
+                # case TutorialStep.DEFEAT:
+                #     self.__update_in_defeat_step()
+                # case TutorialStep.VICTORY:
+                #     self.__update_in_victory_step()
 
-    def __update(self, elapsed_time: float) -> None:
-        step_remaining: float = elapsed_time
-        # if self.__state.tutorial_state == TutorialState.ACTIVE:
-        while step_remaining >= DT:
-            step_remaining -= DT
-            self.__pacman.update(DT)
-        self.__pacman.render(DT)
-        # if self.__state.tutorial_state == TutorialState.ACTIVE:
-        #     match self.__state.tutorial_step:
-        #         case TutorialStep.MOVEMENT:
-        #             self.__update_in_movement_step(elapsed_time)
-        #         case TutorialStep.COLLECT_GUM:
-        #             self.__update_in_collect_pacgums_step(elapsed_time)
-        #         case TutorialStep.GHOST_ACTIVATION:
-        #             self.__update_in_ghost_activation_step(elapsed_time)
-        #         case TutorialStep.COLLECT_SUPER_GUM:
-        #             self.__update_in_collect_super_pacgum_step(elapsed_time)
-        #         case TutorialStep.DEFEAT:
-        #             self.__update_in_defeat_step(elapsed_time)
-        #         case TutorialStep.VICTORY:
-        #             self.__update_in_victory_step(elapsed_time)
-        # else:
-        #     self.__guide.update(elapsed_time)
+    @override
+    def render(self) -> None:
+        if self.__state.tutorial_state == TutorialState.ACTIVE:
+            self.__pacman.render()
+        else:
+            self.__guide.render()
         if self.__state.tutorial_step not in (TutorialStep.VICTORY, TutorialStep.DEFEAT):
-            self.__maze_board.update(elapsed_time)
+            self.__maze_board.render()
 
 
     def __check_pacman_collision_with_pacgums(self) -> None:
@@ -107,7 +101,7 @@ class InstructionsScene(BaseScene):
                 self.__maze_board.update_score(self.__state.score)
                 self.__pacgums[pacgum_idx] = None
                 pacgum.delete()
-                del pacgum
+            del pacgum
 
     def __check_collision_with_ghost(self) -> None:
         if self.__pacman.is_collide(self.__pinky):
@@ -117,17 +111,17 @@ class InstructionsScene(BaseScene):
                 self.__state.consumed_hearts += 1
                 self.__maze_board.pop_heart()
 
-    def __update_in_movement_step(self, elapsed_time: float) -> None:
+    def __update_in_movement_step(self) -> None:
         if len(self.__state.pressed_keys) == 4:
             self.__state.tutorial_step = TutorialStep.COLLECT_GUM
             self.__show_pacgums()
             self.__state.tutorial_state = TutorialState.INACTIVE
             self.__guide.mount()
-            self.__pacman.pause()
             self.__maze_board.pause_time()
-        self.__pacman.update(elapsed_time)
+        else:
+            self.__pacman.update()
 
-    def __update_in_ghost_activation_step(self, elapsed_time: float) -> None:
+    def __update_in_ghost_activation_step(self) -> None:
         if self.__state.eaten_gums_counter >= 15:
             self.__state.tutorial_step = TutorialStep.COLLECT_SUPER_GUM
             self.__state.tutorial_state = TutorialState.INACTIVE
@@ -136,27 +130,25 @@ class InstructionsScene(BaseScene):
             self.__maze_board.pause_time()
         self.__check_pacman_collision_with_pacgums()
         self.__check_collision_with_ghost()
-        self.__pacman.update(elapsed_time)
-        self.__pinky.update(elapsed_time) 
+        self.__pacman.update()
+        # self.__pinky.update(elapsed_time) 
 
-    def __update_in_collect_pacgums_step(self, elapsed_time: float) -> None:
-        if self.__state.eaten_gums_counter >= 4:
-            self.__state.tutorial_step = TutorialStep.GHOST_ACTIVATION
-            self.__state.tutorial_state = TutorialState.INACTIVE
-            self.__guide.mount()
-            self.__pacman.pause()
-            self.__maze_board.pause_time()
+    def __update_in_collect_pacgums_step(self) -> None:
+        # if self.__state.eaten_gums_counter >= 4:
+        #     # self.__state.tutorial_step = TutorialStep.GHOST_ACTIVATION
+        #     # self.__state.tutorial_state = TutorialState.INACTIVE
+        #     self.__guide.mount()
         self.__check_pacman_collision_with_pacgums()
-        self.__pacman.update(elapsed_time)
-        self.__pinky.update(elapsed_time) 
+        self.__pacman.update()
+        # self.__pinky.update() 
 
-    def __update_in_collect_super_pacgum_step(self, elapsed_time: float) -> None:
+    def __update_in_collect_super_pacgum_step(self) -> None:
         if self.__state.is_super_pacgum_collected:
             pass
         self.__check_pacman_collision_with_pacgums()
         self.__check_collision_with_ghost()
-        self.__pacman.update(elapsed_time)
-        self.__pinky.update(elapsed_time) 
+        self.__pacman.update()
+        # self.__pinky.update(elapsed_time) 
 
     def __update_in_victory_step(self, _: float) -> None:
         self.__state.tutorial_state = TutorialState.INACTIVE
@@ -164,12 +156,6 @@ class InstructionsScene(BaseScene):
     def __update_in_defeat_step(self, _: float) -> None:
         self.__state.tutorial_state = TutorialState.INACTIVE
 
-    @override
-    def update(self, elapsed_time: float) -> None:
-            if DEVLOPEMENT_MODE == DevlopementMode.DEV:
-                self.__debug_update(elapsed_time)
-            else:
-                self.__update(elapsed_time)
     # ********************************** UPDATE END ***********************************
 
     @override
@@ -303,47 +289,7 @@ class InstructionsScene(BaseScene):
         )
 
     # DEBUG FUNCTIONS
-    def __add_debug_events(self) -> None:
-        self._events_container.add_event(key=Key.J, callback = lambda : self.__pacman.update(self.__elapsed_time))
-        self._events_container.add_event(key=Key.W, callback=lambda: self.__change_pacman_direction(Key.W))
-        self._events_container.add_event(key=Key.UP, callback=lambda: self.__change_pacman_direction(Key.UP))
-        self._events_container.add_event(key=Key.DOWN, callback=lambda: self.__change_pacman_direction(Key.DOWN))
-        self._events_container.add_event(key=Key.S, callback=lambda: self.__change_pacman_direction(Key.S))
-        self._events_container.add_event(key=Key.LEFT, callback=lambda: self.__change_pacman_direction(Key.LEFT))
-        self._events_container.add_event(key=Key.D, callback=lambda: self.__change_pacman_direction(Key.D))
-        self._events_container.add_event(key=Key.RIGHT, callback=lambda: self.__change_pacman_direction(Key.RIGHT))
-        self._events_container.add_event(key=Key.A, callback=lambda: self.__change_pacman_direction(Key.A))
-        def on_escape() -> None:
-            self.unmount()
-            self.__game_state_manager.change_state(GameState.MENU)
-        self._events_container.add_event(key=Key.ESC, callback=on_escape)
-        self._events_container.add_event(key=Key.ENTER, callback=self.__resume_game)
     # -------------------------------- DEBUG START -----------------------
-    #NOTE: Remove it later only for debuging
-    # def __DEUG(self) -> None:
-    #     self._events_container.add_event(key=Key.J, callback=self.__maze_board.pop_heart)
-    #     self._events_container.add_event(key=Key.K, callback=self.__maze_board.generate_new_hearts)
-    #     self._events_container.add_event(key=Key.L, callback=self.__change_game_board_state)
-
-    # #TEST: testing the maze board on defferent data
-    # def __change_game_board_state(self) -> None:
-    #     try:
-    #         game_state: MazeBoardState = next(self.__maze_board_state)
-    #         self.__maze_board.update_state(game_state)
-    #     except StopIteration:
-    #         self.__maze_board_state = self.__maze_board_states_iter()
-    #         ...
-    # def __maze_board_states_iter(self) -> Generator[MazeBoardState]:
-    #     maze_board_states: list[MazeBoardState] = [
-    #         MazeBoardState(total_score=0, total_time=0, total_hearts=3),
-    #         MazeBoardState(total_score=100, total_time=30, total_hearts=3),
-    #         MazeBoardState(total_score=200, total_time=60, total_hearts=2),
-    #         MazeBoardState(total_score=300, total_time=90, total_hearts=2),
-    #         MazeBoardState(total_score=400, total_time=120, total_hearts=1),
-    #     ]
-    #     for maze_board_state in maze_board_states:
-    #         yield maze_board_state
-
     # -------------------------------- DEBUG END -----------------------
 
 __all__ = ["InstructionsScene"]

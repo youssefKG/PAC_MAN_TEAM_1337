@@ -70,19 +70,6 @@ class _HeartsCapsuleComponent:
             position=(-width, int(self.__parent.height / 2)),
         ).set_parent(self.__parent).center_y().create()
 
-
-    def update(self, elapsed_time: float) -> None:
-        for heart in self.__hearts:
-            heart.update(elapsed_time)
-        if self.__scattered_heart is not None:
-            if self.__scattered_heart_frame_counter >= _SCATTERED_HEART_FRAMES:
-                self.__scattered_heart.delete()
-                self.__scattered_heart = None
-            else:
-                self.__scattered_heart.update(elapsed_time)
-                self.__scattered_heart_frame_counter += 1
-    
-
     def pop_heart(self) -> None:
         if len(self.__hearts) > 0 and self.__scattered_heart is None:
             poped_heart: FrameImage = self.__hearts.pop()
@@ -96,6 +83,17 @@ class _HeartsCapsuleComponent:
             self.__hearts = self.__new_hearts()
             for heart in self.__hearts:
                 heart.mount()
+
+    def render(self) -> None:
+        for heart in self.__hearts:
+            heart.render()
+        if self.__scattered_heart is not None:
+            if self.__scattered_heart_frame_counter >= _SCATTERED_HEART_FRAMES:
+                self.__scattered_heart.delete()
+                self.__scattered_heart = None
+            else:
+                self.__scattered_heart.render()
+                self.__scattered_heart_frame_counter += 1
 
     def __new_scattered_heart(self) -> FrameImage:
         heart_height: int = int(self.__hearts_background.height / self.__total_hearts)
@@ -165,13 +163,13 @@ class _TimeCapsuleComponent:
         ).set_parent(self.__parent).center_y().create()
 
 
-    def update(self, elapsed_time: float) -> None:
+    def update(self) -> None:
         if self.__time_passed >= self.__capsule_time or self.__is_paused:
             return
         start_x: int = 0
         end_x: int = self.__time_capsule_container.width
-        start_y: int = int(self.__time_passed * _TIME_BACKGROUND_STEP)
-        end_y: int = int(start_y + elapsed_time * _TIME_BACKGROUND_STEP)
+        start_y: int = int(self.__time_passed * 1)
+        end_y: int = int(start_y + 1)
         self.__time_capsule_background.np_put_pixel(
             start_x=start_x,
             end_x=end_x,
@@ -180,9 +178,9 @@ class _TimeCapsuleComponent:
             color= RgbColors.TRANSPARENT_GREEN
        )
 
-        self.__time_passed += elapsed_time
-        self.__sandclock.update(elapsed_time)
-
+    def render(self) -> None:
+        self.__sandclock.render()
+    
     def update_total_time(self, total_time: int) -> None:
         self.__capsule_time =  total_time
         self.__time_capsule_background.set_background_color(RgbColors.GREEN)
@@ -373,15 +371,18 @@ class MazeBoard:
         """
         self.__score_capsule_component.update_score(new_score)
 
-    def update(self, elapsed_time: float) -> None:
+    def update(self) -> None:
         """Update board components if the board is not paused.
 
         Args:
             elapsed_time: Time elapsed since the previous update, in seconds.
         """
-        self.__hearts_capsule_component.update(elapsed_time)
+
+    def render(self) -> None:
+        self.__hearts_capsule_component.render()
         if not self.__is_time_paused:
-            self.__capsule_time_component.update(elapsed_time)
+            self.__capsule_time_component.update()
+        pass
 
     def generate_new_hearts(self) -> None:
         """Generate a new set of hearts."""

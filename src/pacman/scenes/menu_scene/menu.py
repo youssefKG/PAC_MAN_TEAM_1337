@@ -19,12 +19,10 @@ BUTTON_HEIGHT = .23
 
 
 class MenuButtonType(Enum):
-    SETTINGS = auto()
     PLAY = auto()
     HIGH_SCORES = auto()
     INSTRUCTIONS = auto()
     QUIT = auto()
-    NORDINE = auto()
 
 
 Button: TypeAlias = tuple[Annotated[str, "button title"], MenuButtonType]
@@ -76,7 +74,6 @@ class MenuButton:
                     image_type=ImageType.PIXEL_IMAGE,
                     width=.78,
                     height=.85,
-                    time_per_frame=10,
                     position=(.5, .5),
                     is_visible=self.__is_visible
                 )
@@ -85,12 +82,13 @@ class MenuButton:
         )
         self.__button_background.set_background_color(RgbColors.TRANSPARENT_GREEN)
         self.__button_background.add_text(
-            self.__engine.new_text(
+            text=self.__engine.new_text(
                 text=self.__title,
                 lettere_spacing=0,
                 font_size=int(self.__button_background.width * .06),
-                color=RgbColors.WHITE).to_center(),
-                position=(.5, .5)
+                color=RgbColors.WHITE
+            ).to_center(),
+            position=(.5, .5)
         )
 
     def toggle_background(self) -> None:
