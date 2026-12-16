@@ -19,6 +19,7 @@ class Ghost(LivingEntity, ABC):
         maze: Maze,
         speed: int = 90,
         pacman_position: Vector2,
+        pacman_direction: Direction | None
     ) -> None:
         super().__init__(
             engine=engine,
@@ -31,6 +32,7 @@ class Ghost(LivingEntity, ABC):
         self._path: str
         self._next_cell: Cell | None = None
         self._pacman_position: Vector2 = pacman_position
+        self._pacman_direction: Direction | None = None
         self._ghost: FrameImage = self._new_ghost()
 
         self._directions: dict[tuple[int, int], Direction] = {
@@ -40,6 +42,8 @@ class Ghost(LivingEntity, ABC):
                 (0, -1): Direction(3)
         }
  
+        self._time_accumulator: float = .0
+        self._multiplier: int = 0
 
     def _new_ghost(self) -> FrameImage:
         return self._engine.new_image(
@@ -47,14 +51,14 @@ class Ghost(LivingEntity, ABC):
         width=self._size,
         height=self._size,
         path=self._path,
-        time_per_frame=.1,
+        time_per_frame=.15,
         position=self._position,
         frames=8
     ).set_parent(self._parent).create()
 
     @override
     @abstractmethod
-    def update(self, elapsed_time: float) -> None:
+    def update(self) -> None:
         ...
 
     @abstractmethod

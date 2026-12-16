@@ -1,5 +1,5 @@
 from .background import Background
-from .entities import Pacman, Direction, Pacgum, Pinky # Blinky , Inky , Clyde , Cell, Maze
+from .entities import Pacman, Direction, Pacgum, Blinky, Pinky #, Inky , Clyde , Cell, Maze
 from .maze import Maze, Cell, MazeBoard, MazeBoardState
 
 __all__ = [
@@ -13,7 +13,7 @@ __all__ = [
     "MazeBoardState",
     "Pinky",
     # "Clyde",
-    # "Blinky",
+    "Blinky",
     # "Inky"
 
 ]
