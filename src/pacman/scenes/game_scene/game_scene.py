@@ -25,7 +25,6 @@ class GameScene(BaseScene):
         self.__game_state_manager: GameStateManager = game_state_manager
         self.__window_width, self.__window_height = self._engine.window_dimension
         self.__scene_container: PixelImage = self.__new_scene_container()
-
         self.__panel: GameContainerPanel = GameContainerPanel(
             engine=self._engine,
             parent=self.__scene_container
@@ -40,7 +39,6 @@ class GameScene(BaseScene):
         self.__blinky: Blinky = self.__new_blinky()
         self.__clyde: Clyde = self.__new_clyde()
         self.__inky: Inky = self.__new_inky()
-
         self.__timer: Timer = Timer(
             engine=self._engine,
             parent=self.__scene_container

@@ -42,7 +42,7 @@ class Pacman(LivingEntity):
         pacman_x, pacman_y = self.position_on_maze()
         cell: Cell = self.__get_current_cell(pacman_x, pacman_y)
         self.__try_change_direction(pacman_x, pacman_y, cell)
-        speed: float = max(1., self.__maze.cell_size * .02)
+        speed: float = self.__maze.cell_size * .02
         self.__advance(speed, pacman_x, pacman_y, cell)
 
     def render(self) -> None:

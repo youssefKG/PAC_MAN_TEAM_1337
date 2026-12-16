@@ -19,7 +19,6 @@ from enum import Enum, auto
 CAPSULE_TIME: float = 100
 FRAME_PASSED = 0
 SPEED = 2
-DT = 1 / 60
 
 class DevlopementMode(Enum):
     DEV = auto()
@@ -62,6 +61,8 @@ class InstructionsScene(BaseScene):
         if self.__state.tutorial_state == TutorialState.ACTIVE:
             match self.__state.tutorial_step:
                 case TutorialStep.MOVEMENT:
+                    if len(self.__state.pressed_keys) == 4:
+                        self.__state.tutorial_state = TutorialState.INACTIVE
                     self.__update_in_movement_step()
                 case TutorialStep.COLLECT_GUM:
                     self.__update_in_collect_pacgums_step()
