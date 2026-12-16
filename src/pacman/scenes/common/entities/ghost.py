@@ -51,14 +51,14 @@ class Ghost(LivingEntity, ABC):
         width=self._size,
         height=self._size,
         path=self._path,
-        time_per_frame=.1,
+        time_per_frame=.15,
         position=self._position,
         frames=8
     ).set_parent(self._parent).create()
 
     @override
     @abstractmethod
-    def update(self, elapsed_time: float) -> None:
+    def update(self) -> None:
         ...
 
     @abstractmethod
