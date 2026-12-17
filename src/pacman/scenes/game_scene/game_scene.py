@@ -106,17 +106,17 @@ class GameScene(BaseScene):
     @override
     def update(self) -> None:
         # self.__panel.update(elapsed_time)
-        match self.__state:
-            case GamePlayState.START:
-               self.__update_in_start_state()
-            case GamePlayState.PLAY:
-                self.__update_in_play_state()
-            case GamePlayState.PAUSE:
-                self.__update_in_pause_state() 
-            case GamePlayState.WIN:
-                self.__update_in_win_state()
-            case GamePlayState.LOSE:
-                self.__update_in_lose_state()
+        # match self.__state:
+        #     case GamePlayState.START:
+        #        self.__update_in_start_state()
+        #     case GamePlayState.PLAY:
+        #         self.__update_in_play_state()
+        #     case GamePlayState.PAUSE:
+        #         self.__update_in_pause_state() 
+        #     case GamePlayState.WIN:
+        #         self.__update_in_win_state()
+        #     case GamePlayState.LOSE:
+        #         self.__update_in_lose_state()
 
         self.__maze_board.update()
         self.__pacman.update()
@@ -129,7 +129,6 @@ class GameScene(BaseScene):
 
     def __update_in_start_state(self) -> None:
         self.__maze_board.update()
-        self.__pacman.update()
 
     def __update_in_play_state(self) -> None:
         pass
@@ -168,7 +167,7 @@ class GameScene(BaseScene):
         return Pacman(
             engine=self._engine,
             parent=self.__maze_game.maze_img,
-            position=self.__col_row_to_x_y_on_maze(0, 7),
+            position=self.__col_row_to_x_y_on_maze(0, 2),
             size=int(self.__maze_game.cell_content_size),
             maze=self.__maze_game.maze
         )

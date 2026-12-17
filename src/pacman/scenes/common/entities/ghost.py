@@ -61,14 +61,6 @@ class Ghost(LivingEntity, ABC):
     def update(self) -> None:
         ...
 
-    @abstractmethod
-    def _can_switch_direction(
-        self,
-        ghost_position: tuple[int, int],
-        ghost_cell: Cell
-    ) -> None:
-        ...
-
     @override
     def position(self) -> Vector2:
         return self._ghost.position
