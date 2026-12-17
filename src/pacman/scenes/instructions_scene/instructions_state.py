@@ -1,9 +1,11 @@
-from typing import Annotated
+from typing import Annotated, TypeAlias
 from enum import Enum, auto
 from dataclasses import dataclass, field
 from src.core import Key
 from .instructions_maze import TOTAL_ROWS, TOTAL_COLS
 
+
+PositionColRowType: TypeAlias = tuple[Annotated[int, "col"], Annotated[int, "row"]]
 class TutorialStep(Enum):
     MOVEMENT = auto()
     COLLECT_GUM = auto()
@@ -12,8 +14,6 @@ class TutorialStep(Enum):
     GHOST_CHASE = auto()
     GHOST_EATEN = auto()
     PLAYER_RESPAWN = auto()
-    COLLECT_LIFE = auto()
-    GHOST_DEFEATED = auto()
     DEFEAT = auto()
     VICTORY = auto()
 
@@ -26,15 +26,9 @@ class InstructionsState:
     eaten_gums_counter: int = 0
     tutorial_step: TutorialStep = TutorialStep.MOVEMENT
     tutorial_state: TutorialState = TutorialState.INACTIVE
-    pressed_movement_key_counter: int = 0
-    pressed_keys: list[tuple[Key, Key]] = field(default_factory=lambda: list())
+    pressed_keys: list[tuple[Key, Key]] = field(default_factory= list)
     is_maze_generated: bool = False
-    eaten_gums_row_col: list[
-        tuple[
-            Annotated[int, "row"],
-            Annotated[int, "col"]
-        ]
-    ] = field(default_factory=lambda: list())
+    eaten_gums_col_row: list[PositionColRowType] = field(default_factory= list)
     pacman_steps_counter: int = 0
     total_pacgums: int = TOTAL_ROWS * TOTAL_COLS
     is_super_pacgum_collected: bool = False
@@ -44,3 +38,5 @@ class InstructionsState:
     total_time: int  = 1000
     total_hearts: int = 8
     consumed_hearts: int = 0
+    super_pacgums_col_row: list[PositionColRowType] = field(default_factory=list)
+    total_super_pacgums :int = 10

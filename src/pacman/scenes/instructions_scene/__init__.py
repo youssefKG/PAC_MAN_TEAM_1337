@@ -4,12 +4,13 @@ from src.core import Engine, PixelImage, ImageType, Key
 
 from src.pacman.game_state import GameStateManager, GameState
 from src.pacman.scenes.base import BaseScene
-from src.pacman.scenes.common import Direction, Pacman, Pacgum, MazeBoard, MazeBoardState, Pinky
+from src.pacman.scenes.common import Direction, Pacman, Pacgum, MazeBoard, MazeBoardState, Pinky, PacgumFactory, SuperPacgum, PacgumType
 from src.mazegenerator import MazeGenerator
 
 from .guide import Guide
 from .instructions_state import TutorialStep, InstructionsState, TutorialState
 from .instructions_maze import InstructionsMaze, TOTAL_ROWS, TOTAL_COLS
+import random
 from enum import Enum, auto
 
 
@@ -19,7 +20,7 @@ from enum import Enum, auto
 CAPSULE_TIME: float = 100
 FRAME_PASSED = 0
 SPEED = 2
-DT = 1 / 60
+TOTAL_SUPER_PACGUM = 4
 
 class DevlopementMode(Enum):
     DEV = auto()
@@ -44,17 +45,26 @@ class InstructionsScene(BaseScene):
             parent=self.__scene_container,
             maze_generator=self.__maze_generator
         )
-        self.__pacgums: list[Pacgum | None] = self.__new_gums()
         self.__guide: Guide = Guide(
             engine=self._engine,
             parent=self.__instructions_maze.maze_background,
             instructions_state=self.__state
         )
+
+        # ******************* PACGUMS(SUPER, REGULAR) START *****************
+        self.__pacgum_factory: PacgumFactory = PacgumFactory(
+                engine=self._engine,
+                parent=self.__instructions_maze.maze_img,
+        )
+        self.__pacgums: list[Pacgum | None] = self.__new_pacgums()
+        # ******************* PACGUMS(SUPER, REGULAR) START *****************
+
         # ************************ START LIVING ENTITIES *************************
         self.__pacman: Pacman = self.__new_pacman()
-        self.__maze_board: MazeBoard = self.__new_maze_board()
         self.__pinky: Pinky = self.__new_pinky()
         # ************************ END LIVING ENTITIES *************************
+
+        self.__maze_board: MazeBoard = self.__new_maze_board()
 
     @override
     def update(self) -> None:
@@ -62,9 +72,23 @@ class InstructionsScene(BaseScene):
         if self.__state.tutorial_state == TutorialState.ACTIVE:
             match self.__state.tutorial_step:
                 case TutorialStep.MOVEMENT:
-                    self.__update_in_movement_step()
+                    if len(self.__state.pressed_keys) == 4:
+                        self.__state.tutorial_step = TutorialStep.COLLECT_GUM
+                        self.__show_pacgums()
+                        self.__state.tutorial_state = TutorialState.INACTIVE
+                        self.__guide.mount()
+                        self.__maze_board.pause_time()
+                    else:
+                        self.__pacman.update()
                 case TutorialStep.COLLECT_GUM:
-                    self.__update_in_collect_pacgums_step()
+                    # if self.__state.eaten_gums_counter >= 4:
+                    #     self.__state.tutorial_step = TutorialStep.GHOST_ACTIVATION
+                    #     self.__state.tutorial_state = TutorialState.INACTIVE
+                    #     self.__guide.mount()
+                    # else:
+                    self.__check_pacman_collision_with_pacgums()
+                    self.__pacman.update()
+                        # self.__pinky.update() 
                 case TutorialStep.GHOST_ACTIVATION:
                     pass
                 case _:
@@ -88,14 +112,18 @@ class InstructionsScene(BaseScene):
             self.__maze_board.render()
 
 
+    def __new_super_gums(self) -> None:
+        pass
+
+
     def __check_pacman_collision_with_pacgums(self) -> None:
         pacman_x, pacman_y = self.__pacman.position_on_maze()
         pacman_col, pacman_row = self.__instructions_maze.maze.x_y_to_col_row(pacman_x, pacman_y)
-        if (pacman_col, pacman_row) not in self.__state.eaten_gums_row_col:
+        if (pacman_col, pacman_row) not in self.__state.eaten_gums_col_row:
             pacgum_idx: int = pacman_row * self.__instructions_maze.total_rows + pacman_col
             pacgum: Pacgum | None = self.__pacgums[pacgum_idx]
             if pacgum and self.__pacman.is_collide(pacgum):
-                self.__state.eaten_gums_row_col.append((pacman_col, pacman_row))
+                self.__state.eaten_gums_col_row.append((pacman_col, pacman_row))
                 self.__state.eaten_gums_counter += 1
                 self.__state.score += self.__state.score_per_pacgum
                 self.__maze_board.update_score(self.__state.score)
@@ -111,15 +139,6 @@ class InstructionsScene(BaseScene):
                 self.__state.consumed_hearts += 1
                 self.__maze_board.pop_heart()
 
-    def __update_in_movement_step(self) -> None:
-        if len(self.__state.pressed_keys) == 4:
-            self.__state.tutorial_step = TutorialStep.COLLECT_GUM
-            self.__show_pacgums()
-            self.__state.tutorial_state = TutorialState.INACTIVE
-            self.__guide.mount()
-            self.__maze_board.pause_time()
-        else:
-            self.__pacman.update()
 
     def __update_in_ghost_activation_step(self) -> None:
         if self.__state.eaten_gums_counter >= 15:
@@ -133,14 +152,6 @@ class InstructionsScene(BaseScene):
         self.__pacman.update()
         # self.__pinky.update(elapsed_time) 
 
-    def __update_in_collect_pacgums_step(self) -> None:
-        # if self.__state.eaten_gums_counter >= 4:
-        #     # self.__state.tutorial_step = TutorialStep.GHOST_ACTIVATION
-        #     # self.__state.tutorial_state = TutorialState.INACTIVE
-        #     self.__guide.mount()
-        self.__check_pacman_collision_with_pacgums()
-        self.__pacman.update()
-        # self.__pinky.update() 
 
     def __update_in_collect_super_pacgum_step(self) -> None:
         if self.__state.is_super_pacgum_collected:
@@ -175,6 +186,7 @@ class InstructionsScene(BaseScene):
 
 
     def __show_pacgums(self) -> None:
+        # self.__super_pacgums: list[SuperPacgum | None] = 
         for pacgum in self.__pacgums:
             if pacgum:
                 pacgum.display()
@@ -226,17 +238,16 @@ class InstructionsScene(BaseScene):
     # **************************** END EVENTS ********************
 
     # ************** START SCENE INSTRUCTIONS COMPONENTS ********************
-    def __new_gums(self) -> list[Pacgum | None]:
+    def __new_pacgums(self) -> list[Pacgum | None]:
         pac_gums: list[Pacgum | None] = list()
         for row in range(TOTAL_ROWS):
             for col in range(TOTAL_COLS):
-                gum: Pacgum | None = Pacgum(
-                    engine=self._engine,
-                    parent=self.__instructions_maze.maze_img,
+                gum: Pacgum | None = self.__pacgum_factory.create(
+                    pacgum_type=PacgumType.REGULAR,
                     position=self.__col_row_to_x_y_on_maze(row, col),
                     size=int(self.__instructions_maze.cell_content_size),
                     is_visible=False
-                ) if (row, col) not in self.__instructions_maze.cells_42  else None
+                ) if (col, row) not in self.__instructions_maze.cells_42  else None
                 pac_gums.append(gum)
         return pac_gums
 
@@ -262,7 +273,10 @@ class InstructionsScene(BaseScene):
         return Pinky(
             engine=self._engine,
             parent=self.__instructions_maze.maze_img,
-            position=self.__col_row_to_x_y_on_maze(3, 3),
+            position=self.__col_row_to_x_y_on_maze(
+                self.__instructions_maze.maze.total_cols - 1,
+                self.__instructions_maze.total_rows - 1
+            ),
             size=int(self.__instructions_maze.cell_content_size),
             maze=self.__instructions_maze.maze,
             pacman_position=self.__pacman.position()
@@ -281,12 +295,25 @@ class InstructionsScene(BaseScene):
         maze_board.pause_time()
         return maze_board
 
+    def __new_super_pacgums(self) -> list[SuperPacgum | None]:
+        super_pacgums: list[SuperPacgum] = list()
+        available_cols_rows: list[tuple[int, int]] = [
+            (x, y) for x in range(self.__instructions_maze.total_cols)
+            for y in range(self.__instructions_maze.total_rows)
+            if (x, y) not in self.__instructions_maze.cells_42
+        ]
+        for _ in range(self.__state.total_super_pacgums):
+            x, y = random.choice(available_cells)
+            self.__state.super_pacgums_col_row.append((x, y))
+
     # ************** END SCENE INSTRUCTIONS COMPONENTS ********************
     def __col_row_to_x_y_on_maze(self, row: int, col: int) -> tuple[int, int]:
         return (
             self.__instructions_maze[row][col].x + self.__instructions_maze.cell_border_size,
             self.__instructions_maze[row][col].y + self.__instructions_maze.cell_border_size
         )
+    def __available_positions() -> None:
+        pass
 
     # DEBUG FUNCTIONS
     # -------------------------------- DEBUG START -----------------------

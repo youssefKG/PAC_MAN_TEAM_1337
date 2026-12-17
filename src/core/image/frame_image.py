@@ -67,9 +67,8 @@ class FrameImage(BaseImage):
         self.__start_time = time.time()
         self.__last_update = self.__start_time + self.__time_per_frame
         if not self.__has_been_on_screen:
-            for idx, frame_image in enumerate(self.__frames_image):
-                if idx != 0 or not self._is_visible:
-                    hide_image(frame_image)
+            for frame_image in self.__frames_image:
+                hide_image(frame_image)
                 image_to_window(
                     self._renderer,
                     frame_image,
