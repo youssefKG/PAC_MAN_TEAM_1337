@@ -1,4 +1,3 @@
-from typing import cast
 from src.core import PixelImage, Engine, RgbColors, ImageType
 
 class PlayersLeaderboardTableHeader:

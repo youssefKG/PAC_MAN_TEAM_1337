@@ -136,7 +136,6 @@ class Maze:
             cells_42.append((y + 2, i))
         for i in range(y + 3, y + 5):
             cells_42.append((i, x + 2))
-
         for i in range(x + 4, x + 7):
             cells_42.append((y, i))
         for i in range(y + 1, y + 3):

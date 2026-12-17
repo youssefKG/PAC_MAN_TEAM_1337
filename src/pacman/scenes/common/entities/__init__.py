@@ -1,5 +1,5 @@
 from .pacman import Pacman
-from .pacgum import Pacgum
+from .pacgum import Pacgum, PacgumFactory, SuperPacgum, PacgumType
 from .direction import Direction
 from .pinky import Pinky
 from .blinky import Blinky
@@ -20,6 +20,8 @@ __all__ = [
     "Inky",
     "Clyde",
     "Coin",
-    "Heart"
-
+    "Heart",
+    "SuperPacgum",
+    "PacgumFactory",
+    "PacgumType"
 ]

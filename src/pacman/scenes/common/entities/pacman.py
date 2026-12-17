@@ -48,29 +48,22 @@ class Pacman(LivingEntity):
     def render(self) -> None:
         self._pacman.render()
 
-    def __try_change_direction(
-        self,
-        x: int,
-        y: int,
-        cell: Cell,
-    ) -> None:
-        if  self.__next_direction is None or self.__next_direction == self.__direction:
+    def __try_change_direction(self, x: int, y: int, cell: Cell) -> None:
+        if  self.__next_direction is None or self.__next_direction == self.__direction or self.__is_wall(cell, self.__next_direction):
             return
-        if self.__is_wall(cell, self.__next_direction):
-            return
-        if (
+        elif (
             self.__direction in (Direction.UP, Direction.DOWN) and self.__next_direction in (Direction.UP, Direction.DOWN)
             or self.__direction in (Direction.LEFT, Direction.RIGHT) and self.__next_direction in (Direction.LEFT, Direction.RIGHT)
         ):
             self.__direction = self.__next_direction
             self.__change_pacman_direction(self.__direction)
-            return
-        center_x = cell.x + self.__maze.cell_border_size + self.__maze.cell_content_size / 2
-        center_y = cell.y + self.__maze.cell_border_size + self.__maze.cell_content_size / 2
-        distance: float = math.dist((center_x, center_y), (x + self._size / 2,  y + self._size / 2))
-        if distance == 0.:
-            self.__direction = self.__next_direction
-            self.__change_pacman_direction(self.__direction)
+        else:
+            center_x = cell.x + self.__maze.cell_border_size + self.__maze.cell_content_size / 2
+            center_y = cell.y + self.__maze.cell_border_size + self.__maze.cell_content_size / 2
+            distance: float = math.dist((center_x, center_y), (x + self._size / 2,  y + self._size / 2))
+            if distance == 0.:
+                self.__direction = self.__next_direction
+                self.__change_pacman_direction(self.__direction)
 
     def __advance( self, step: float, x: int, y: int, cell: Cell) -> None:
         match self.__direction:
@@ -99,7 +92,7 @@ class Pacman(LivingEntity):
                     distance_to_wall = right_border_x - (x + self._size)
                     step = min(step, abs(distance_to_wall))
                 self._pacman.position.x += step
-            case _:
+            case None:
                 ...
 
     def __is_wall(self, cell: Cell, direction: Direction) -> bool:

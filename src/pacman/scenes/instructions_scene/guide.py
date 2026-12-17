@@ -13,8 +13,11 @@ from .instructions_state import InstructionsState, TutorialStep
 class DialogueText(str, Enum):
     MOVEMENT = "Use the arrow keys or WASD \nto move Pac-Man through\nthe maze."
     COLLECT_GUM = "Collect all the small dots\nscattered throughout the\nmaze to earn points."
-    COLLECT_SUPER_GUM = "Eat a Super Gum to gain\nhe power to defeat ghosts\ntemporarily!"
+    COLLECT_SUPER_GUM = "Eat a Super Gum to gain\nthe power to defeat ghosts\ntemporarily!"
     GHOST_ACTIVATION = "The ghosts are awake! Stay\nalert and use the maze to escape\nthem."
+    GHOST_CHASE = "The ghosts are chasing you!\nKeep moving and use the maze\nto avoid getting caught."
+    GHOST_EATEN = "Great job! You ate a ghost!\nRemember, ghosts can be defeated\nwhile Super Gum is active."
+    PLAYER_RESPAWN = "Don't give up! You have\nrespawned. Get back into\nthe maze and keep going."
     DEFEAT = "Oh no! A ghost caught you!\nBetter luck next time."
     VICTORY = "Congratulations! You cleared\nthe maze and collected all the gum.\nYou win!"
 
@@ -54,18 +57,35 @@ class Guide:
     def __update_dialogue(self) -> None:
         text: str
         match self.__instructions_state.tutorial_step:
+            # ----------------- PLAYER START -------------------
             case TutorialStep.MOVEMENT:
                 text = DialogueText.MOVEMENT.value
+            case TutorialStep.PLAYER_RESPAWN:
+                text = DialogueText.PLAYER_RESPAWN.value
+
+            # ----------- GUMS START -------------------
             case TutorialStep.COLLECT_GUM:
                 text = DialogueText.COLLECT_GUM.value
             case TutorialStep.COLLECT_SUPER_GUM:
                 text = DialogueText.COLLECT_SUPER_GUM.value
+            # ----------------- PLAYER END -------------------
+
+            # ---------- GHOST START ------------------
             case TutorialStep.GHOST_ACTIVATION:
                 text = DialogueText.GHOST_ACTIVATION.value
+            case TutorialStep.GHOST_CHASE:
+                text = DialogueText.GHOST_CHASE.value
+            case TutorialStep.GHOST_EATEN:
+                text = DialogueText.GHOST_EATEN.value
+            # ---------------- GHOST END ----------------
+
+            # ----------------- END GAME START -------------
             case TutorialStep.VICTORY:
                 text = DialogueText.VICTORY.value
             case TutorialStep.DEFEAT:
                 text = DialogueText.DEFEAT.value
+            # ----------------- END GAME END -------------
+
         self.__update_text(text)
 
     def __new_guide_background(self) -> PixelImage:
