@@ -133,7 +133,7 @@ class Pinky(Ghost):
         if self._next_cell != ghost_cell and self._next_cell is not None:
             return
 
-        if len(self.__shortest_path) >= 8:
+        if len(self.__shortest_path) >= 2:
             self.__shortest_path = self.__shortest_path[1:] 
         else:
             self.__shortest_path = self.__get_shortest_path(ghost_cell, pacman_cell)

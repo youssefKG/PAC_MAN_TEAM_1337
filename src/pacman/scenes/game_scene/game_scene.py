@@ -168,7 +168,7 @@ class GameScene(BaseScene):
         return Pacman(
             engine=self._engine,
             parent=self.__maze_game.maze_img,
-            position=self.__col_row_to_x_y_on_maze(0, 0),
+            position=self.__col_row_to_x_y_on_maze(0, 7),
             size=int(self.__maze_game.cell_content_size),
             maze=self.__maze_game.maze
         )
