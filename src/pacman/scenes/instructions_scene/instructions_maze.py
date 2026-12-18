@@ -18,8 +18,8 @@ class InstructionsMaze:
         self.__maze_generator: MazeGenerator = maze_generator
         self.__maze_container: PixelImage = self.__engine.new_image(
             image_type=ImageType.PIXEL_IMAGE,
-            width=.8,
-            height=.8,
+            width=.7,
+            height=.7,
             position=(.5, .54)
         ).set_parent(self.__parent).to_center().create()
         self.__maze: Maze = Maze(

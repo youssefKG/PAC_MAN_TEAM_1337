@@ -61,7 +61,7 @@ class Pacgum(BasePacgum):
         self._path: str
         self.__is_visible: bool = is_visible
         self._pacgum: PngImage = self.__new_pacgum()
-        self._pacgum_type = PacgumType.SUPER
+        self._pacgum_type = PacgumType.REGULAR
 
     def __new_pacgum(self) -> PngImage:
         return self._engine.new_image(
@@ -102,7 +102,7 @@ class SuperPacgum(BasePacgum):
         )
         self._path: str
         self.__is_visible: bool = is_visible
-        self.__pacgum_type: PacgumType = PacgumType.REGULAR
+        self.__pacgum_type: PacgumType = PacgumType.SUPER
         self.__super_pacgum: FrameImage = self.__new_super_pacgum()
 
     @override
@@ -115,11 +115,11 @@ class SuperPacgum(BasePacgum):
                 width=self._size,
                 height=self._size,
                 frames=8,
-                time_per_frame=.1,
+                time_per_frame=.2,
                 position=self._position,
-                path="",
+                path="src/assests/frames/super_pacgum.png",
                 is_visible=self.__is_visible
-        )
+        ).set_parent(self._parent).create()
 
     def delete(self) -> None:
         self.__super_pacgum.delete()

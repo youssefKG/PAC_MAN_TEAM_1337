@@ -33,10 +33,11 @@ class InstructionsState:
     total_pacgums: int = TOTAL_ROWS * TOTAL_COLS
     is_super_pacgum_collected: bool = False
     score_per_pacgum: int = 10
-    total_score: int = 1000
+    total_score: int = 0
     score: int = 0
     total_time: int  = 1000
-    total_hearts: int = 8
+    total_hearts: int = 5
     consumed_hearts: int = 0
     super_pacgums_col_row: list[PositionColRowType] = field(default_factory=list)
-    total_super_pacgums :int = 10
+    total_super_pacgums :int = 4
+    score_per_super_pacgum: int = 20
