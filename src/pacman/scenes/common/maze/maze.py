@@ -36,10 +36,10 @@ class Maze:
 
     def __new_maze_background(self) -> PixelImage:
         maze_background: PixelImage = self.__engine.new_image(
-            width=.76,
-            height=.75,
+            width=.78,
+            height=.79,
             image_type=ImageType.PIXEL_IMAGE,
-            position=(.493, .5)
+            position=(.498, .5)
         ).set_parent(self.__maze_wrapper).to_center().create()
         maze_background.set_background_color(RgbColors.TRANSPARENT_GREEN)
         return maze_background
@@ -56,7 +56,7 @@ class Maze:
                     cell_border_size=self.__cell_border_size,
                     cell_content_size=self.__cell_content_size,
                     maze_img=self.__maze,
-                    is_cell_42=(row, col) in self.__cells_42,
+                    is_cell_42=(col, row) in self.__cells_42,
                     row=row,
                     col=col,
                     total_rows=self.__total_rows,
@@ -89,8 +89,8 @@ class Maze:
             height=height,
             total_cols=5,
             total_rows=4,
-            col=2,
-            row=3,
+            col=0,
+            row=2,
             path="src/assests/menu/green_menu.png",
             position=self.__position,
         ).set_parent(self.__parent).to_center().create()
@@ -126,28 +126,28 @@ class Maze:
         """Draw a “42” pattern in the maze for decoration."""
         if self.__total_rows < 10 or self.__total_cols < 14:
             return list()
-        y = int(((self.__total_rows) / 2) - 3)
-        x = int(((self.__total_cols) / 2) - 4)
+        start_y = int(((self.__total_rows) / 2) - 3)
+        start_x = int(((self.__total_cols) / 2) - 4)
         cells_42: list[tuple[int, int]] = list()
 
-        for i in range(y, y + 3):
-            cells_42.append((i, x))
-        for i in range(x + 1, x + 3):
-            cells_42.append((y + 2, i))
-        for i in range(y + 3, y + 5):
-            cells_42.append((i, x + 2))
-        for i in range(x + 4, x + 7):
-            cells_42.append((y, i))
-        for i in range(y + 1, y + 3):
-            cells_42.append((i, x + 6))
-        for i in range(x + 4, x + 7):
-            cells_42.append((y + 2, i))
-        for i in range(y + 3, y + 5):
-            cells_42.append((i, x + 4))
-        for i in range(y + 3, y + 5):
-            cells_42.append((i,x + 4))
-        for i in range(x + 4, x + 7):
-            cells_42.append((y + 4,i))
+        for y in range(start_y, start_y + 3):
+            cells_42.append((start_x, y))
+        for x in range(start_x + 1, start_x + 3):
+            cells_42.append((x, start_y + 2))
+        for y in range(start_y + 3, start_y + 5):
+            cells_42.append((start_x + 2, y))
+        for x in range(start_x + 4, start_x + 7):
+            cells_42.append((x, start_y))
+        for y in range(start_y + 1, start_y + 3):
+            cells_42.append((start_x + 6, y))
+        for x in range(start_x + 4, start_x + 7):
+            cells_42.append((x, start_y + 2))
+        for y in range(start_y + 3, start_y + 5):
+            cells_42.append((start_x + 4, y))
+        for y in range(start_y + 3, start_y + 5):
+            cells_42.append((start_x + 4, y))
+        for x in range(start_x + 4, start_x + 7):
+            cells_42.append((x, start_y + 4))
         return cells_42
 
     @property
