@@ -5,8 +5,6 @@ from .pinky import Pinky
 from .blinky import Blinky
 from .clyde import Clyde
 from .inky import Inky
-from .coin import Coin
-from .heart import Heart
 # from .Blin import Pinky
 # from src.pacman.scenes.common.entities import Entity, Pacman, Pinky, Blinky, Inky, Clyde
 
@@ -19,8 +17,6 @@ __all__ = [
     "Blinky",
     "Inky",
     "Clyde",
-    "Coin",
-    "Heart",
     "SuperPacgum",
     "PacgumFactory",
     "PacgumType"

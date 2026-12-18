@@ -82,6 +82,13 @@ class Pacgum(BasePacgum):
 
     def display(self) -> None:
         self._pacgum.display()
+    
+    def mount(self) -> None:
+        self._pacgum.mount()
+
+    def unmount(self) -> None:
+        self._pacgum.unmount()
+
 
 class SuperPacgum(BasePacgum):
     def __init__(
@@ -129,6 +136,12 @@ class SuperPacgum(BasePacgum):
 
     def display(self) -> None:
         self.__super_pacgum.display()
+
+    def mount(self) -> None:
+        self.__super_pacgum.mount()
+
+    def unmount(self) -> None:
+        self.__super_pacgum.unmount()
 
 
 class PacgumFactory:
