@@ -5,6 +5,8 @@ from .entities import (
     Pacgum,
     Blinky,
     Pinky,
+    Clyde,
+    Inky,
     SuperPacgum,
     PacgumFactory,
     PacgumType
@@ -23,9 +25,9 @@ __all__ = [
     "Pinky",
     "SuperPacgum",
     "PacgumFactory",
-    # "Clyde",
+    "Clyde",
     "Blinky",
-    "PacgumType"
-    # "Inky"
+    "PacgumType",
+    "Inky"
 
 ]
