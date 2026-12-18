@@ -28,7 +28,6 @@ class Engine:
         self.__window_height: int
         self.__renderer: RendererType
         self.__image_factory: ImageFactory
-        self.__elapsed_time: float
         self.__is_initialized: bool = False
         self.__current_time: float
         self.__event_handler: EventHandler
@@ -36,6 +35,7 @@ class Engine:
         self.__accumulator: float = 0.
         self.__delta_time: float
         self.__lag: float = 0.
+        self.__elapsed_time: float = 0.
 
     def __call__(
         self,
@@ -236,8 +236,8 @@ class Engine:
 
     def __game_loop(self, *, update: Callable[[], None], render: Callable[[], None]) -> None:
         with self.__lock:
-            elapsed_time = time.time() - self.__current_time
-            self.__lag += elapsed_time
+            self.__elapsed_time = time.time() - self.__current_time
+            self.__lag += self.__elapsed_time
             while self.__lag >= self.__delta_time:
                 self.__lag -= self.__delta_time
                 update()
@@ -253,6 +253,10 @@ class Engine:
     @property
     def delta_time(self) -> float:
         return self.__delta_time
+
+    @property
+    def elapsed_time(self) -> float:
+        return self.__elapsed_time
 
 engine: Engine = Engine()
 __all__ = ["engine", "Engine"]

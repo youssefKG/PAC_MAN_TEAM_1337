@@ -93,6 +93,13 @@ class FrameImage(BaseImage):
         self.__last_update = self.__time_per_frame
         self._is_visible = True
 
+    @override
+    def display(self) -> None:
+        display_image(self.__frames_image[self.__current_frame_idx])
+        self.__current_frame_idx = 0
+        self.__last_update = self.__time_per_frame
+        self._is_visible = True
+
     @property
     def __get_current_image(self) -> Image:
         return self.__frames_image[self.__current_frame_idx]

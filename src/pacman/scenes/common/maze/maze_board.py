@@ -67,7 +67,7 @@ class _HeartsCapsuleComponent:
             total_cols=5,
             total_rows=4,
             path="src/assests/menu/green_menu.png",
-            position=(-width, int(self.__parent.height / 2)),
+            position=(-width + int(self.__parent.width * 0.02), int(self.__parent.height / 2)),
         ).set_parent(self.__parent).center_y().create()
 
     def pop_heart(self) -> None:
@@ -204,7 +204,6 @@ class _ScoreCapsuleComponent:
         self.__score_background: PixelImage = self.__new_score_background()
         self.__total_score_part: PixelImage = self.__new_total_score_part()
         self.__score_part: PixelImage = self.__new_score_part()
-
 
     def __new_score_part(self) -> PixelImage:
         score_part: PixelImage = self.__engine.new_image(
@@ -380,9 +379,7 @@ class MazeBoard:
 
     def render(self) -> None:
         self.__hearts_capsule_component.render()
-        if not self.__is_time_paused:
-            self.__capsule_time_component.update()
-        pass
+        self.__capsule_time_component.render()
 
     def generate_new_hearts(self) -> None:
         """Generate a new set of hearts."""
