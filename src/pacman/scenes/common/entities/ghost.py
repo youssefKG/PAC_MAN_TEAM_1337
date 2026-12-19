@@ -5,6 +5,7 @@ from src.pacman.scenes.common.entities.living_entity import LivingEntity
 from src.core import Engine, PixelImage, PngImage, FrameImage, ImageType, Vector2
 from src.pacman.scenes.common.maze import Maze, Cell
 from src.enums import Direction 
+from .pacman import Pacman
 
 
 class Ghost(LivingEntity, ABC):
@@ -18,8 +19,7 @@ class Ghost(LivingEntity, ABC):
         position: tuple[int, int],
         maze: Maze,
         speed: int = 90,
-        pacman_position: Vector2,
-        pacman_direction: Direction | None
+        pacman: Pacman | None = None
     ) -> None:
         super().__init__(
             engine=engine,
@@ -31,9 +31,11 @@ class Ghost(LivingEntity, ABC):
         )
         self._path: str
         self._next_cell: Cell | None = None
-        self._pacman_position: Vector2 = pacman_position
-        self._pacman_direction: Direction | None = None
+        self._pacman = pacman
+
         self._ghost: FrameImage = self._new_ghost()
+        self._killed_ghost: FrameImage = self._new_killed_ghost()
+        self._current_ghost = self._ghost
 
         self._directions: dict[tuple[int, int], Direction] = {
                 (-1, 0): Direction(0),
@@ -44,6 +46,17 @@ class Ghost(LivingEntity, ABC):
  
         self._time_accumulator: float = .0
         self._multiplier: int = 0
+
+    def _new_killed_ghost(self) -> FrameImage:
+        return self._engine.new_image(
+            image_type=ImageType.FRAME_IMAGE,
+            width=self._size,
+            height=self._size,
+            path="src/assests/frames/greenGhost.png",
+            time_per_frame=.15,
+            position=self._position,
+            frames=8
+        ).set_parent(self._parent).create()
 
     def _new_ghost(self) -> FrameImage:
         return self._engine.new_image(
@@ -59,14 +72,6 @@ class Ghost(LivingEntity, ABC):
     @override
     @abstractmethod
     def update(self) -> None:
-        ...
-
-    @abstractmethod
-    def _can_switch_direction(
-        self,
-        ghost_position: tuple[int, int],
-        ghost_cell: Cell
-    ) -> None:
         ...
 
     @override
