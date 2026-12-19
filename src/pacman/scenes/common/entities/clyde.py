@@ -5,6 +5,7 @@ from .ghost import Ghost
 from src.pacman.scenes.common.maze import Maze, Cell
 from typing import override, final
 from src.enums import Direction
+from .pacman import Pacman
 
 
 @final
@@ -19,8 +20,7 @@ class Clyde(Ghost):
         position: tuple[int, int],
         maze: Maze,
         speed: int = 90,
-        pacman_position: Vector2,
-        pacman_direction: Direction | None = None
+        pacman: Pacman | None = None
     ) -> None:
         self._path : str = "src/assests/frames/clyde.png"
         super().__init__(
@@ -30,8 +30,7 @@ class Clyde(Ghost):
             position=position,
             maze=maze,
             speed=speed,
-            pacman_position=pacman_position,
-            pacman_direction=pacman_direction
+            pacman=pacman
         )
         self._ghost: FrameImage = self._new_ghost()
 
@@ -41,8 +40,8 @@ class Clyde(Ghost):
 
     @override
     def update(self) -> None:
-        pacman_x = self._pacman_position.x - self._maze.position.x
-        pacman_y = self._pacman_position.y - self._maze.position.y
+        pacman_x = self._pacman.position().x - self._maze.position.x
+        pacman_y = self._pacman.position().y - self._maze.position.y
         pacman_cell = self.__get_cell_from_position(pacman_x, pacman_y)
 
         ghost_x = self._ghost.position.x - self._maze.position.x

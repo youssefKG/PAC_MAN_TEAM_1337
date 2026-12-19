@@ -4,6 +4,7 @@ from .ghost import Ghost
 from src.pacman.scenes.common.maze import Maze, Cell
 from typing import override, final
 from src.enums import Direction
+from .pacman import Pacman
 
 
 @final
@@ -18,8 +19,7 @@ class Blinky(Ghost):
         position: tuple[int, int],
         maze: Maze,
         speed: int = 2,
-        pacman_position: Vector2,
-        pacman_direction: Direction | None = None
+        pacman: Pacman | None = None
     ) -> None:
         self._path: str = "src/assests/frames/blinky.png"
         super().__init__(
@@ -29,22 +29,69 @@ class Blinky(Ghost):
             position=position,
             maze=maze,
             speed=speed,
-            pacman_position=pacman_position,
-            pacman_direction=pacman_direction
+            pacman=pacman
         )
-        self._ghost: FrameImage = self._new_ghost()
+        self.__start_cell = self._maze.cells[0][0]
 
         self.__shortest_path: list[Cell] = []
+        self.__is_killed: bool = False
 
     def __are_on_same_cell(self, ghost_cell: Cell, pacman_cell: Cell) -> bool:
         return ghost_cell == pacman_cell
 
+    def __go_to_start_cell(
+        self,
+        ghost_x: float,
+        ghost_y: float,
+        ghost_cell: Cell,
+        pacman_cell: Cell,
+        pacman_x: float,
+        pacman_y: float
+    ) -> None:
+        cell_center = (
+            ghost_cell.x + self._maze.cell_border_size,
+            ghost_cell.y + self._maze.cell_border_size
+        )
+        if not self.__shortest_path:
+            self.__shortest_path = self.__get_shortest_path(ghost_cell, self.__start_cell)
+            if not self.__shortest_path:
+                return
+
+        if self.__are_on_same_cell(ghost_cell, self.__start_cell):
+            if math.dist((ghost_x, ghost_y), cell_center) == 0.:
+                self.__is_killed = False
+
+                self._killed_ghost.unmount()
+                self._killed_ghost.change_visibility(False)
+                self._current_ghost = self._ghost
+                self._ghost.mount()
+                self._ghost.change_visibility(True)
+                self._direction = None
+                self.__shortest_path = []
+        else:
+            distance = math.dist((ghost_x, ghost_y), cell_center)
+            if not distance or self._direction is None:
+                if len(self.__shortest_path) <= 1:
+                    pass
+                else:
+                    self._direction = self.__get_next_direction_by_cell(
+                        self.__shortest_path[0], self.__shortest_path[1]
+                    )
+                self.__shortest_path.pop(0)
+            else:
+                self._direction = Direction((self._direction.value + 2) % 4)
+
+        speed = self._size * .02
+        self.__advance(speed * 5, ghost_x, ghost_y, ghost_cell, self.__start_cell, self.__start_cell.x, self.__start_cell.y)
+
+
     @override
     def update(self) -> None:
-        pacman_x = self._pacman_position.x - self._maze.position.x
-        pacman_y = self._pacman_position.y - self._maze.position.y
-        ghost_x = self._ghost.position.x - self._maze.position.x
-        ghost_y = self._ghost.position.y - self._maze.position.y
+        pacman_position = self._pacman.position()
+        pacman_x = pacman_position.x - self._maze.position.x
+        pacman_y = pacman_position.y - self._maze.position.y
+        ghost_x = self._current_ghost.position.x - self._maze.position.x
+        ghost_y = self._current_ghost.position.y - self._maze.position.y
 
         pacman_cell = self.__get_cell_from_position(pacman_x, pacman_y)
         ghost_cell = self.__get_cell_from_position(ghost_x, ghost_y)
@@ -52,15 +99,31 @@ class Blinky(Ghost):
             ghost_cell.x + self._maze.cell_border_size,
             ghost_cell.y + self._maze.cell_border_size
         )
+        if self.__is_killed:
+            self.__go_to_start_cell(ghost_x, ghost_y, ghost_cell, self.__start_cell, self.__start_cell.x, self.__start_cell.y)
+            return
+
+        import time
         # is_at_cell_center = math.dist((ghost_x, ghost_y), cell_center) == 0
 
         if self.__are_on_same_cell(ghost_cell, pacman_cell):
-            if math.dist((ghost_x, ghost_y), cell_center) == 0:
+
+            if self.is_collide(self._pacman):
+                self._ghost.unmount()
+                self._ghost.change_visibility(False)
+                self._killed_ghost.mount()
+                self._killed_ghost.change_visibility(is_visible=True)
+                self._current_ghost = self._killed_ghost
+                self.__is_killed = True
+                return
+
+            if math.dist((ghost_x, ghost_y), cell_center) == 0.:
                 self.__shortest_path = [ghost_cell]
                 self._direction = None
             elif len(self.__shortest_path) <= 1:
                 self._direction = None
-            self.__advance(0.25, ghost_x, ghost_y, ghost_cell, pacman_cell, pacman_x, pacman_y)
+            speed = self._size * .02
+            self.__advance(speed, ghost_x, ghost_y, ghost_cell, pacman_cell, pacman_x, pacman_y)
             return
 
         if self.__need_new_path(ghost_x, ghost_y, ghost_cell):
@@ -103,7 +166,7 @@ class Blinky(Ghost):
         return direction
 
     def render(self) -> None:
-        self._ghost.render()
+        self._current_ghost.render()
 
     def _change_ghost_direction(self, direction: Direction) -> None:
         # target: FrameImage = 
@@ -120,10 +183,10 @@ class Blinky(Ghost):
         #     return
         # target.position.x = self._ghost.position.x
         # target.position.y = self._ghost.position.y
-        self._ghost.unmount()
+        self._current_ghost.unmount()
         # self._ghost = target
-        self._ghost = self._ghost
-        self._ghost.mount()
+        self._current_ghost = self._current_ghost
+        self._current_ghost.mount()
 
     #__advance
     def __advance(
@@ -152,7 +215,11 @@ class Blinky(Ghost):
             target_x = target_cell.x + self._maze.cell_border_size
             target_y = target_cell.y + self._maze.cell_border_size
         else:
-            return
+            target_cell = self.__shortest_path[0] if self.__shortest_path else None
+            if target_cell is None:
+                return
+            target_x = target_cell.x + self._maze.cell_border_size
+            target_y = target_cell.y + self._maze.cell_border_size
 
         match self._direction:
             case Direction.UP:
@@ -161,24 +228,28 @@ class Blinky(Ghost):
                     north_limit = wall_check_cell.y + self._maze.cell_border_size
                     step = min(step, max(0, y - north_limit))
                 self._ghost.position.y -= step
+                self._killed_ghost.position.y -= step
             case Direction.DOWN:
                 step = min(step, max(0, target_y - y))
                 if wall_check_cell.south:
                     south_limit = wall_check_cell.y + self._maze.cell_border_size + self._maze.cell_content_size - self._size
                     step = min(step, max(0, south_limit - y))
                 self._ghost.position.y += step
+                self._killed_ghost.position.y += step
             case Direction.LEFT:
                 step = min(step, max(0, x - target_x))
                 if wall_check_cell.west:
                     west_limit = wall_check_cell.x + self._maze.cell_border_size
                     step = min(step, max(0, x - west_limit))
                 self._ghost.position.x -= step
+                self._killed_ghost.position.x -= step
             case Direction.RIGHT:
                 step = min(step, max(0, target_x - x))
                 if wall_check_cell.east:
                     east_limit = wall_check_cell.x + self._maze.cell_border_size + self._maze.cell_content_size - self._size
                     step = min(step, max(0, east_limit - x))
                 self._ghost.position.x += step
+                self._killed_ghost.position.x += step
             case _:
                 ...
 
@@ -187,7 +258,6 @@ class Blinky(Ghost):
         ghost_cell: Cell,
         pacman_cell: Cell
     ) -> list[Cell]:
-        # print("is_running....")
         visited_cells: set[Cell] = set()
         my_queue: list[list[Cell]] = list()
 
@@ -263,7 +333,7 @@ class Blinky(Ghost):
         return cell
 
     def position_on_maze(self) -> tuple[int, int]:
-        return int(self._ghost.position.x - self._maze.position.x), int(self._ghost.position.y - self._maze.position.y)
+        return int(self._current_ghost.position.x - self._maze.position.x), int(self._current_ghost.position.y - self._maze.position.y)
 
     def direction(self) -> Direction | None:
         return self._direction

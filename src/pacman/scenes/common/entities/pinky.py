@@ -5,6 +5,7 @@ from .ghost import Ghost
 from src.pacman.scenes.common.maze import Maze, Cell
 from typing import override, final
 from src.enums import Direction
+from .pacman import Pacman
 
 
 @final
@@ -19,8 +20,7 @@ class Pinky(Ghost):
         position: tuple[int, int],
         maze: Maze,
         speed: int = 2,
-        pacman_position: Vector2,
-        pacman_direction: Direction | None = None
+        pacman: Pacman | None = None
     ) -> None:
         self._path: str = "src/assests/frames/pinky.png"
         super().__init__(
@@ -30,8 +30,7 @@ class Pinky(Ghost):
             position=position,
             maze=maze,
             speed=speed,
-            pacman_position=pacman_position,
-            pacman_direction=pacman_direction
+            pacman=pacman
         )
         self._ghost: FrameImage = self._new_ghost()
 
@@ -48,8 +47,8 @@ class Pinky(Ghost):
 
     @override
     def update(self) -> None:
-        pacman_x = self._pacman_position.x - self._maze.position.x
-        pacman_y = self._pacman_position.y - self._maze.position.y
+        pacman_x = self._pacman.position().x - self._maze.position.x
+        pacman_y = self._pacman.position().y - self._maze.position.y
         ghost_x = self._ghost.position.x - self._maze.position.x
         ghost_y = self._ghost.position.y - self._maze.position.y
 
@@ -233,27 +232,27 @@ class Pinky(Ghost):
 
     def __get_target_cell(self, pacman_row: int, pacman_col: int) -> Cell:
 
-        if self._pacman_direction == None:
+        if self._pacman.direction == None:
             pacman_direction: Direction = random.choice([direc for direc in self._directions.values() if direc != self._direction])
         else:
-            pacman_direction = self._pacman_direction
+            pacman_direction = self._pacman.direction
 
-        if pacman_direction == Direction.UP:
+        if self._pacman.direction == Direction.UP:
             pacman_row -= 3
             max_target_row = max(0, pacman_row)
             return self._maze.cells[max_target_row][pacman_col]
         
-        elif pacman_direction == Direction.RIGHT:
+        elif self._pacman.direction == Direction.RIGHT:
             pacman_col += 3
             min_target_col = min(self._maze.total_cols - 1, pacman_col)
             return self._maze.cells[pacman_row][min_target_col]
         
-        elif pacman_direction == Direction.DOWN:
+        elif self._pacman.direction == Direction.DOWN:
             pacman_row += 3
             min_target_row = min(self._maze.total_rows - 1, pacman_row)
             return self._maze.cells[min_target_row][pacman_col]
         
-        elif pacman_direction == Direction.LEFT:
+        elif self._pacman.direction == Direction.LEFT:
             pacman_col -= 3
             max_target_col = max(0, pacman_col)
             return self._maze.cells[pacman_row][max_target_col]
