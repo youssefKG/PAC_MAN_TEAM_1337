@@ -1,4 +1,4 @@
-#TODO: Make pacman start and center of maze
+#D: Make pacman start and center of maze 
 #TODO: Generate the super pacgums on the corridors of maze
 #TODO: GHOSTs must start on corridorres of maze
 #TODO: function that respawn the pacman on center of maze

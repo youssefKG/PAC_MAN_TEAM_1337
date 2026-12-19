@@ -124,7 +124,7 @@ class SuperPacgum(BasePacgum):
                 frames=8,
                 time_per_frame=.2,
                 position=self._position,
-                path="src/assests/frames/super_pacgum.png",
+                path="src/assests/frames/BigCoin.png",
                 is_visible=self.__is_visible
         ).set_parent(self._parent).create()
 

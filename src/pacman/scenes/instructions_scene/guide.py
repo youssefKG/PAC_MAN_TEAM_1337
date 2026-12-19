@@ -47,7 +47,6 @@ class Guide:
             ),
             position=(.04, .12)
         )
-        self.__is_mounted: bool = True
 
     def update(self) -> None:
         pass
@@ -114,7 +113,6 @@ class Guide:
 
     def unmount(self) -> None:
         self.__guide_background.hide_all()
-        self.__is_mounted = False
 
     def __new_guide_character(self) -> FrameImage:
         return self.__engine.new_image(
@@ -131,7 +129,6 @@ class Guide:
     def mount(self) -> None:
         self.__update_dialogue()
         self.__guide_background.display_all()
-        self.__is_mounted = True
 
     def __update_text(self, text: str) -> None:
         self.__dialogue.update_text(
