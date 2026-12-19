@@ -62,10 +62,10 @@ class Blinky(Ghost):
                 self.__is_killed = False
 
                 self._killed_ghost.unmount()
-                self._killed_ghost.change_visibility(False)
+                self._killed_ghost.hide_all()
                 self._current_ghost = self._ghost
                 self._ghost.mount()
-                self._ghost.change_visibility(True)
+                self._ghost.display_all()
                 self._direction = None
                 self.__shortest_path = []
         else:
@@ -107,12 +107,11 @@ class Blinky(Ghost):
         # is_at_cell_center = math.dist((ghost_x, ghost_y), cell_center) == 0
 
         if self.__are_on_same_cell(ghost_cell, pacman_cell):
-
             if self.is_collide(self._pacman):
                 self._ghost.unmount()
-                self._ghost.change_visibility(False)
+                self._ghost.hide_all()
                 self._killed_ghost.mount()
-                self._killed_ghost.change_visibility(is_visible=True)
+                self._killed_ghost.display_all()
                 self._current_ghost = self._killed_ghost
                 self.__is_killed = True
                 return

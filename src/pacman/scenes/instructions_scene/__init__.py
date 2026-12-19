@@ -249,7 +249,7 @@ class InstructionsScene(BaseScene):
             ),
             size=int(self.__instructions_maze.cell_content_size),
             maze=self.__instructions_maze.maze,
-            pacman_position=self.__pacman.position()
+            pacman=self.__pacman
         )
 
     def __new_maze_board(self) -> MazeBoard:

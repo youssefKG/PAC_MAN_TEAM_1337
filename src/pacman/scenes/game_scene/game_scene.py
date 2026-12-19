@@ -15,7 +15,8 @@ from src.pacman.scenes.common import MazeBoard, MazeBoardState, Pacgum, Pacman, 
 from .maze_game import MazeGame, TOTAL_ROWS, TOTAL_COLS
 # from .timer import Timer
 from .game_play_state import GamePlayState
-# from .start_panel import StartPanel
+from .start_panel import StartPanel
+from .pause_panel import PausePanel
 
 
 class GameScene(BaseScene):
@@ -47,48 +48,28 @@ class GameScene(BaseScene):
         #     parent=self.__scene_container
         # )
         #---------------- start panel --------------------------------------- 
-        self.__start_panel: PixelImage = self.__new_start_panel()
-        self.__start_panel_background = self._engine.new_image(
-            width=.773,
-            height=.67,
-            image_type=ImageType.PIXEL_IMAGE,
-            position=(.512, .51)
-        ).set_parent(self.__start_panel).to_center().create()
-        self.__start_panel_background.set_background_color(RgbColors.BLACK_TRANS)
-
-        self.__start_panel.add_text(
-            text=self._engine.new_text(
-                font_size=int(self.__start_panel.width * .11),
-                lettere_spacing=1,
-                color=RgbColors.TRANSPARENT_GREEN,
-                text="START"
-            ),
-            position=(.28, .4)
-        )
-
-        self.__counter: int = 0
-        self.__is_updated: bool = False
-        #---------------------------------------------------------------
+        self.__start_panel = StartPanel(engine=self._engine, parent=self.__scene_container)
         #----------------- pause game -----------------------
-        self.__pause_background = self._engine.new_image(
-            width=1.,
-            height=1.,
-            image_type=ImageType.PIXEL_IMAGE,
-            position=(.5, .5),
-            is_visible=False
-        ).set_parent(self.__maze_game.maze_img).to_center().create()
-        self.__pause_background.add_text(
-            text=self._engine.new_text(
-                font_size=int(self.__start_panel.width * .05),
-                lettere_spacing=0,
-                color=RgbColors.GREEN,
-                text=""
-            ),
-            position=(.15, .5)
-        )
-        # self.__pause_background.change_visibility(False)
-        self.__pause_background.set_background_color(RgbColors.BLACK_TRANS)
-
+        self.__pause_panel = PausePanel(engine=self._engine, parent=self.__maze_game.maze_img)
+        # self.__pause_background = self._engine.new_image(
+        #     width=1.,
+        #     height=1.,
+        #     image_type=ImageType.PIXEL_IMAGE,
+        #     position=(.5, .5),
+        #     is_visible=False
+        # ).set_parent(self.__maze_game.maze_img).to_center().create()
+        # self.__pause_background.add_text(
+        #     text=self._engine.new_text(
+        #         font_size=int(self.__start_panel.width * .05),
+        #         lettere_spacing=0,
+        #         color=RgbColors.GREEN,
+        #         text=""
+        #     ),
+        #     position=(.15, .5)
+        # )
+        # # self.__pause_background.change_visibility(False)
+        # self.__pause_background.set_background_color(RgbColors.BLACK_TRANS)
+        #
         #----------------------------------------------------
 
         self.__set_events_to_events_container()
@@ -121,15 +102,15 @@ class GameScene(BaseScene):
         return maze_board
 
 
-    def __new_start_panel(self) -> PngImage:
-        return self._engine.new_image(
-            image_type=ImageType.PNG_IMAGE,
-            width=.4,
-            height=.15,
-            position=(.494, .5),
-            path="src/assests/start_wrapper.png"
-        ).set_parent(self.__maze_game.maze_wrapper).to_center().create()
-
+    # def __new_start_panel(self) -> PngImage:
+    #     return self._engine.new_image(
+    #         image_type=ImageType.PNG_IMAGE,
+    #         width=.4,
+    #         height=.15,
+    #         position=(.494, .5),
+    #         path="src/assests/start_wrapper.png"
+    #     ).set_parent(self.__maze_game.maze_wrapper).to_center().create()
+    #
     @override
     def mount(self) -> None:
         super().mount()
@@ -166,34 +147,17 @@ class GameScene(BaseScene):
     def __update_in_start_state(self) -> None:
 
         self.__maze_board.update()
-        if self.__counter < 150:
-            if not self.__is_updated:
-                self.__start_panel.update_text(
-                    text=self._engine.new_text(
-                        font_size=(self.__start_panel.width * .1),
-                        lettere_spacing=1,
-                        color=RgbColors.TRANSPARENT_GREEN,
-                        text="START"
-                    ),
-                    position=(.27, .4)
-                )
-                self.__is_updated = True
+        if self.__start_panel.counter < 170:
+            if self.__start_panel.is_updated: 
+                self.__start_panel.update_text("START")
+                self.__start_panel.is_updated = True
         else:
-            if self.__counter >= 280:
-                self.__counter = 0
-            if self.__is_updated:
-                self.__start_panel.update_text(
-                    text=self._engine.new_text(
-                        font_size=(self.__start_panel.width * .1),
-                        lettere_spacing=1,
-                        color=RgbColors.TRANSPARENT,
-                        text="START"
-                    ),
-                    position=(.24, .4)
-                )
-                self.__is_updated = False
-           
-        self.__counter += 1
+            if self.__start_panel.counter >= 260:
+                self.__start_panel.counter = 0
+            if not self.__start_panel.is_updated:
+                self.__start_panel.update_text("")
+                self.__start_panel.is_updated = False
+        self.__start_panel.counter += 1
 
     def __update_in_play_state(self) -> None:
         self.__maze_board.update()
@@ -204,34 +168,21 @@ class GameScene(BaseScene):
         self.__clyde.update()
 
     def __update_in_pause_state(self) -> None:
+        
         self.__maze_board.update()
         # self.__pause_background.update()
-        if self.__counter < 150:
-            if not self.__is_updated:
-                self.__pause_background.update_text(
-                    text=self._engine.new_text(
-                        font_size=25,
-                        lettere_spacing=0,
-                        color=RgbColors.GREEN,
-                        text="press key enter to continue."
-                    ),
-                    position=(.15, .5)
-                )
+        if self.__pause_panel.counter < 150:
+            if not self.__pause_panel.is_updated:
+                self.__pause_panel.update_text("Press enter to continue...")
+                self.__pause_panel.is_updated = True
         else:
-            if self.__counter > 220:
-                self.__counter = 0
-            if self.__is_updated:
-                self.__pause_background.update_text(
-                    text=self._engine.new_text(
-                        font_size=25,
-                        lettere_spacing=0,
-                        color=RgbColors.GREEN,
-                        text="press key enter to continue..."
-                    ),
-                    position=(.15, .5)
-                )
-                self.__is_updated = True
-        self.__counter += 1
+            if self.__pause_panel.counter > 220:
+                self.__pause_panel.counter = 0
+            if self.__pause_panel.is_updated:
+                self.__pause_panel.update_text("")
+                self.__pause_panel.is_updated = False
+
+        self.__pause_panel.counter += 1
 
     def __update_in_win_state(self) -> None:
         self.__maze_board.update()
@@ -300,7 +251,7 @@ class GameScene(BaseScene):
             engine=self._engine,
             parent=self.__maze_game.maze_img,
             position=self.__col_row_to_x_y_on_maze(
-                self.__maze_game.maze.total_cols - 1, self.__maze_game.maze.total_rows - 1
+                self.__maze_game.maze.total_rows - 1, self.__maze_game.maze.total_cols - 1
             ),
             size=self.__maze_game.cell_content_size,
             maze=self.__maze_game.maze,
@@ -329,16 +280,18 @@ class GameScene(BaseScene):
 
     def __start_game_play(self) -> None:
         if self.__state == GamePlayState.START:
-            self.__start_panel.unmount()
-            self.__start_panel.hide_all()
-            self.__start_panel_background.hide_all()
+            self.__start_panel.hide()
+            self.__pause_panel.hide()
+
             self.__state = GamePlayState.PLAY
         elif self.__state == GamePlayState.PLAY:
-            self.__pause_background.display_all()
+            self.__pause_panel.display()
+       
             self.__state = GamePlayState.PAUSE
+
         elif self.__state == GamePlayState.PAUSE:
-            self.__pause_background.hide_all()
-            # self.__pause_background.change_visibility(False)
+            self.__pause_panel.hide()
+           
             self.__state = GamePlayState.PLAY
 
         print("previous_state: ", self.__state)
