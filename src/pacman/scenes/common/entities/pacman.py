@@ -37,6 +37,8 @@ class Pacman(LivingEntity):
         self.__next_direction: Direction | None = None
         self.__is_paused = False
 
+        self.__can_eat_ghosts: bool = False
+
     @override
     def update(self) -> None:
         pacman_x, pacman_y = self.position_on_maze()
@@ -176,3 +178,7 @@ class Pacman(LivingEntity):
         self._pacman.position.x = x + self.__maze.position.x
         self._pacman.position.y = y + self.__maze.position.y
         self.render()
+
+    @property
+    def can_eat_ghosts(self) -> bool:
+        return self.__can_eat_ghosts

@@ -5,14 +5,17 @@ from src.core import (
     engine,
 )
 from src.pacman.scenes import SceneManager
-from src.pacman.config_parser import ConfigParser
+from src.pacman.config_parser import ConfigParser, Config
+
 
 class Pacman:
     def __init__(self) -> None:
         if len(sys.argv) != 2:
             ConfigParser.display_usage()
-            return
-        config = ConfigParser(sys.argv[1]).parse()
+            sys.exit(1)
+
+        config_parser: ConfigParser = ConfigParser(sys.argv[1])
+        config: Config = config_parser.parse()
 
         self.__engine: Engine = engine(
            title="PACMAN",
