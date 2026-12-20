@@ -43,6 +43,6 @@ class InstructionsState:
     super_pacgums_col_row: list[PositionColRowType] = field(default_factory=list)
     total_super_pacgums :int = 4
     score_per_super_pacgum: int = 20
-    time_to_respawn: float = 5.
+    time_to_respawn: float = 2.
     respawn_time_counter: float = 0.
     is_game_play_activated: bool = False
