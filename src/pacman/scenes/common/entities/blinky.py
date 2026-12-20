@@ -1,3 +1,4 @@
+import random
 import math
 from src.core import Engine, PixelImage, PngImage, FrameImage, Vector2
 from .ghost import Ghost
@@ -33,41 +34,18 @@ class Blinky(Ghost):
         )
         self.__start_cell: Cell = self._maze.cells[0][0]
         self.__current_cell: Cell = self.__start_cell
-
+        self.last_direction: Direction | None = None
         self.__shortest_path: list[Cell] = []
-        self.__is_killed: bool = False
         self.__is_eaten: bool = False
 
     def __are_on_same_cell(self, ghost_cell: Cell, pacman_cell: Cell) -> bool:
         return ghost_cell == pacman_cell
 
-    def __go_to_start_cell(
-        self,
-        ghost_x: float,
-        ghost_y: float,
-        ghost_cell: Cell,
-        distance: float
-    ) -> None:
-        cell_center = (
-            ghost_cell.x + self._maze.cell_border_size,
-            ghost_cell.y + self._maze.cell_border_size
-        )
-        if self.__are_on_same_cell(ghost_cell, self.__start_cell):
-            distance = math.dist((ghost_cell.x, ghost_cell.y), (self.__start_cell.x, self.__start_cell.y))
-            if not distance:
-                self.__is_eaten = False
-            speed = self._size * 0.02
-            self._advance(speed * 3, int(ghost_x), int(ghost_y), ghost_cell, distance)
-        else:
-            if len(self.__shortest_path) >= 2:
-                self._direction = self.__get_next_direction_by_cell(
-                    self.__shortest_path[0], self.__shortest_path[1]
-                )
-            speed = self._size *.02
-            self._advance(speed * 3, int(ghost_x), int(ghost_y), ghost_cell, distance)
-
     @override
     def update(self) -> None:
+        if self._pacman is None:
+            return
+
         pacman_position = self._pacman.position()
         pacman_x = pacman_position.x - self._maze.position.x
         pacman_y = pacman_position.y - self._maze.position.y
@@ -75,77 +53,101 @@ class Blinky(Ghost):
         ghost_y = self._current_ghost.position.y - self._maze.position.y
         pacman_cell = self.__get_cell_from_position(pacman_x, pacman_y)
         ghost_cell = self.__get_cell_from_position(ghost_x, ghost_y)
-        ghost_center_x = ghost_x + int(self._size / 2)
-        ghost_center_y = ghost_y + int(self._size / 2)
-        pacman_center_x = pacman_x + int(self._size / 2)
-        pacman_center_y = pacman_y + int(self._size / 2)
-
-        ghost_cell_center = (
-            ghost_x + int(self._size / 2),
-            ghost_y + int(self._size / 2)
-        )
-        start_cell_center = (
-            self.__start_cell.x + int(self._maze.cell_size / 2),
-            self.__start_cell.y + int(self._maze.cell_size / 2)
-        )
-        print("center;", ghost_cell_center[0], ghost_cell_center[1], start_cell_center[0], start_cell_center[1])
-
-
-        if self._pacman and self.is_collide(self._pacman):
+        if not self.__is_eaten and self.is_collide(self._pacman):
             self.__is_eaten = True
             self.__shortest_path = []
+            self.last_direction = self._direction
+            self._direction = None
+            self._switch_ghost_image(self._killed_ghost)
 
-        if not self.__is_eaten and not len(self.__shortest_path):
-            self.__shortest_path = self.__get_shortest_path(ghost_cell, pacman_cell)
-            self.__current_cell = self.__shortest_path[0]
-        elif self.__is_eaten and not self.__shortest_path:
-            self.__shortest_path = self.__get_shortest_path(ghost_cell, self.__start_cell)
-            if self.__shortest_path:
-                _ = self.__shortest_path.pop(0)
-            self.__current_cell = self.__shortest_path[0]
-
-        print([(cell.row, cell.col) for cell in self.__shortest_path])
-        distance_btw_ghost_and_next_cell = math.dist(
-            (ghost_x, ghost_y),
-            (self.__current_cell.x + self._maze.cell_border_size,
-            self.__current_cell.y + self._maze.cell_border_size)
+        cell_center = (
+            ghost_cell.x + self._maze.cell_border_size,
+            ghost_cell.y + self._maze.cell_border_size,
         )
-        print("dist:", distance_btw_ghost_and_next_cell)
-        if distance_btw_ghost_and_next_cell == .0 or distance_btw_ghost_and_next_cell == self._size:
-            _ = self.__shortest_path.pop()
-            self._direction = self.__get_next_direction_by_cell(ghost_cell, self.__shortest_path[1])
+        at_cell_center = math.dist((ghost_x, ghost_y), cell_center) == 0
+
+        if self.__is_eaten and ghost_cell == self.__start_cell and at_cell_center:
+            self.__is_eaten = False
+            self.__shortest_path = []
+            self.last_direction = self._direction
+            self._direction = None
+            self._switch_ghost_image(self._ghost)
+            return
+        
+        if at_cell_center or not self.__shortest_path:
+            target_cell = self.__start_cell if self.__is_eaten else pacman_cell
+            self.__shortest_path = self.__get_shortest_path(ghost_cell, target_cell)
+            if len(self.__shortest_path) <= 1:
+                self.last_direction = self._direction
+                self._direction = None
+                return
+            self.__current_cell = self.__shortest_path[1]
+            self.last_direction = self._direction
+            self._direction = self.__get_next_direction_by_cell(ghost_cell, self.__current_cell)
+
+        elif not at_cell_center and self.__is_eaten: # need to fix pacman position with cell to move correctly on maze
+            if self._direction is None:
+                self._direction = self.get_direction(ghost_x, ghost_y, ghost_cell)
+            print("direction:", self._direction)
+            self._advance(self._size *.02, ghost_x, ghost_y, ghost_cell, self.__current_cell)
+            return
+        self._advance(self._size * .02, ghost_x, ghost_y, ghost_cell, self.__current_cell)
+
+    def get_direction(self, x: float, y: float, cell: Cell) -> Direction | None:
+        left = cell.x + self._maze.cell_border_size
+        right = left + self._maze.cell_content_size
+        top = cell.y + self._maze.cell_border_size
+        bottom = top + self._maze.cell_content_size
+
+        if x <= left:
+            return Direction.LEFT
+        if x + self._size >= right:
+            return Direction.RIGHT
+        if y <= top:
+            return Direction.UP
+        if y + self._size >= bottom:
+            return Direction.DOWN
+
+        return None
+
+    def _switch_ghost_image(self, image: FrameImage) -> None:
+        position = self._current_ghost.position
+        image.position.x = position.x
+        image.position.y = position.y
+        self._current_ghost.unmount()
+        self._current_ghost = image
+        self._current_ghost.mount()
 
 
-        speed = self._size *.02
-        self._advance(speed, int(ghost_x), int(ghost_y), ghost_cell, distance_btw_ghost_and_next_cell)
-
-    def _advance( self, step: float, x: int, y: int, cell: Cell, distance: float) -> None:
+    def _advance(self, step: float, x: float, y: float, cell: Cell, target_cell: Cell) -> None:
+        target_x = target_cell.x + self._maze.cell_border_size
+        target_y = target_cell.y + self._maze.cell_border_size
 
         match self._direction:
             case Direction.UP:
+                step = min(step, max(0, y - target_y))
                 if cell.north:
                     north_wall_y = cell.y + self._maze.cell_border_size
-                    distance_to_wall = y - north_wall_y
-                    step = min(step, abs(distance_to_wall))
-                self._ghost.position.y -= step
+                    step = min(step, max(0, y - north_wall_y))
+                self._current_ghost.position.y -= step
             case Direction.DOWN :
                 if cell.south:
-                    south_border_y = cell.y + self._maze.cell_border_size + self._maze.cell_content_size
-                    distance_to_wall = south_border_y - (y + self._size)
-                    step = min(step, abs(distance_to_wall))
-                self._ghost.position.y += step
+                    south_limit = cell.y + self._maze.cell_border_size + self._maze.cell_content_size - self._size
+                    step = min(step, max(0, south_limit - y))
+                step = min(step, max(0, target_y - y))
+                self._current_ghost.position.y += step
             case Direction.LEFT:
-                if cell.west: 
+                step = min(step, max(0, x - target_x))
+                if cell.west:
                     west_wall_x: int = cell.x + self._maze.cell_border_size
-                    distance_to_wall = x - west_wall_x
-                    step = min(step, abs(distance_to_wall))
-                self._ghost.position.x -= step
+                    step = min(step, max(0, x - west_wall_x))
+                self._current_ghost.position.x -= step
             case Direction.RIGHT:
+                step = min(step, max(0, target_x - x))
                 if cell.east:
-                    right_border_x = cell.x + self._maze.cell_border_size + self._size
-                    distance_to_wall = right_border_x - (x + self._size)
-                    step = min(step, abs(distance_to_wall))
-                self._ghost.position.x += step
+                    east_limit = cell.x + self._maze.cell_border_size + self._maze.cell_content_size - self._size
+                    step = min(step, max(0, east_limit - x))
+                self._current_ghost.position.x += step
             case None:
                 ...
 

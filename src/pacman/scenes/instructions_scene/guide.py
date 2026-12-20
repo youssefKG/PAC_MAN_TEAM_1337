@@ -42,7 +42,7 @@ class Guide:
             text=self.__engine.new_text(
                 font_size=int(self.__dialogue.width * .03),
                 lettere_spacing=0,
-                color=RgbColors.BLACK,
+                color=RgbColors.WHITE,
                 text=DialogueText.MOVEMENT.value
             ),
             position=(.04, .12)
@@ -92,23 +92,22 @@ class Guide:
 
     def __new_guide_background(self) -> PixelImage:
         maze_background: PixelImage = self.__engine.new_image(
-                width=1.,
-                height=1.,
-                image_type=ImageType.PIXEL_IMAGE,
-                position=(0., 0.)
+            width=1.,
+            height=1.,
+            image_type=ImageType.PIXEL_IMAGE,
+            position=(0., 0.)
         ).set_parent(self.__parent).create()
         maze_background.set_background_color(RgbColors.BLACK_TRANS)
         return maze_background
 
-
     def __new_dialogue(self) -> PngImage:
         dialogue_message: PngImage = self.__engine.new_image(
-                image_type=ImageType.PNG_IMAGE,
-                width=0.7,
-                height=0.13,
-                path="src/assests/dialogue/dialogue.png",
-                position=(.2, .5)
-            ).set_parent(self.__guide_background).center_y().create()
+            image_type=ImageType.PNG_IMAGE,
+            width=0.7,
+            height=0.13,
+            path="src/assests/dialogue/dialogue.png",
+            position=(.2, .5)
+        ).set_parent(self.__guide_background).center_y().create()
         return dialogue_message
 
     def unmount(self) -> None:
@@ -116,15 +115,14 @@ class Guide:
 
     def __new_guide_character(self) -> FrameImage:
         return self.__engine.new_image(
-                image_type=ImageType.FRAME_IMAGE,
-                width=.2,
-                height=.3,
-                time_per_frame=0.2,
-                path="src/assests/idle.png",
-                position=(.1, .5),
-                frames=4
-            ).set_parent(self.__guide_background).to_center().create()
-
+            image_type=ImageType.FRAME_IMAGE,
+            width=.2,
+            height=.3,
+            time_per_frame=0.2,
+            path="src/assests/idle.png",
+            position=(.1, .5),
+            frames=4
+        ).set_parent(self.__guide_background).to_center().create()
 
     def mount(self) -> None:
         self.__update_dialogue()
@@ -135,7 +133,7 @@ class Guide:
             text=self.__engine.new_text(
                 font_size=int(self.__dialogue.width * .03),
                 lettere_spacing=0,
-                color=RgbColors.BLACK,
+                color=RgbColors.WHITE,
                 text=text
             ),
             position=(.04, .12)

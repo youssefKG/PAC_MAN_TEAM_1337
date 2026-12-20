@@ -113,7 +113,7 @@ class Menu:
         self.__menu_background: PixelImage = self.__new_menu_background()
         self.__menu_background.set_background_color(RgbColors.TRANSPARENT_GREEN)
         self.__menu_buttons: list[MenuButton] = self.__new_menu_buttons()
-        self.__current_active_button_idx = 0;
+        self.__current_active_button_idx: int = 0
 
     def __new_menu_background(self) -> PixelImage:
         return self._engine.new_image(
