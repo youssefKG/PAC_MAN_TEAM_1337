@@ -20,7 +20,7 @@ class StartPanel:
         )
 
         self.__counter: int = 0
-        self.__is_updated: bool = True
+        self.__is_updated_text: bool = True
 
 
     def hide(self) -> None:
@@ -59,20 +59,13 @@ class StartPanel:
             path="src/assests/start_wrapper.png"
         ).set_parent(self.__parent).to_center().create()
 
-    @property
-    def counter(self) -> int:
-        return self.__counter
 
     @property
-    def is_updated(self) -> bool:
-        return self.__is_updated
+    def is_updated_text(self) -> bool:
+        return self.__is_updated_text
 
-    @counter.setter
-    def counter(self, value: int) -> None:
-        self.__counter = value
-
-    @is_updated.setter
+    @is_updated_text.setter
     def is_updated(self, is_updated: bool) -> None:
-        self.__is_updated = is_updated
+        self.__is_updated_text = is_updated
 
 

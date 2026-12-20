@@ -19,8 +19,7 @@ class PausePanel:
             position=(.06, .49)
         )
 
-        self.__counter: int = 0
-        self.__is_updated: bool = True
+        self.__is_updated_text: bool = False
 
     def hide(self) -> None:
         self.__pause_background.hide_all()
@@ -60,19 +59,11 @@ class PausePanel:
 
 
     @property
-    def counter(self) -> int:
-        return self.__counter
+    def is_updated_text(self) -> bool:
+        return self.__is_updated_text
 
-    @property
-    def is_updated(self) -> bool:
-        return self.__is_updated
-
-    @counter.setter
-    def counter(self, value: int) -> None:
-        self.__counter = value
-
-    @is_updated.setter
-    def is_updated(self, is_updated: bool) -> None:
-        self.__is_updated = is_updated
+    @is_updated_text.setter
+    def is_updated_text(self, is_updated: bool) -> None:
+        self.__is_updated_text = is_updated
 
 

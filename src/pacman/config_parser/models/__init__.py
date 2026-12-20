@@ -8,14 +8,5 @@ from .player_model import PlayerConfig
 from .score_model import ScoreConfig
 
 __all__ = [
-    "AppBaseModel",
-    "Config",
-    "GameConfig",
-    "GhostConfig",
-    "Level",
-    "LevelConfig",
-    "LevelsConfig",
-    "MazeConfig",
-    "PlayerConfig",
-    "ScoreConfig",
+    "Config"
 ]

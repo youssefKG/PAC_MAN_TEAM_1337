@@ -24,16 +24,20 @@ def validate_config(config_data: dict[str, JSONValue]) -> Config:
 
 
 class ConfigParser:
-    def __init__(
-        self, config_file: str, json_parser: JSONParser
-    ) -> None:
+    def __init__(self, config_file: str) -> None:
         self.__config_file = config_file
-        self.__json_parser = json_parser
+        self.__json_parser = JSONParser()
 
         self.__is_exists()
         self.__is_a_file()
         self.__has_valid_extension()
         self.__is_readable()
+
+
+    @staticmethod
+    def display_usage() -> None:
+        print(f"Usage: uv run python3 pacman.py <config.json>", file=sys.stderr)
+
 
     def __is_exists(self) -> None:
         if os.path.exists(self.__config_file):

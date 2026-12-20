@@ -1,0 +1,34 @@
+{
+  "highscore_filename": "highscores.json",
+  "game": {
+    "window_width": 1280,
+    "window_height": 720,
+    "window_title": "Pac-Man",
+    "frames_per_second": 60
+  },
+  "player": {
+    "lives": 3,
+    "speed": 5,
+    "start_position": [1, 1]
+  },
+  "maze": {
+    "levels": [
+      {
+        "total_cols": 28,
+        "total_rows": 31,
+        "pacgum_count": 240,
+        "super_pacgum_int": 4
+      }
+    ]
+  },
+  "score": {
+    "points_per_pacgum": 10,
+    "points_per_super_pacgum": 50,
+    "points_per_ghost": 200
+  },
+  "ghost": {
+    "speed": 4,
+    "frightened_speed": 2
+  }
+}
+

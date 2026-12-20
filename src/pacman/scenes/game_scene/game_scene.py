@@ -1,3 +1,4 @@
+import time
 from typing import override 
 from src.pacman.scenes.base import BaseScene
 from src.core import (
@@ -9,7 +10,7 @@ from src.core import (
     Key
 )
 from src.pacman.game_state import GameState, GameStateManager
-
+from src.pacman.config_parser import Config
 from src.mazegenerator import MazeGenerator
 from src.pacman.scenes.common import MazeBoard, MazeBoardState, Pacgum, Pacman, Pinky, Blinky, Direction, Clyde, Inky
 from .maze_game import MazeGame, TOTAL_ROWS, TOTAL_COLS
@@ -20,8 +21,9 @@ from .pause_panel import PausePanel
 
 
 class GameScene(BaseScene):
-    def __init__(self, engine: Engine, game_state_manager: GameStateManager) -> None:
+    def __init__(self, engine: Engine, game_state_manager: GameStateManager, config: Config) -> None:
         super().__init__(engine=engine)
+        self.__config: Config = config
         self.__game_state_manager: GameStateManager = game_state_manager
         self.__scene_container: PixelImage = self.__new_scene_container()
 
@@ -51,26 +53,9 @@ class GameScene(BaseScene):
         self.__start_panel = StartPanel(engine=self._engine, parent=self.__scene_container)
         #----------------- pause game -----------------------
         self.__pause_panel = PausePanel(engine=self._engine, parent=self.__maze_game.maze_img)
-        # self.__pause_background = self._engine.new_image(
-        #     width=1.,
-        #     height=1.,
-        #     image_type=ImageType.PIXEL_IMAGE,
-        #     position=(.5, .5),
-        #     is_visible=False
-        # ).set_parent(self.__maze_game.maze_img).to_center().create()
-        # self.__pause_background.add_text(
-        #     text=self._engine.new_text(
-        #         font_size=int(self.__start_panel.width * .05),
-        #         lettere_spacing=0,
-        #         color=RgbColors.GREEN,
-        #         text=""
-        #     ),
-        #     position=(.15, .5)
-        # )
-        # # self.__pause_background.change_visibility(False)
-        # self.__pause_background.set_background_color(RgbColors.BLACK_TRANS)
-        #
-        #----------------------------------------------------
+
+        self.__start_time: float = .0
+        self.__current_time: float = .0 
 
         self.__set_events_to_events_container()
 
@@ -102,15 +87,6 @@ class GameScene(BaseScene):
         return maze_board
 
 
-    # def __new_start_panel(self) -> PngImage:
-    #     return self._engine.new_image(
-    #         image_type=ImageType.PNG_IMAGE,
-    #         width=.4,
-    #         height=.15,
-    #         position=(.494, .5),
-    #         path="src/assests/start_wrapper.png"
-    #     ).set_parent(self.__maze_game.maze_wrapper).to_center().create()
-    #
     @override
     def mount(self) -> None:
         super().mount()
@@ -145,21 +121,19 @@ class GameScene(BaseScene):
         # self.__inky.update()
 
     def __update_in_start_state(self) -> None:
-
         self.__maze_board.update()
-        if self.__start_panel.counter < 170:
-            if self.__start_panel.is_updated: 
-                self.__start_panel.update_text("START")
-                self.__start_panel.is_updated = True
-        else:
-            if self.__start_panel.counter >= 260:
-                self.__start_panel.counter = 0
-            if not self.__start_panel.is_updated:
-                self.__start_panel.update_text("")
-                self.__start_panel.is_updated = False
-        self.__start_panel.counter += 1
+        is_odd_time = int((time.time() - self.__start_time) % 2)
+
+        if is_odd_time and not self.__start_panel.is_updated_text:
+            self.__start_panel.update_text("START")
+            self.__is_updated_text = True
+
+        elif not is_odd_time and self.__start_panel.is_updated_text:
+            self.__start_panel.update_text("")
+            self.__is_updated_text = False
 
     def __update_in_play_state(self) -> None:
+        self.__check_pacman_collision_with_pacgums()
         self.__maze_board.update()
         self.__pacman.update()
         self.__blinky.update()
@@ -168,27 +142,34 @@ class GameScene(BaseScene):
         self.__clyde.update()
 
     def __update_in_pause_state(self) -> None:
-        
         self.__maze_board.update()
-        # self.__pause_background.update()
-        if self.__pause_panel.counter < 150:
-            if not self.__pause_panel.is_updated:
-                self.__pause_panel.update_text("Press enter to continue...")
-                self.__pause_panel.is_updated = True
-        else:
-            if self.__pause_panel.counter > 220:
-                self.__pause_panel.counter = 0
-            if self.__pause_panel.is_updated:
-                self.__pause_panel.update_text("")
-                self.__pause_panel.is_updated = False
+        is_odd_time = (time.time() - self.__start_time) % 3
 
-        self.__pause_panel.counter += 1
+        if int(is_odd_time) < 2 and not self.__pause_panel.is_updated_text:
+            self.__pause_panel.update_text("Press enter to continue...")
+            self.__pause_panel.is_updated_text = True
+        
+        elif 2 <= int(is_odd_time) < 2.3 and self.__pause_panel.is_updated_text:
+            self.__pause_panel.update_text()
+            self.__pause_panel.is_updated_text = False
 
     def __update_in_win_state(self) -> None:
         self.__maze_board.update()
 
     def __update_in_lose_state(self) -> None:
         pass
+
+    def __check_pacman_collision_with_pacgums(self) -> None:
+        pacman_x, pacman_y = self.__pacman.position_on_maze()
+        pacman_col, pacman_row = self.__maze_game.maze.x_y_to_col_row(x=pacman_x, y=pacman_y)
+        pacgum_idx: int = pacman_row * self.__maze_game.total_rows + pacman_col
+        pacgum: Pacgum | None = self.__pacgums[pacgum_idx]
+        if pacgum is not None and self.__pacman.is_collide(pacgum):
+            # self.__state.eaten_gums_counter += 1
+            # self.__state.score += self.__state.score_per_pacgum
+            # self.__maze_board.update_score(self.__state.score)
+            pacgum.delete()
+            self.__pacgums[pacgum_idx] = None
 
     @override
     def render(self) -> None:
@@ -284,7 +265,10 @@ class GameScene(BaseScene):
             self.__pause_panel.hide()
 
             self.__state = GamePlayState.PLAY
+            self.__start_time = time.time()
+
         elif self.__state == GamePlayState.PLAY:
+            self.__curent_time = time.time() - self.__start_time
             self.__pause_panel.display()
        
             self.__state = GamePlayState.PAUSE
