@@ -87,7 +87,19 @@ class FrameImage(BaseImage):
         hide_image(self.__frames_image[self.__current_frame_idx])
 
     @override
+    def hide(self) -> None:
+        self._is_visible = False
+        hide_image(self.__frames_image[self.__current_frame_idx])
+
+    @override
     def display_all(self) -> None:
+        display_image(self.__frames_image[self.__current_frame_idx])
+        self.__current_frame_idx = 0
+        self.__last_update = self.__time_per_frame
+        self._is_visible = True
+
+    @override
+    def display(self) -> None:
         display_image(self.__frames_image[self.__current_frame_idx])
         self.__current_frame_idx = 0
         self.__last_update = self.__time_per_frame

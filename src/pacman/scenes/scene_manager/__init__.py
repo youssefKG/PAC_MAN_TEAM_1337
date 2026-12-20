@@ -56,8 +56,6 @@ class SceneManager:
                 self.__engine.close_window()
             case GameState.PLAY:
                 self.__game_scene.render()
-            case _:
-                ...
 
     def __update_scene(self, scene: BaseScene) -> None:
         if not scene.is_visible:

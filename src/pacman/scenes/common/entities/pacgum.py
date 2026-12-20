@@ -82,6 +82,13 @@ class Pacgum(BasePacgum):
 
     def display(self) -> None:
         self._pacgum.display()
+    
+    def mount(self) -> None:
+        self._pacgum.mount()
+
+    def unmount(self) -> None:
+        self._pacgum.unmount()
+
 
 class SuperPacgum(BasePacgum):
     def __init__(
@@ -117,7 +124,7 @@ class SuperPacgum(BasePacgum):
                 frames=8,
                 time_per_frame=.2,
                 position=self._position,
-                path="src/assests/frames/super_pacgum.png",
+                path="src/assests/frames/BigCoin.png",
                 is_visible=self.__is_visible
         ).set_parent(self._parent).create()
 
@@ -129,6 +136,12 @@ class SuperPacgum(BasePacgum):
 
     def display(self) -> None:
         self.__super_pacgum.display()
+
+    def mount(self) -> None:
+        self.__super_pacgum.mount()
+
+    def unmount(self) -> None:
+        self.__super_pacgum.unmount()
 
 
 class PacgumFactory:

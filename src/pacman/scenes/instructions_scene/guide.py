@@ -12,14 +12,15 @@ from .instructions_state import InstructionsState, TutorialStep
 #FIXME: fix the bug when  unmounting the scene and the guide is hidden and mouting it again the guide must be hidden but is still show up
 class DialogueText(str, Enum):
     MOVEMENT = "Use the arrow keys or WASD \nto move Pac-Man through\nthe maze."
-    COLLECT_GUM = "Collect all the small dots\nscattered throughout the\nmaze to earn points."
-    COLLECT_SUPER_GUM = "Eat a Super Gum to gain\nthe power to defeat ghosts\ntemporarily!"
-    GHOST_ACTIVATION = "The ghosts are awake! Stay\nalert and use the maze to escape\nthem."
+    PACGUM = "Collect all the small dots\nscattered throughout the\nmaze to earn points."
+    SUPER_PACGUM = "Eat a Super Gum to gain\nthe power to defeat ghosts\ntemporarily!"
     GHOST_CHASE = "The ghosts are chasing you!\nKeep moving and use the maze\nto avoid getting caught."
     GHOST_EATEN = "Great job! You ate a ghost!\nRemember, ghosts can be defeated\nwhile Super Gum is active."
-    PLAYER_RESPAWN = "Don't give up! You have\nrespawned. Get back into\nthe maze and keep going."
-    DEFEAT = "Oh no! A ghost caught you!\nBetter luck next time."
+    PLAYER_RESPAWN = "You lost a heart, but don't\n give up! You have respawned.\nGet back into the maze and keep going."
+    DEFEAT = "Oh no! You lost all your hearts!\nA ghost caught you. Better luck next time!"
     VICTORY = "Congratulations! You cleared\nthe maze and collected all the gum.\nYou win!"
+    GHOST_PURSUIT = "You're the hunter now! Chase\nthe ghosts and eat them while\nyour Super Gum power lasts!"
+    EAT_SUPER_PACGUM = "Awesome! You ate a Super Gum!\nNow you have the power to chase\nand eat the ghosts!"
 
 class Guide:
     def __init__(
@@ -46,7 +47,6 @@ class Guide:
             ),
             position=(.04, .12)
         )
-        self.__is_mounted: bool = True
 
     def update(self) -> None:
         pass
@@ -55,7 +55,7 @@ class Guide:
         self.__guide_character.render()
 
     def __update_dialogue(self) -> None:
-        text: str
+        text: str = str()
         match self.__instructions_state.tutorial_step:
             # ----------------- PLAYER START -------------------
             case TutorialStep.MOVEMENT:
@@ -64,15 +64,13 @@ class Guide:
                 text = DialogueText.PLAYER_RESPAWN.value
 
             # ----------- GUMS START -------------------
-            case TutorialStep.COLLECT_GUM:
-                text = DialogueText.COLLECT_GUM.value
-            case TutorialStep.COLLECT_SUPER_GUM:
-                text = DialogueText.COLLECT_SUPER_GUM.value
+            case TutorialStep.PACGUM:
+                text = DialogueText.PACGUM.value
+            case TutorialStep.SUPER_PACGUM:
+                text = DialogueText.SUPER_PACGUM.value
             # ----------------- PLAYER END -------------------
 
             # ---------- GHOST START ------------------
-            case TutorialStep.GHOST_ACTIVATION:
-                text = DialogueText.GHOST_ACTIVATION.value
             case TutorialStep.GHOST_CHASE:
                 text = DialogueText.GHOST_CHASE.value
             case TutorialStep.GHOST_EATEN:
@@ -84,6 +82,10 @@ class Guide:
                 text = DialogueText.VICTORY.value
             case TutorialStep.DEFEAT:
                 text = DialogueText.DEFEAT.value
+            case TutorialStep.EAT_SUPER_PACGUM:
+                text = DialogueText.EAT_SUPER_PACGUM.value
+            case _:
+                pass
             # ----------------- END GAME END -------------
 
         self.__update_text(text)
@@ -111,7 +113,6 @@ class Guide:
 
     def unmount(self) -> None:
         self.__guide_background.hide_all()
-        self.__is_mounted = False
 
     def __new_guide_character(self) -> FrameImage:
         return self.__engine.new_image(
@@ -128,7 +129,6 @@ class Guide:
     def mount(self) -> None:
         self.__update_dialogue()
         self.__guide_background.display_all()
-        self.__is_mounted = True
 
     def __update_text(self, text: str) -> None:
         self.__dialogue.update_text(
@@ -140,3 +140,6 @@ class Guide:
             ),
             position=(.04, .12)
         )
+
+    # def set_new_instructions_state(self, new_instructions_state: InstructionsState) -> None:
+    #     self.__instructions_state = new_instructions_state

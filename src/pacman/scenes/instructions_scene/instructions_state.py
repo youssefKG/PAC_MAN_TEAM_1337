@@ -8,14 +8,16 @@ from .instructions_maze import TOTAL_ROWS, TOTAL_COLS
 PositionColRowType: TypeAlias = tuple[Annotated[int, "col"], Annotated[int, "row"]]
 class TutorialStep(Enum):
     MOVEMENT = auto()
-    COLLECT_GUM = auto()
-    COLLECT_SUPER_GUM = auto()
-    GHOST_ACTIVATION = auto()
+    PACGUM = auto()
+    SUPER_PACGUM = auto()
     GHOST_CHASE = auto()
     GHOST_EATEN = auto()
     PLAYER_RESPAWN = auto()
     DEFEAT = auto()
     VICTORY = auto()
+    GAME_PLAY = auto()
+    EAT_SUPER_PACGUM = auto()
+    RESPAWN_TIME_CLOCK = auto()
 
 class TutorialState(Enum):
     INACTIVE = auto()       # Tutorial has not started
@@ -41,3 +43,6 @@ class InstructionsState:
     super_pacgums_col_row: list[PositionColRowType] = field(default_factory=list)
     total_super_pacgums :int = 4
     score_per_super_pacgum: int = 20
+    time_to_respawn: float = 5.
+    respawn_time_counter: float = 0.
+    is_game_play_activated: bool = False
