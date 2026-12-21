@@ -13,7 +13,6 @@ class Pacman:
         if len(sys.argv) != 2:
             ConfigParser.display_usage()
             sys.exit(1)
-
         config_parser: ConfigParser = ConfigParser(sys.argv[1])
         config: Config = config_parser.parse()
 
