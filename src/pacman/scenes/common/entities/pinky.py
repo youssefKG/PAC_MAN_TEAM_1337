@@ -35,6 +35,10 @@ class Pinky(Ghost):
         self._ghost: FrameImage = self._new_ghost()
 
         self.__shortest_path: list[Cell] = []
+        self.__target_direction: Direction | None = None
+        self.__path_direction: Direction | None = None
+        self.__previous_cell: Cell | None = None
+        self.__last_pacman_position: tuple[float, float] | None = None
 
     def __pacman_on_surrounding_cells(self, ghost_cell: Cell, pacman_cell: Cell) -> bool:
         ghost_row, ghost_col = ghost_cell.row, ghost_cell.col
@@ -47,13 +51,23 @@ class Pinky(Ghost):
 
     @override
     def update(self) -> None:
-        pacman_x = self._pacman.position().x - self._maze.position.x
-        pacman_y = self._pacman.position().y - self._maze.position.y
+        if self._pacman is None:
+            return
+
+        pacman_position = self._pacman.position()
+        pacman_xy = (pacman_position.x, pacman_position.y)
+        pacman_is_moving = (
+            self.__last_pacman_position is not None
+            and pacman_xy != self.__last_pacman_position
+        )
+        self.__last_pacman_position = pacman_xy
+        pacman_direction = self._pacman.direction if pacman_is_moving else None
+        pacman_x = pacman_position.x - self._maze.position.x
+        pacman_y = pacman_position.y - self._maze.position.y
         ghost_x = self._ghost.position.x - self._maze.position.x
         ghost_y = self._ghost.position.y - self._maze.position.y
 
         pacman_cell = self.__get_cell_from_position(pacman_x, pacman_y)
-        target_cell = self.__get_target_cell(pacman_cell.row, pacman_cell.col)
         ghost_cell = self.__get_cell_from_position(ghost_x, ghost_y)
         cell_center = (
             ghost_cell.x + self._maze.cell_border_size,
@@ -63,28 +77,70 @@ class Pinky(Ghost):
         is_at_cell_center = math.dist((ghost_x, ghost_y), cell_center) == 0
 
         if is_at_cell_center and len(self.__shortest_path) > 1 and ghost_cell == self.__shortest_path[1]:
-            # Keep following the chosen route until its target cell is reached.
+            self.__previous_cell = self.__shortest_path[0]
             self.__shortest_path.pop(0)
 
-        if ghost_cell == pacman_cell:
-            if is_at_cell_center:
-                self.__shortest_path = [ghost_cell]
-                self._direction = None
-            elif len(self.__shortest_path) <= 1:
-                self._direction = None
-        else:
+        target_cell = self.__get_target_cell(pacman_cell.row, pacman_cell.col, pacman_direction)
+        escape_cell = (
+            self.__get_escape_cell(ghost_cell, pacman_cell)
+            if is_at_cell_center and self.__is_in_pacman_surroundings(ghost_cell, pacman_cell)
+            else None
+        )
+
+        if escape_cell is not None:
+            self.__shortest_path = self.__get_shortest_path(ghost_cell, escape_cell)
+            self.__path_direction = pacman_direction
+        elif target_cell is None:
             needs_path = not self.__shortest_path or len(self.__shortest_path) <= 1
+            if needs_path and (is_at_cell_center or not self.__shortest_path):
+                target_cell = self.__get_random_target_cell(ghost_cell)
+                self.__shortest_path = self.__get_shortest_path(ghost_cell, target_cell)
+                self.__path_direction = None
+        else:
+            needs_path = (
+                not self.__shortest_path
+                or len(self.__shortest_path) <= 1
+            )
             if needs_path:
                 self.__shortest_path = self.__get_shortest_path(ghost_cell, target_cell)
-            if len(self.__shortest_path) > 1:
-                if is_at_cell_center or self._direction is None:
-                    self._direction = self.__get_next_direction_by_cell(
-                        self.__shortest_path[0], self.__shortest_path[1]
-                    )
-            else:
-                self._direction = None
+                self.__path_direction = self.__target_direction
+
+        if len(self.__shortest_path) > 1 and (is_at_cell_center or self._direction is None):
+            self._direction = self.__get_next_direction_by_cell(
+                self.__shortest_path[0], self.__shortest_path[1]
+            )
+        elif len(self.__shortest_path) <= 1:
+            self._direction = None
         speed = self._size * .02
-        self.__advance(speed, ghost_x, ghost_y, ghost_cell, pacman_cell, pacman_x, pacman_y)
+        if len(self.__shortest_path) > 1:
+            self.__advance(speed, ghost_x, ghost_y, ghost_cell, self.__shortest_path[1])
+
+    def __is_in_pacman_surroundings(self, ghost_cell: Cell, pacman_cell: Cell) -> bool:
+        return (
+            abs(ghost_cell.row - pacman_cell.row) <= 2
+            and abs(ghost_cell.col - pacman_cell.col) <= 2
+        )
+
+    def __get_escape_cell(self, ghost_cell: Cell, pacman_cell: Cell) -> Cell | None:
+        available_cells = self._get_available_cells(ghost_cell)
+        if not available_cells:
+            return None
+        return max(
+            available_cells,
+            key=lambda cell: math.dist(
+                (cell.row, cell.col),
+                (pacman_cell.row, pacman_cell.col),
+            ),
+        )
+
+    def __get_random_target_cell(self, ghost_cell: Cell) -> Cell:
+        available_cells = self._get_available_cells(ghost_cell)
+        forward_cells = [cell for cell in available_cells if cell != self.__previous_cell]
+        if forward_cells:
+            available_cells = forward_cells
+        if not available_cells:
+            return ghost_cell
+        return random.choice(available_cells)
 
     def __get_cell_from_position(self, x: float, y: float) -> Cell:
         center_x = x + self._size / 2
@@ -128,27 +184,11 @@ class Pinky(Ghost):
         x: float,
         y: float,
         current_cell: Cell,
-        pacman_cell: Cell,
-        pacman_x: float,
-        pacman_y: float
+        target_cell: Cell
     ) -> None:
-        same_cell_target = (
-            current_cell == pacman_cell
-            and len(self.__shortest_path) <= 1
-        )
-        wall_check_cell = (
-            current_cell
-            if same_cell_target or len(self.__shortest_path) <= 1
-            else self.__shortest_path[0]
-        )
-        if same_cell_target:
-            target_x, target_y = pacman_x, pacman_y
-        elif len(self.__shortest_path) > 1:
-            target_cell = self.__shortest_path[1]
-            target_x = target_cell.x + self._maze.cell_border_size
-            target_y = target_cell.y + self._maze.cell_border_size
-        else:
-            return
+        target_x = target_cell.x + self._maze.cell_border_size
+        target_y = target_cell.y + self._maze.cell_border_size
+        wall_check_cell = current_cell
 
         match self._direction:
             case Direction.UP:
@@ -230,32 +270,35 @@ class Pinky(Ghost):
 
         return available_cells
 
-    def __get_target_cell(self, pacman_row: int, pacman_col: int) -> Cell:
+    def __get_target_cell(
+        self,
+        pacman_row: int,
+        pacman_col: int,
+        pacman_direction: Direction | None
+    ) -> Cell | None:
 
-        if self._pacman.direction == None:
-            pacman_direction: Direction = random.choice([direc for direc in self._directions.values() if direc != self._direction])
-        else:
-            pacman_direction = self._pacman.direction
+        self.__target_direction = pacman_direction
 
-        if self._pacman.direction == Direction.UP:
-            pacman_row -= 3
-            max_target_row = max(0, pacman_row)
-            return self._maze.cells[max_target_row][pacman_col]
+        if pacman_direction is None:
+            return None
+
+        if pacman_direction == Direction.UP:
+            pacman_row = max(0, pacman_row - 4)
+            return self._maze.cells[pacman_row][pacman_col]
         
-        elif self._pacman.direction == Direction.RIGHT:
-            pacman_col += 3
-            min_target_col = min(self._maze.total_cols - 1, pacman_col)
-            return self._maze.cells[pacman_row][min_target_col]
+        elif pacman_direction == Direction.RIGHT:
+            pacman_col = min(self._maze.total_cols - 1, pacman_col + 4)
+            return self._maze.cells[pacman_row][pacman_col]
         
-        elif self._pacman.direction == Direction.DOWN:
-            pacman_row += 3
-            min_target_row = min(self._maze.total_rows - 1, pacman_row)
-            return self._maze.cells[min_target_row][pacman_col]
+        elif pacman_direction == Direction.DOWN:
+            pacman_row = min(self._maze.total_rows - 1, pacman_row + 4)
+            return self._maze.cells[pacman_row][pacman_col]
         
-        elif self._pacman.direction == Direction.LEFT:
-            pacman_col -= 3
-            max_target_col = max(0, pacman_col)
-            return self._maze.cells[pacman_row][max_target_col]
+        elif pacman_direction == Direction.LEFT:
+            pacman_col = max(0, pacman_col - 4)
+            return self._maze.cells[pacman_row][pacman_col]
+
+        return self._maze.cells[pacman_row][pacman_col]
 
 
     def direction(self) -> Direction | None:

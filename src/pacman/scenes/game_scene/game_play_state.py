@@ -7,6 +7,7 @@ class GamePlayState(Enum):
     PAUSE = auto()
     WIN = auto()
     LOSE = auto()
+    STOP = auto()
 
 
 class CheatModeState(Enum):

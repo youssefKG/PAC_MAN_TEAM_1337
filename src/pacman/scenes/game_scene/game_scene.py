@@ -134,6 +134,12 @@ class GameScene(BaseScene):
 
     def __update_in_play_state(self) -> None:
         self.__check_pacman_collision_with_pacgums()
+        if all(pacgum is None for pacgum in self.__pacgums):
+            self.__state = GamePlayState.PAUSE
+            return
+        if self.__config.player.lives == 0:
+            self.__state = GamePlayState.LOSE
+
         self.__maze_board.update()
         self.__pacman.update()
         self.__blinky.update()
@@ -275,10 +281,8 @@ class GameScene(BaseScene):
 
         elif self.__state == GamePlayState.PAUSE:
             self.__pause_panel.hide()
-           
             self.__state = GamePlayState.PLAY
 
-        print("previous_state: ", self.__state)
 
     def __set_events_to_events_container(self) -> None:
         self._events_container.add_event(key=Key.ESC, callback=lambda: self.__on_key_pressed(Key.ESC))
