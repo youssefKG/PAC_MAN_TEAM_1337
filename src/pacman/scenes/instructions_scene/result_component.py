@@ -1,4 +1,4 @@
-from src.core import Engine, BaseImage, RgbColors, PixelImage, ImageType, FrameImage, EventContainer, GridImage
+from src.core import Engine, BaseImage, RgbColors, PixelImage, ImageType, FrameImage, GridImage, PngImage
 from enum import Enum, auto
 
 FIRE_WORK_FRAME_NUM = 29
@@ -7,7 +7,10 @@ FIRE_WORK_FRAME_NUM = 29
 class ButtonResultType(Enum):
     RESTART = auto()
     BACK = auto()
-    
+
+class ResultStatus(Enum):
+    VICTORY = auto()
+    DEFEAT = auto()
 
 
 class ResultButton:
@@ -27,8 +30,8 @@ class ResultButton:
         self.__title: str = title
         self.__width: float = width
         self.__height: float = height
-        self.__background: PixelImage = self.__new_background()
         self.__container: GridImage = self.__new_container()
+        self.__background: PixelImage = self.__new_background()
 
     def __new_container(self) -> GridImage:
         return self.__engine.new_image(
@@ -37,21 +40,21 @@ class ResultButton:
             height=.2,
             path="src/assests/grid/green_menu.png",
             total_rows=4,
-            total_cols=4,
+            total_cols=5,
             row=3,
             col=2,
-            position=(.5, .5)
+            position=self.__position,
         ).set_parent(self.__parent).create()
 
     def __new_background(self) -> PixelImage:
         background: PixelImage = self.__engine.new_image(
                 image_type=ImageType.PIXEL_IMAGE,
-                height=self.__height,
-                width=self.__width,
-                position=(0., 0.),
-                is_visible=False
-        ).set_parent(self.__parent).create()
-        background.set_background_color(RgbColors.TRANSPARENT_GREEN)
+                height=.75,
+                width=.75,
+                position=(.5, .5),
+                # is_visible=False
+        ).set_parent(self.__container).to_center().create()
+        background.set_background_color(RgbColors.GREEN)
         background.add_text(
             text=self.__engine.new_text(
                 text=self.__title,
@@ -63,8 +66,47 @@ class ResultButton:
         )
         return background
 
+class Message:
+    def __init__(self, engine: Engine, parent: BaseImage, message: str, color: RgbColors) -> None:
+        self.__engine: Engine = engine
+        self.__parent: BaseImage = parent
+        self.__color: RgbColors = color
+        self.__message: str = message
+        self.__container: PngImage = self.__new_container()
 
-class VictoryComponent:
+
+    def __new_container(self) -> PngImage:
+        container: PngImage = self.__engine.new_image(
+                image_type=ImageType.PNG_IMAGE,
+                width=0.9,
+                height=0.4,
+                position=(.5, .3),
+                path="src/assests/dialogue/dialogue.png",
+        ).set_parent(self.__parent).to_center().create()
+        container.add_text(
+            text=self.__engine.new_text(
+                text=self.__message,
+                font_size=int(container.width * 0.06),
+                lettere_spacing=0,
+                color=RgbColors.WHITE,
+            ).to_center(),
+            position=(.5, .2)
+        )
+        container.add_text(
+            text=self.__engine.new_text(
+                text="Great work!\nYou're ready for the next\nchallenge",
+                font_size=int(container.width * .04),
+                lettere_spacing=0,
+                color=RgbColors.WHITE,
+            ),
+            position=(.05, .5)
+        )
+        return container
+
+
+
+
+class ResultComponent:
     def __init__(self, engine: Engine, parent: BaseImage) -> None:
         self.__engine: Engine = engine
         self.__parent: BaseImage = parent
@@ -77,10 +119,25 @@ class VictoryComponent:
             engine=self.__engine,
             parent=self.__background,
             title="Restart",
-            width=.4,
+            width=.42,
             height=.2,
-            position=(.0, .0)
+            position=(.1, .7)
         )
+        self.__restart_button = ResultButton(
+            engine=self.__engine,
+            parent=self.__background,
+            title="BACK TO MENU",
+            width=.42,
+            height=.2,
+            position=(.5, .7)
+        )
+        self.__message: Message = Message(
+                engine=self.__engine,
+                parent=self.__parent,
+                message="CONGRATULATIONS",
+                color=RgbColors.RED
+        )
+
 
     def __new_container(self) -> PixelImage:
         background: PixelImage = self.__engine.new_image(
@@ -108,18 +165,24 @@ class VictoryComponent:
             height=1.,
             position=(.0, .0),
             frames=29,
-            time_per_frame=.1,
+            time_per_frame=.03,
             path="src/assests/frames/fire_work.png",
         ).set_parent(self.__background).create()
     
     def render(self) -> None:
-        if self.__fire_work_frame_counter < FIRE_WORK_FRAME_NUM:
-            self.__fire_work.render()
-            self.__fire_work_frame_counter += 1
-        elif self.__fire_work_frame_counter == FIRE_WORK_FRAME_NUM and not self.__is_fire_work_finished:
-            self.__fire_work.hide()
-            self.__is_fire_work_finished = True
+        # if self.__fire_work_frame_counter < FIRE_WORK_FRAME_NUM:
+        self.__fire_work.render()
+        # self.__fire_work_frame_counter += 1
+        # elif self.__fire_work_frame_counter == FIRE_WORK_FRAME_NUM and not self.__is_fire_work_finished:
+        #     self.__fire_work.hide()
+            # self.__is_fire_work_finished = True
 
     def reset(self) -> None:
         self.__fire_work_frame_counter = 0
         self.__is_fire_work_finished = False
+        pass
+
+    def mount(self) -> None:
+        pass
+
+

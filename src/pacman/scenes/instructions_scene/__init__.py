@@ -8,7 +8,7 @@ from src.mazegenerator import MazeGenerator
 from .guide import Guide
 from .instructions_state import TutorialStep, InstructionsState, TutorialState
 from .instructions_maze import InstructionsMaze, TOTAL_ROWS, TOTAL_COLS
-# from .victory_component import VictoryComponent
+from .result_component import ResultComponent
 from .timer import Timer
 import random
 from enum import Enum, auto
@@ -46,7 +46,6 @@ class InstructionsScene(BaseScene):
         self.__state: InstructionsState = InstructionsState()
         self.__instructions_maze: InstructionsMaze = InstructionsMaze(
             engine=self._engine,
-
             parent=self.__scene_container,
             maze_generator=self.__maze_generator
         )
@@ -71,10 +70,10 @@ class InstructionsScene(BaseScene):
         # ************************ END LIVING ENTITIES *************************
         self.__maze_board: MazeBoard = self.__new_maze_board()
         self.__timer: Timer = Timer(engine=engine, parent=self.__instructions_maze.maze_img)
-        # self.__victory_component: VictoryComponent = VictoryComponent(
-        #     engine=self._engine,
-        #     parent=self.__instructions_maze.maze_img
-        # )
+        self.__victory_component: ResultComponent = ResultComponent(
+            engine=self._engine,
+            parent=self.__instructions_maze.maze_img
+        )
 
     @override
     def update(self) -> None:
@@ -113,7 +112,6 @@ class InstructionsScene(BaseScene):
                 self.__guide.mount()
                 self.__state.tutorial_step = TutorialStep.GAME_PLAY
                 self.__state.tutorial_state = TutorialState.INACTIVE
-                self.__timer.mount()
             case TutorialStep.PLAYER_RESPAWN:
                 if not self.__state.is_game_play_activated:
                     self.__guide.mount()
@@ -164,6 +162,7 @@ class InstructionsScene(BaseScene):
         if self.__state.tutorial_step not in (TutorialStep.VICTORY, TutorialStep.DEFEAT):
             self.__maze_board.render()
         self.__pacman.render()
+        # self.__victory_component.render()
 
     def __check_pacman_collision_with_pacgums(self) -> None:
         pacman_x, pacman_y = self.__pacman.position_on_maze()
@@ -356,6 +355,7 @@ class InstructionsScene(BaseScene):
     
     def __check_collision_with_ghost(self) -> None:
         if self.__pacman.is_collide(self.__pinky):
+            self.__state.consumed_hearts += 1
             if self.__state.consumed_hearts < self.__state.total_hearts:
                 self.__state.tutorial_step = TutorialStep.PLAYER_RESPAWN
             else:
