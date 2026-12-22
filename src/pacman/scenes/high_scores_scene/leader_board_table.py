@@ -29,7 +29,7 @@ class PlayersLeaderboardRows:
 
     def render(self) -> None:
         for rank, player_score in enumerate(self.__players_score):
-            self.__players_scores_ui[player_score.id] = PlayerScoreRow(
+            self.__players_scores_ui[str(rank)] = PlayerScoreRow(
                 engine=self.__engine,
                 player_score=player_score,
                 position=(.5,  (PLAYER_SCORE_ROW_HEIGHT + PLAYER_SCORE_ROW_HEIGHT * rank)),

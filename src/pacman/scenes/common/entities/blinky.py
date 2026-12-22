@@ -1,5 +1,6 @@
 import random
 import math
+import time
 from src.core import Engine, PixelImage, PngImage, FrameImage, Vector2
 from .ghost import Ghost
 from src.pacman.scenes.common.maze import Maze, Cell
@@ -38,6 +39,7 @@ class Blinky(Ghost):
         self.__shortest_path: list[Cell] = []
         self.__is_eaten: bool = False
         self.__return_to_cell_center: bool = False
+        self.__revive_time: float | None = None
 
     def __are_on_same_cell(self, ghost_cell: Cell, pacman_cell: Cell) -> bool:
         return ghost_cell == pacman_cell
@@ -84,12 +86,18 @@ class Blinky(Ghost):
                 return
 
         if self.__is_eaten and ghost_cell == self.__start_cell and at_cell_center:
-            self.__is_eaten = False
-            self.__shortest_path = []
-            self.last_direction = self._direction
-            self._direction = None
-            self._switch_ghost_image(self._ghost)
-            return
+            if self.__revive_time is None:
+                self.__revive_time = time.time()
+            
+            print(self.__revive_time, time.perf_counter())
+            if time.time() >= self.__revive_time + 3:
+                self.__is_eaten = False
+                self.__shortest_path = []
+                self.last_direction = self._direction
+                self._direction = None
+                self._switch_ghost_image(self._ghost)
+                self.__revive_time = None
+                return
         
         if at_cell_center or not self.__shortest_path:
             target_cell = self.__start_cell if self.__is_eaten else pacman_cell

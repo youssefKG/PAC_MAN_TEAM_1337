@@ -9,7 +9,8 @@ from src.core import (
     PngImage,
     Key
 )
-from src.pacman.game_state import GameState, GameStateManager
+from src.pacman.game_state import GameState, GameStateManager, HIGH_SCORES_PATH
+from src.pacman.validation_models import PlayerScoreModel, PlayerScoreRootModel
 from src.pacman.config_parser import Config
 from src.mazegenerator import MazeGenerator
 from src.pacman.scenes.common import MazeBoard, MazeBoardState, Pacgum, Pacman, Pinky, Blinky, Direction, Clyde, Inky
@@ -18,6 +19,9 @@ from .maze_game import MazeGame, TOTAL_ROWS, TOTAL_COLS
 from .game_play_state import GamePlayState
 from .start_panel import StartPanel
 from .pause_panel import PausePanel
+from .lose_panel import LosePanel
+from .win_panel import WinPanel
+from .input_panel import InputPanel
 
 
 class GameScene(BaseScene):
@@ -34,10 +38,11 @@ class GameScene(BaseScene):
             parent=self.__scene_container,
             maze_generator=self.__maze_generator
         )
-        self.__state = GamePlayState.START
+        self.__state: GamePlayState = GamePlayState.START
         self.__maze_board: MazeBoard = self.__new_maze_board()
 
         self.__pacgums: list[Pacgum | None] = self.__new_gums()
+        self.__score: int = 0
         
         self.__pacman: Pacman = self.__new_pacman()
         self.__blinky: Blinky = self.__new_blinky()
@@ -50,9 +55,15 @@ class GameScene(BaseScene):
         #     parent=self.__scene_container
         # )
         #---------------- start panel --------------------------------------- 
-        self.__start_panel = StartPanel(engine=self._engine, parent=self.__scene_container)
+        self.__start_panel: StartPanel = StartPanel(engine=self._engine, parent=self.__scene_container)
         #----------------- pause game -----------------------
-        self.__pause_panel = PausePanel(engine=self._engine, parent=self.__maze_game.maze_img)
+        self.__pause_panel: PausePanel = PausePanel(engine=self._engine, parent=self.__maze_game.maze_img)
+        self.__lose_panel: LosePanel = LosePanel(engine=self._engine, parent=self.__maze_game.maze_img)
+        self.__win_panel: WinPanel = WinPanel(engine=self._engine, parent=self.__maze_game.maze_img)
+        self.__input_panel: InputPanel = InputPanel(engine=self._engine, parent=self.__maze_game.maze_img)
+        self.__blink_started_at: float | None = None
+        self.__has_submitted_high_score: bool = False
+        self.__is_game_over_waiting_for_enter: bool = False
 
         self.__start_time: float = .0
         self.__current_time: float = .0 
@@ -111,14 +122,14 @@ class GameScene(BaseScene):
                 self.__update_in_win_state()
             case GamePlayState.LOSE:
                 self.__update_in_lose_state()
+            case GamePlayState.INPUT:
+                self.__update_in_input_state()
+            case GamePlayState.END:
+                self.__return_to_menu()
+            case _:
+                ...
 
         self.__maze_board.update()
-        #
-        # self.__pacman.update()
-        # self.__blinky.update()
-        # self.__pinky.update()
-        # self.__clyde.update()
-        # self.__inky.update()
 
     def __update_in_start_state(self) -> None:
         self.__maze_board.update()
@@ -135,12 +146,16 @@ class GameScene(BaseScene):
     def __update_in_play_state(self) -> None:
         self.__check_pacman_collision_with_pacgums()
         if all(pacgum is None for pacgum in self.__pacgums):
-            self.__state = GamePlayState.PAUSE
+            self.__state = (
+                GamePlayState.WIN
+                if self.__is_score_in_top_ten()
+                else GamePlayState.LOSE
+            )
             return
+
         if self.__config.player.lives == 0:
             self.__state = GamePlayState.LOSE
 
-        self.__maze_board.update()
         self.__pacman.update()
         self.__blinky.update()
         self.__pinky.update()
@@ -148,7 +163,6 @@ class GameScene(BaseScene):
         self.__clyde.update()
 
     def __update_in_pause_state(self) -> None:
-        self.__maze_board.update()
         is_odd_time = (time.time() - self.__start_time) % 3
 
         if int(is_odd_time) < 2 and not self.__pause_panel.is_updated_text:
@@ -160,10 +174,45 @@ class GameScene(BaseScene):
             self.__pause_panel.is_updated_text = False
 
     def __update_in_win_state(self) -> None:
-        self.__maze_board.update()
+        print("in_win_state:", )
+        self.__maze_board.pause_time()
+        if not self.__win_panel.is_updated_text:
+            self.__win_panel.update_text("CONGRATULATION")
+            self.__win_panel.display()
+            self.__win_panel.is_updated_text = True
+        self.__win_panel.update()
+        if self.__win_panel.is_blinking:
+            if self.__blink_started_at is None:
+                self.__blink_started_at = time.perf_counter()
+            elif time.perf_counter() - self.__blink_started_at >= 3.0:
+                self.__win_panel.update_text("")
+                self.__win_panel.hide()
+                self.__input_panel.update_message("")
+                self.__input_panel.display()
+                self.__blink_started_at = None
+                self.__state = GamePlayState.INPUT
 
     def __update_in_lose_state(self) -> None:
-        pass
+        self.__maze_board.pause_time()
+        if not self.__lose_panel.is_updated_text:
+            self.__lose_panel.update_text("GAME OVER")
+            self.__lose_panel.display()
+            self.__lose_panel.is_updated_text = True
+        self.__lose_panel.update()
+        if self.__lose_panel.is_blinking:
+            if self.__blink_started_at is None:
+                self.__blink_started_at = time.perf_counter()
+            elif time.perf_counter() - self.__blink_started_at >= 3.0:
+                self.__lose_panel.update_text(
+                    "press enter to continue...",
+                    blink_only=True
+                )
+                self.__blink_started_at = None
+                self.__is_game_over_waiting_for_enter = True
+
+    def __update_in_input_state(self) -> None:
+        self.__maze_board.pause_time()
+        self.__input_panel.update()
 
     def __check_pacman_collision_with_pacgums(self) -> None:
         pacman_x, pacman_y = self.__pacman.position_on_maze()
@@ -171,20 +220,23 @@ class GameScene(BaseScene):
         pacgum_idx: int = pacman_row * self.__maze_game.total_rows + pacman_col
         pacgum: Pacgum | None = self.__pacgums[pacgum_idx]
         if pacgum is not None and self.__pacman.is_collide(pacgum):
-            # self.__state.eaten_gums_counter += 1
-            # self.__state.score += self.__state.score_per_pacgum
-            # self.__maze_board.update_score(self.__state.score)
             pacgum.delete()
             self.__pacgums[pacgum_idx] = None
+            self.__score += self.__config.score.points_per_pacgum
 
     @override
     def render(self) -> None:
         self.__maze_board.render()
+
         self.__pacman.render()
         self.__blinky.render()
         self.__pinky.render()
         self.__clyde.render()
         self.__inky.render()
+
+        self.__lose_panel.render()
+        self.__win_panel.render()
+        self.__input_panel.render()
 
 
     def __new_scene_container(self) -> PixelImage:
@@ -260,13 +312,14 @@ class GameScene(BaseScene):
     def __on_key_pressed(self, pressed_key: Key) -> None:
         match pressed_key:
             case Key.ESC:
-                self.unmount()
-                self.__game_state_manager.change_state(GameState.MENU)
+                self.__return_to_menu()
             case _:
                 pass
 
     def __start_game_play(self) -> None:
-        if self.__state == GamePlayState.START:
+        if self.__state == GamePlayState.LOSE and self.__is_game_over_waiting_for_enter:
+            self.__return_to_menu()
+        elif self.__state == GamePlayState.START:
             self.__start_panel.hide()
             self.__pause_panel.hide()
 
@@ -282,22 +335,117 @@ class GameScene(BaseScene):
         elif self.__state == GamePlayState.PAUSE:
             self.__pause_panel.hide()
             self.__state = GamePlayState.PLAY
+        elif self.__state == GamePlayState.INPUT:
+            self.__save_player_high_score()
+            self.__return_to_menu()
+
+    def __return_to_menu(self) -> None:
+        """Reset gameplay before handing control back to the menu."""
+        self.unmount()
+        engine = self._engine
+        game_state_manager = self.__game_state_manager
+        config = self.__config
+        self.__init__(engine, game_state_manager, config)
+        self.__game_state_manager.change_state(GameState.MENU)
+
+    def __save_player_high_score(self) -> None:
+        if self.__has_submitted_high_score:
+            return
+        player_name = self.__input_panel.player_name.strip()
+        if not player_name:
+            return
+
+        with open(HIGH_SCORES_PATH, "r", encoding="UTF-8") as high_scores_file:
+            high_scores = PlayerScoreRootModel.model_validate_json(
+                high_scores_file.read()
+            ).root
+
+        high_scores.sort(key=lambda player_score: player_score.points, reverse=True)
+        top_scores = high_scores[:10]
+        new_score = PlayerScoreModel(name=player_name, points=self.__score)
+        rank = 1 + sum(score.points >= new_score.points for score in top_scores)
+        if len(top_scores) < 10 or rank <= 10:
+            top_scores.insert(rank - 1, new_score)
+            top_scores = top_scores[:10]
+            self.__game_state_manager.players_score[:] = top_scores
+            self.__game_state_manager.save_high_scores_players()
+            self.__input_panel.update_message(f"NEW HIGH SCORE RANK {rank}")
+        else:
+            self.__input_panel.update_message("NOT IN TOP 10 FOR NOW")
+        self.__has_submitted_high_score = True
+
+    def __is_score_in_top_ten(self) -> bool:
+        with open(HIGH_SCORES_PATH, "r", encoding="UTF-8") as high_scores_file:
+            high_scores = PlayerScoreRootModel.model_validate_json(
+                high_scores_file.read()
+            ).root
+
+        top_scores = sorted(
+            high_scores,
+            key=lambda player_score: player_score.points,
+            reverse=True
+        )[:10]
+        if len(top_scores) < 10:
+            return True
+        rank = 1 + sum(score.points >= self.__score for score in top_scores)
+        return rank <= 10
 
 
     def __set_events_to_events_container(self) -> None:
         self._events_container.add_event(key=Key.ESC, callback=lambda: self.__on_key_pressed(Key.ESC))
-        self._events_container.add_event(key=Key.J, callback=lambda: self._engine.close_window())
+        alphabetic_keys = (
+            (Key.A, "A"), (Key.B, "B"), (Key.C, "C"), (Key.D, "D"),
+            (Key.E, "E"), (Key.F, "F"), (Key.G, "G"), (Key.H, "H"),
+            (Key.I, "I"), (Key.J, "J"), (Key.K, "K"), (Key.L, "L"),
+            (Key.M, "M"), (Key.N, "N"), (Key.O, "O"), (Key.P, "P"),
+            (Key.Q, "Q"), (Key.R, "R"), (Key.S, "S"), (Key.T, "T"),
+            (Key.U, "U"), (Key.V, "V"), (Key.W, "W"), (Key.X, "X"),
+            (Key.Y, "Y"), (Key.Z, "Z")
+        )
+        for key, character in alphabetic_keys:
+            self._events_container.add_event(
+                key=key,
+                callback=lambda value=character: self.__on_character_key(value)
+            )
+        self._events_container.add_event(
+            key=Key.SPACE,
+            callback=lambda: self.__on_character_key(" ")
+        )
+        self._events_container.add_event(
+            key=Key.BACKSPACE,
+            callback=self.__on_backspace_pressed
+        )
 
         # **************************** PACMAN MOVEMENT START ******************************************
-        self._events_container.add_event(key=Key.W, callback=lambda: self.__pacman.change_direction(Direction.UP))
-        self._events_container.add_event(key=Key.A, callback=lambda: self.__pacman.change_direction(Direction.LEFT))
-        self._events_container.add_event(key=Key.S, callback=lambda: self.__pacman.change_direction(Direction.DOWN))
-        self._events_container.add_event(key=Key.D, callback=lambda: self.__pacman.change_direction(Direction.RIGHT))
         self._events_container.add_event(key=Key.UP, callback=lambda: self.__pacman.change_direction(Direction.UP))
         self._events_container.add_event(key=Key.LEFT, callback=lambda: self.__pacman.change_direction(Direction.LEFT))
         self._events_container.add_event(key=Key.DOWN, callback=lambda: self.__pacman.change_direction(Direction.DOWN))
         self._events_container.add_event(key=Key.RIGHT, callback=lambda: self.__pacman.change_direction(Direction.RIGHT))
         self._events_container.add_event(key=Key.ENTER, callback=lambda: self.__start_game_play())
         # **************************** PACMAN MOVEMENT END ******************************************
+
+    def __on_character_key(self, character: str) -> None:
+        if self.__state == GamePlayState.INPUT:
+            if self.__has_submitted_high_score:
+                return
+            self.__input_panel.add_name_character(character)
+            return
+
+        if self.__state == GamePlayState.PLAY:
+            pacman_directions = {
+                "W": Direction.UP,
+                "A": Direction.LEFT,
+                "S": Direction.DOWN,
+                "D": Direction.RIGHT,
+            }
+            direction = pacman_directions.get(character)
+            if direction is not None:
+                self.__pacman.change_direction(direction)
+        elif character == "J":
+            self._engine.close_window()
+
+    def __on_backspace_pressed(self) -> None:
+        if self.__state == GamePlayState.INPUT and not self.__has_submitted_high_score:
+            self.__input_panel.remove_last_name_character()
 
 

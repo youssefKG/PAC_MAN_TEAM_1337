@@ -5,11 +5,25 @@ from uuid import uuid4
 from threading import Lock
 
 class Key(Enum):
+    SPACE           = 32
+    B               = 66
+    C               = 67
+    E               = 69
+    F               = 70
+    G               = 71
+    H               = 72
     I               = 73
     J               = 74
     K               = 75
     L               = 76
+    M               = 77
+    N               = 78
+    O               = 79
+    P               = 80
+    Q               = 81
+    R               = 82
     ENTER           = 257
+    BACKSPACE       = 259
     DOWN            = 264
     UP              = 265
     RIGHT           = 262
@@ -19,6 +33,12 @@ class Key(Enum):
     D               = 68
     A               = 65
     S               = 83
+    T               = 84
+    U               = 85
+    V               = 86
+    X               = 88
+    Y               = 89
+    Z               = 90
 
 class EventContainer:
     def __init__(self) -> None:
