@@ -18,7 +18,7 @@ class Pacman:
 
         self.__engine: Engine = engine(
            title="PACMAN",
-           # window_height=1020,
+           # window_height=1420,
            # window_width=2020,
            monitor_size=True,
         )

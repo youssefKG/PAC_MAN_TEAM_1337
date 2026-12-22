@@ -1,4 +1,6 @@
+from typing import Literal, TypeAlias
 from src.core import Engine, BaseImage, RgbColors, PixelImage, ImageType, FrameImage, GridImage, PngImage
+from .instructions_state import TutorialStep
 from enum import Enum, auto
 
 FIRE_WORK_FRAME_NUM = 29
@@ -6,12 +8,19 @@ FIRE_WORK_FRAME_NUM = 29
 
 class ButtonResultType(Enum):
     RESTART = auto()
-    BACK = auto()
+    BACK_TO_MENU = auto()
 
 class ResultStatus(Enum):
     VICTORY = auto()
     DEFEAT = auto()
 
+_VICTORY_TITLE = "You Did It!";
+_VICTORY_MESSAGE = "Great job!\nYou conquered the challenge!\nKeep going!";
+
+_DEFEAT_TITLE = "Almost There!";
+_DEFEAT_MESSAGE = "Oops! You lost this round.\nDon't stop now!\nGive it another try!";
+
+Status: TypeAlias = Literal[TutorialStep.DEFEAT, TutorialStep.VICTORY]
 
 class ResultButton:
     def __init__(
@@ -22,11 +31,15 @@ class ResultButton:
         position: tuple[int | float, int | float],
         title: str,
         width: float= 0.4,
-        height: float=0.4
+        height: float=0.4,
+        status: Status,
+        is_active: bool=False
     ) -> None:
         self.__engine: Engine = engine
         self.__parent: BaseImage = parent
+        self.__status: Status = status
         self.__position: tuple[int | float, int | float] = position
+        self.__is_active: bool = is_active
         self.__title: str = title
         self.__width: float = width
         self.__height: float = height
@@ -36,8 +49,8 @@ class ResultButton:
     def __new_container(self) -> GridImage:
         return self.__engine.new_image(
             image_type=ImageType.GRID_IMAGE,
-            width=.4,
-            height=.2,
+            width=self.__width,
+            height=self.__height,
             path="src/assests/grid/green_menu.png",
             total_rows=4,
             total_cols=5,
@@ -52,13 +65,15 @@ class ResultButton:
                 height=.75,
                 width=.75,
                 position=(.5, .5),
-                # is_visible=False
+                is_visible=self.__is_active
         ).set_parent(self.__container).to_center().create()
-        background.set_background_color(RgbColors.GREEN)
+        background.set_background_color(
+            RgbColors.GREEN if self.__status == TutorialStep.VICTORY else RgbColors.RED
+        )
         background.add_text(
             text=self.__engine.new_text(
                 text=self.__title,
-                font_size=int(background.width * 0.1),
+                font_size=int(background.width * .08),
                 lettere_spacing=0,
                 color=RgbColors.WHITE
             ).to_center(),
@@ -66,10 +81,24 @@ class ResultButton:
         )
         return background
 
+    def set_background_color(self, color: RgbColors) -> None:
+        self.__background.set_background_color(color)
+
+    def toggle_background(self) -> None:
+        self.__background.toggle()
+
 class Message:
-    def __init__(self, engine: Engine, parent: BaseImage, message: str, color: RgbColors) -> None:
+    def __init__(
+        self,
+        engine: Engine,
+        parent: BaseImage,
+        message: str,
+        color: RgbColors,
+        status: Literal[TutorialStep.VICTORY, TutorialStep.DEFEAT],
+    ) -> None:
         self.__engine: Engine = engine
         self.__parent: BaseImage = parent
+        self.__status: Status = status
         self.__color: RgbColors = color
         self.__message: str = message
         self.__container: PngImage = self.__new_container()
@@ -77,37 +106,30 @@ class Message:
 
     def __new_container(self) -> PngImage:
         container: PngImage = self.__engine.new_image(
-                image_type=ImageType.PNG_IMAGE,
-                width=0.9,
-                height=0.4,
-                position=(.5, .3),
-                path="src/assests/dialogue/dialogue.png",
+            image_type=ImageType.PNG_IMAGE,
+            width=0.84,
+            height=0.1,
+            position=(.5, .35),
+            path=(
+                "src/assests/dialogue/dialogue_green.png"
+                if self.__status == TutorialStep.VICTORY
+                else "src/assests/dialogue/dialogue_red.png"
+            )
         ).set_parent(self.__parent).to_center().create()
         container.add_text(
             text=self.__engine.new_text(
-                text=self.__message,
+                text= _VICTORY_TITLE if self.__status == TutorialStep.VICTORY else _DEFEAT_TITLE,
                 font_size=int(container.width * 0.06),
                 lettere_spacing=0,
                 color=RgbColors.WHITE,
             ).to_center(),
-            position=(.5, .2)
-        )
-        container.add_text(
-            text=self.__engine.new_text(
-                text="Great work!\nYou're ready for the next\nchallenge",
-                font_size=int(container.width * .04),
-                lettere_spacing=0,
-                color=RgbColors.WHITE,
-            ),
-            position=(.05, .5)
+            position=(.5, .5)
         )
         return container
 
 
-
-
 class ResultComponent:
-    def __init__(self, engine: Engine, parent: BaseImage) -> None:
+    def __init__(self, engine: Engine, parent: BaseImage, status: Status) -> None:
         self.__engine: Engine = engine
         self.__parent: BaseImage = parent
         self.__container: PixelImage = self.__new_container()
@@ -115,38 +137,47 @@ class ResultComponent:
         self.__fire_work: FrameImage = self.__new_fire_work()
         self.__fire_work_frame_counter: int = 0
         self.__is_fire_work_finished: bool = False
-        self.__restart_button = ResultButton(
+        self.__status: Status = status
+        self.__restart_button: ResultButton = ResultButton(
             engine=self.__engine,
             parent=self.__background,
             title="Restart",
-            width=.42,
-            height=.2,
-            position=(.1, .7)
+            width=.40,
+            height=.12,
+            position=(.1, .45),
+            status=self.__status,
+            is_active=True
         )
-        self.__restart_button = ResultButton(
+        self.__back_to_menu_button: ResultButton = ResultButton(
             engine=self.__engine,
             parent=self.__background,
             title="BACK TO MENU",
             width=.42,
-            height=.2,
-            position=(.5, .7)
+            height=.12,
+            position=(.5, .45),
+            status=self.__status,
+            is_active=False
         )
         self.__message: Message = Message(
                 engine=self.__engine,
-                parent=self.__parent,
+                parent=self.__background,
                 message="CONGRATULATIONS",
-                color=RgbColors.RED
+                color=RgbColors.RED,
+                status=self.__status
         )
-
+        self.__active_button: ButtonResultType = ButtonResultType.RESTART
 
     def __new_container(self) -> PixelImage:
         background: PixelImage = self.__engine.new_image(
             image_type=ImageType.PIXEL_IMAGE,
             width=1.,
             height=1.,
-            position=(.0, .0)
+            position=(.0, .0),
         ).set_parent(self.__parent).create()
         return background
+
+    def display_all(self) ->  None:
+        self.__container.display_all()
 
     def __new_background(self) -> PixelImage:
         background: PixelImage = self.__engine.new_image(
@@ -154,7 +185,7 @@ class ResultComponent:
             width=1.,
             height=1.,
             position=(.0, .0)
-        ).set_parent(self.__parent).create()
+        ).set_parent(self.__container).create()
         background.set_background_color(RgbColors.BLACK_TRANS)
         return background
 
@@ -165,24 +196,29 @@ class ResultComponent:
             height=1.,
             position=(.0, .0),
             frames=29,
-            time_per_frame=.03,
+            time_per_frame=.06,
             path="src/assests/frames/fire_work.png",
         ).set_parent(self.__background).create()
     
     def render(self) -> None:
-        # if self.__fire_work_frame_counter < FIRE_WORK_FRAME_NUM:
-        self.__fire_work.render()
-        # self.__fire_work_frame_counter += 1
-        # elif self.__fire_work_frame_counter == FIRE_WORK_FRAME_NUM and not self.__is_fire_work_finished:
-        #     self.__fire_work.hide()
-            # self.__is_fire_work_finished = True
+        if self.__status == TutorialStep.VICTORY:
+            self.__fire_work.render()
+
+    def status(self) -> Status:
+        return self.__status
 
     def reset(self) -> None:
         self.__fire_work_frame_counter = 0
         self.__is_fire_work_finished = False
-        pass
 
     def mount(self) -> None:
-        pass
+        self.__container.mount()
 
-
+    def change_active_button(self) -> None:
+        match self.__active_button:
+            case ButtonResultType.RESTART:
+                self.__active_button = ButtonResultType.BACK_TO_MENU
+            case ButtonResultType.BACK_TO_MENU:
+                self.__active_button = ButtonResultType.RESTART
+        self.__restart_button.toggle_background()
+        self.__back_to_menu_button.toggle_background()

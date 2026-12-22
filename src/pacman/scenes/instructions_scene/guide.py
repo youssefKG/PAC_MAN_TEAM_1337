@@ -42,7 +42,7 @@ class Guide:
             text=self.__engine.new_text(
                 font_size=int(self.__dialogue.width * .03),
                 lettere_spacing=0,
-                color=RgbColors.WHITE,
+                color=RgbColors.BLACK,
                 text=DialogueText.MOVEMENT.value
             ),
             position=(.04, .12)
@@ -105,7 +105,7 @@ class Guide:
             image_type=ImageType.PNG_IMAGE,
             width=0.7,
             height=0.13,
-            path="src/assests/dialogue/dialogue.png",
+            path="src/assests/dialogue/dialogue_white.png",
             position=(.2, .5)
         ).set_parent(self.__guide_background).center_y().create()
         return dialogue_message
@@ -133,7 +133,7 @@ class Guide:
             text=self.__engine.new_text(
                 font_size=int(self.__dialogue.width * .03),
                 lettere_spacing=0,
-                color=RgbColors.WHITE,
+                color=RgbColors.BLACK,
                 text=text
             ),
             position=(.04, .12)

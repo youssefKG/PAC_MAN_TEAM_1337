@@ -30,8 +30,9 @@ class Pacman(LivingEntity):
         )
         self.__maze = maze
         self.__speed = speed
-        self.__right_pacman = self.__new_pacman("src/assests/frames/pacman.png")
-        self.__left_pacman = self.__new_pacman("src/assests/frames/pacman_left.png", reverse=True)
+        self.__right_pacman: FrameImage = self.__new_pacman("src/assests/frames/pacman.png")
+        self.__left_pacman: FrameImage = self.__new_pacman("src/assests/frames/pacman_left.png", reverse=True)
+        self.__pacman_up: FrameImage = self.__new_pacman("src/assests/frames/pacman_up.png")
         self._pacman: FrameImage = self.__right_pacman
         self.__direction: Direction | None = None
         self.__next_direction: Direction | None = None
@@ -44,7 +45,7 @@ class Pacman(LivingEntity):
         pacman_x, pacman_y = self.position_on_maze()
         cell: Cell = self.__get_current_cell(pacman_x, pacman_y)
         self.__try_change_direction(pacman_x, pacman_y, cell)
-        speed: float = self.__maze.cell_size * .02
+        speed: float = self.__maze.cell_size * .023
         self.__advance(speed, pacman_x, pacman_y, cell)
 
     def render(self) -> None:
@@ -135,7 +136,7 @@ class Pacman(LivingEntity):
             case Direction.RIGHT:
                 target = self.__right_pacman
             case Direction.UP:
-                return
+                target = self.__pacman_up
             case Direction.DOWN:
                 return
         if target is self._pacman:
