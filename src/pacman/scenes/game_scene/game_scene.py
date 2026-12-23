@@ -1,4 +1,5 @@
 import time
+import random
 from typing import override 
 from src.pacman.scenes.base import BaseScene
 from src.core import (
@@ -13,7 +14,7 @@ from src.pacman.game_state import GameState, GameStateManager, HIGH_SCORES_PATH
 from src.pacman.validation_models import PlayerScoreModel, PlayerScoreRootModel
 from src.pacman.config_parser import Config
 from src.mazegenerator import MazeGenerator
-from src.pacman.scenes.common import MazeBoard, MazeBoardState, Pacgum, Pacman, Pinky, Blinky, Direction, Clyde, Inky
+from src.pacman.scenes.common import MazeBoard, MazeBoardState, Pacgum, PacgumType, SuperPacgum, PacgumFactory, Pacman, Pinky, Blinky, Direction, Clyde, Inky
 from .maze_game import MazeGame, TOTAL_ROWS, TOTAL_COLS
 # from .timer import Timer
 from .game_play_state import GamePlayState
@@ -22,6 +23,8 @@ from .pause_panel import PausePanel
 from .lose_panel import LosePanel
 from .win_panel import WinPanel
 from .input_panel import InputPanel
+from src.pacman.scenes.common.entities import GhostState
+from src.pacman.scenes.common.entities import PacmanState
 
 
 class GameScene(BaseScene):
@@ -41,6 +44,14 @@ class GameScene(BaseScene):
         self.__state: GamePlayState = GamePlayState.START
         self.__maze_board: MazeBoard = self.__new_maze_board()
 
+        self.__pacgum_factory: PacgumFactory = PacgumFactory(
+            engine=self._engine,
+            parent=self.__maze_game.maze_img
+        )
+
+
+        self.__super_pacgums_col_row = list()
+        self.__super_pacgums: list[SuperPacgum | None] = self.__new_super_pacgums()
         self.__pacgums: list[Pacgum | None] = self.__new_gums()
         self.__score: int = 0
         
@@ -70,6 +81,30 @@ class GameScene(BaseScene):
 
         self.__set_events_to_events_container()
 
+    def __new_super_pacgums(self) -> list[SuperPacgum]:
+        super_pacgums: list[SuperPacgum] = list()
+        available_cols_rows: list[tuple[int, int]] = list()
+        for y in range(self.__maze_game.total_rows):
+            for x in range(self.__maze_game.total_cols):
+                if (x, y) not in self.__maze_game.cells_42:
+                    available_cols_rows.append((x, y))
+
+        for _ in range(self.__config.maze.levels[0].super_pacgum_int):
+            x, y = random.choice(available_cols_rows)
+            self.__super_pacgums_col_row.append((x, y))
+            col, row = random.choice(available_cols_rows)
+            col_row_idx: int = available_cols_rows.index((col, row))
+            self.__super_pacgums_col_row.append((col, row))
+            del available_cols_rows[col_row_idx]
+            gum: SuperPacgum = self.__pacgum_factory.create(
+                    size=self.__maze_game.cell_content_size,
+                    position=self.__col_row_to_x_y_on_maze(col, row),
+                    pacgum_type=PacgumType.SUPER,
+                    is_visible=True
+            )
+            super_pacgums.append(gum)
+        return super_pacgums
+
     def __new_gums(self) -> list[Pacgum | None]:
         pac_gums: list[Pacgum | None] = list()
         for row in range(TOTAL_ROWS):
@@ -80,7 +115,7 @@ class GameScene(BaseScene):
                     position=self.__col_row_to_x_y_on_maze(row, col),
                     size=int(self.__maze_game.cell_content_size),
                     is_visible=True
-                ) if (row, col) not in self.__maze_game.cells_42  else None
+                ) if (row, col) not in self.__maze_game.cells_42 and (row, col) not in self.__super_pacgums_col_row else None
                 pac_gums.append(gum)
         return pac_gums
 
@@ -111,6 +146,7 @@ class GameScene(BaseScene):
 
     @override
     def update(self) -> None:
+
         match self.__state:
             case GamePlayState.START:
                self.__update_in_start_state()
@@ -131,6 +167,11 @@ class GameScene(BaseScene):
 
         self.__maze_board.update()
 
+    def __show_super_pacgums(self) -> None:
+        for super_pacgum in self.__super_pacgums:
+            if super_pacgum is not None:
+                super_pacgum.display()
+
     def __update_in_start_state(self) -> None:
         self.__maze_board.update()
         is_odd_time = int((time.time() - self.__start_time) % 2)
@@ -143,9 +184,50 @@ class GameScene(BaseScene):
             self.__start_panel.update_text("")
             self.__is_updated_text = False
 
+    def __check_pacman_collision_with_super_pacgum(self) -> None:
+        for idx, super_gum in enumerate(self.__super_pacgums.copy()):
+            # TODO: make the ghost run away from pacman
+            if super_gum is not None and self.__pacman.is_collide(super_gum):
+                super_gum.delete()
+                del self.__super_pacgums[idx]
+
+    def __check_pacman_collision_with_ghosts(self) -> None:
+        if self.__pacman.is_collide(self.__blinky):
+            if self.__pacman.state == PacmanState.EATEN_SUPER_PACGUM:
+                self.__blinky.change_state(GhostState.RESPAWN)
+            elif self.__pacman.state == PacmanState.NORMAL:
+                self.__pacman.change_state(PacmanState.RESPAWN)
+                self.__blinky.change_state(GhostState.PACMAN_RESPAWN)
+
+        # if self.__pacman.is_collide(self.__blinky):
+        #      if self.__pacman.state == PacmanState.EATEN_SUPER_PACGUM:
+        #         #pacman eaten superpacgum collision change state ghost to respawn from start cell
+        #         pass
+        #     else:
+        #         pass
+        #
+        # if self.__pacman.is_collide(self.__inky):
+        #      if self.__pacman.state == PacmanState.EATEN_SUPER_PACGUM:
+        #         #pacman eaten superpacgum collision change state ghost to respawn from start cell
+        #         pass
+        #     else:
+        #         pass
+        #
+        # if self.__pacman.is_collide(self.__clyde):
+        #      if self.__pacman.state == PacmanState.EATEN_SUPER_PACGUM:
+        #         #pacman eaten superpacgum collision change state ghost to respawn from start cell
+        #         pass
+        #     else:
+        #         pass
+        #
     def __update_in_play_state(self) -> None:
+        print(self.__pacman.state)
+        print(self.__blinky.state)
+        print("___" * 20)
         self.__check_pacman_collision_with_pacgums()
-        if all(pacgum is None for pacgum in self.__pacgums):
+        self.__check_pacman_collision_with_super_pacgum()
+        self.__check_pacman_collision_with_ghosts()
+        if all(pacgum is None for pacgum in self.__pacgums) and all(super_pacgum is None for super_pacgum in self.__super_pacgums):
             self.__state = (
                 GamePlayState.WIN
                 if self.__is_score_in_top_ten()
@@ -156,11 +238,50 @@ class GameScene(BaseScene):
         if self.__config.player.lives == 0:
             self.__state = GamePlayState.LOSE
 
-        self.__pacman.update()
-        self.__blinky.update()
-        self.__pinky.update()
-        self.__inky.update()
-        self.__clyde.update()
+        match self.__pacman.state:
+            case PacmanState.NORMAL:
+                #Blinky
+                match self.__blinky.state:
+                    case GhostState.NORMAL:
+                        self.__pacman.update()
+                        self.__blinky.update()
+                    case ghostState.FRIGHTENED:
+                        pass
+                    case GhostState.RESPAWN:
+                        pass
+                    case GhostState.KILLED_PACMAN:
+                        pass
+
+            # case PacmanState.EATEN_SUPER_PACGUM:
+            #     pass
+            case PacmanState.RESPAWN:
+                match self.__blinky.state:
+                    case GhostState.NORMAL:
+                        pass
+                    case GhostState.FRIGHTENED:
+                        pass
+                    case GhostState.RESPAWN:
+                        pass
+                    case GhostState.PACMAN_RESPAWN:
+                        self.__pacman.update()
+                        self.__blinky.update()
+                pass
+            # case PacmanState.LOSE:
+            #     pass
+            # case PacmanState.WIN:
+            #     pass
+            # case PacmanState.NEXT_LEVEL:
+            #     pass
+            # case _:
+            #     pass
+            #
+
+        # self.__pacman.update()
+        # self.__blinky.update()
+        # self.__pinky.update()
+        # self.__inky.update()
+        # self.__clyde.update()
+        # # self.__show_super_pacgums()
 
     def __update_in_pause_state(self) -> None:
         is_odd_time = (time.time() - self.__start_time) % 3
@@ -233,6 +354,10 @@ class GameScene(BaseScene):
         self.__pinky.render()
         self.__clyde.render()
         self.__inky.render()
+        for super_pacgum in self.__super_pacgums:
+            if super_pacgum is not None:
+                super_pacgum.render()
+
 
         self.__lose_panel.render()
         self.__win_panel.render()

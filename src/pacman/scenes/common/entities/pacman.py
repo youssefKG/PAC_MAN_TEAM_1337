@@ -7,6 +7,15 @@ from src.pacman.scenes.common.maze import Cell, Maze
 
 from .living_entity import LivingEntity
 from .direction import Direction
+from enum import Enum, auto
+
+
+class PacmanState(Enum):
+    NORMAL = auto()
+    EATEN_SUPER_PACGUM = auto()
+    RESPAWN = auto()
+    LOSE = auto()
+    WIN = auto()
 
 
 class Pacman(LivingEntity):
@@ -38,6 +47,14 @@ class Pacman(LivingEntity):
         self.__is_paused = False
 
         self.__can_eat_ghosts: bool = False
+        self.__pacman_state: PacmanState = PacmanState.NORMAL
+
+    @property
+    def state(self) -> PacmanState:
+        return self.__pacman_state
+
+    def change_state(self, new_state: PacmanState) -> None:
+        self.__pacman_state = new_state
 
     @override
     def update(self) -> None:
