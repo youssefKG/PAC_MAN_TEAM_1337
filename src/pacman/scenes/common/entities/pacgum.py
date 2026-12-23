@@ -39,6 +39,9 @@ class BasePacgum(Entity, ABC):
     def gum_type(self) -> PacgumType:
         return self._pacgum_type
 
+    @property
+    def is_eaten(self) -> bool:
+        return self.__is_eaten
 
 @final
 class Pacgum(BasePacgum):
@@ -88,6 +91,10 @@ class Pacgum(BasePacgum):
 
     def unmount(self) -> None:
         self._pacgum.unmount()
+
+    def hide(self) -> None:
+        self._pacgum.hide()
+
 
 
 class SuperPacgum(BasePacgum):
@@ -142,6 +149,13 @@ class SuperPacgum(BasePacgum):
 
     def unmount(self) -> None:
         self.__super_pacgum.unmount()
+
+
+    def hide(self) -> None:
+        self.__super_pacgum.hide()
+
+    def display(self) -> None:
+        self.__super_pacgum.display()
 
 
 class PacgumFactory:

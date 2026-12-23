@@ -135,8 +135,6 @@ class ResultComponent:
         self.__container: PixelImage = self.__new_container()
         self.__background: PixelImage = self.__new_background()
         self.__fire_work: FrameImage = self.__new_fire_work()
-        self.__fire_work_frame_counter: int = 0
-        self.__is_fire_work_finished: bool = False
         self.__status: Status = status
         self.__restart_button: ResultButton = ResultButton(
             engine=self.__engine,
@@ -207,12 +205,11 @@ class ResultComponent:
     def status(self) -> Status:
         return self.__status
 
-    def reset(self) -> None:
-        self.__fire_work_frame_counter = 0
-        self.__is_fire_work_finished = False
-
     def mount(self) -> None:
         self.__container.mount()
+
+    def unmount(self) -> None:
+        self.__container.unmount()
 
     def change_active_button(self) -> None:
         match self.__active_button:
@@ -222,3 +219,6 @@ class ResultComponent:
                 self.__active_button = ButtonResultType.RESTART
         self.__restart_button.toggle_background()
         self.__back_to_menu_button.toggle_background()
+
+    def delete(self) -> None:
+        self.__container.delete()

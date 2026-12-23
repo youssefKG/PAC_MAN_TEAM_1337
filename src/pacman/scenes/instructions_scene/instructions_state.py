@@ -30,15 +30,13 @@ class InstructionsState:
     tutorial_state: TutorialState = TutorialState.INACTIVE
     pressed_keys: list[tuple[Key, Key]] = field(default_factory= list)
     is_maze_generated: bool = False
-    eaten_gums_col_row: list[PositionColRowType] = field(default_factory= list)
     is_super_pacgum_collected: bool = False
     score_per_pacgum: int = 10
     total_score: int = 0
     score: int = 0
     total_time: int  = 1000
-    total_hearts: int = 3
+    total_hearts: int = 1
     consumed_hearts: int = 0
-    super_pacgums_col_row: list[PositionColRowType] = field(default_factory=list)
     total_super_pacgums :int = 4
     score_per_super_pacgum: int = 20
     time_to_respawn: float = 2.

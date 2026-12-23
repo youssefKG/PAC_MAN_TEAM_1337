@@ -312,3 +312,6 @@ class Blinky(Ghost):
 
     def direction(self) -> Direction | None:
         return self._direction
+
+    def delete(self) -> None:
+        self._ghost.delete()

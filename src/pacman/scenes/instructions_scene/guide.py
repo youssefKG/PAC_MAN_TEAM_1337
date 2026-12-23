@@ -48,6 +48,12 @@ class Guide:
             position=(.04, .12)
         )
 
+    def delete(self) -> None:
+        # self.__dialogue.delete()
+        pass
+        # self.__guide_character.delete()
+        # self.__guide_background.delete()
+
     def update(self) -> None:
         pass
 
@@ -139,5 +145,5 @@ class Guide:
             position=(.04, .12)
         )
 
-    # def set_new_instructions_state(self, new_instructions_state: InstructionsState) -> None:
-    #     self.__instructions_state = new_instructions_state
+    def set_instructions_state(self, new_instructions_state: InstructionsState) -> None:
+        self.__instructions_state = new_instructions_state

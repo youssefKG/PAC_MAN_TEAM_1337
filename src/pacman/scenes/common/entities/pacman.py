@@ -171,14 +171,20 @@ class Pacman(LivingEntity):
     def change_direction(self, direction: Direction | None) -> None:
         self.__next_direction = direction
 
-    def delete(self) -> None:
-        self.__right_pacman.delete()
-        self.__left_pacman.delete()
-
     def set_position(self, x: int, y: int) -> None:
         self._pacman.position.x = x + self.__maze.position.x
         self._pacman.position.y = y + self.__maze.position.y
+        for pacman in (self.__left_pacman, self.__right_pacman, self.__pacman_up):
+            pacman.position.x = self._pacman.position.x
+            pacman.position.y = self._pacman.position.y
         self.render()
+
+    def delete(self) -> None:
+        self._pacman.delete()
+        self.__left_pacman.delete()
+        self.__right_pacman.delete()
+        self.__pacman_up.delete()
+        pass
 
     @property
     def can_eat_ghosts(self) -> bool:

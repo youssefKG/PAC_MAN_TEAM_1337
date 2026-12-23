@@ -11,9 +11,9 @@ _TIME_BACKGROUND_STEP: int = 5
 
 @dataclass(frozen=False, slots=True)
 class MazeBoardState:
-    total_score: int
-    total_time: int
-    total_hearts: int
+    total_score: int =0
+    total_time: int = 0
+    total_hearts: int = 0
 
 
 class _HeartsCapsuleComponent:
@@ -370,13 +370,6 @@ class MazeBoard:
         """
         self.__score_capsule_component.update_score(new_score)
 
-    def update(self) -> None:
-        """Update board components if the board is not paused.
-
-        Args:
-            elapsed_time: Time elapsed since the previous update, in seconds.
-        """
-
     def render(self) -> None:
         self.__hearts_capsule_component.render()
         self.__capsule_time_component.render()
@@ -385,7 +378,7 @@ class MazeBoard:
         """Generate a new set of hearts."""
         self.__hearts_capsule_component.generate_new_hearts()
 
-    def update_state(self, new_state: MazeBoardState) -> None:
+    def set_state(self, new_state: MazeBoardState) -> None:
         """Replace the current game state and reset HUD components.
 
         Updates the score, hearts, and time capsules to reflect the
