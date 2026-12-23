@@ -112,10 +112,10 @@ class GameScene(BaseScene):
                 gum: Pacgum | None = Pacgum(
                     engine=self._engine,
                     parent=self.__maze_game.maze_img,
-                    position=self.__col_row_to_x_y_on_maze(row, col),
+                    position=self.__col_row_to_x_y_on_maze(col, row),
                     size=int(self.__maze_game.cell_content_size),
                     is_visible=True
-                ) if (row, col) not in self.__maze_game.cells_42 and (row, col) not in self.__super_pacgums_col_row else None
+                ) if (col, row) not in self.__maze_game.cells_42 and (col, row) not in self.__super_pacgums_col_row else None
                 pac_gums.append(gum)
         return pac_gums
 
@@ -189,6 +189,8 @@ class GameScene(BaseScene):
             # TODO: make the ghost run away from pacman
             if super_gum is not None and self.__pacman.is_collide(super_gum):
                 super_gum.delete()
+                self.__pacman.change_state(PacmanState.EATEN_SUPER_PACGUM)
+                self.__blinky.change_state(GhostState.FRIGHTENED)
                 del self.__super_pacgums[idx]
 
     def __check_pacman_collision_with_ghosts(self) -> None:
@@ -198,6 +200,15 @@ class GameScene(BaseScene):
             elif self.__pacman.state == PacmanState.NORMAL:
                 self.__pacman.change_state(PacmanState.RESPAWN)
                 self.__blinky.change_state(GhostState.PACMAN_RESPAWN)
+            elif self.__pacman.state == PacmanState.RESPAWN:
+                pass
+            elif self.__pacman.state == PacmanState.LOSE:
+                pass
+            elif self.__pacman.state == PacmanState.WIN:
+                pass
+            else:
+                ...
+            
 
         # if self.__pacman.is_collide(self.__blinky):
         #      if self.__pacman.state == PacmanState.EATEN_SUPER_PACGUM:
@@ -238,50 +249,8 @@ class GameScene(BaseScene):
         if self.__config.player.lives == 0:
             self.__state = GamePlayState.LOSE
 
-        match self.__pacman.state:
-            case PacmanState.NORMAL:
-                #Blinky
-                match self.__blinky.state:
-                    case GhostState.NORMAL:
-                        self.__pacman.update()
-                        self.__blinky.update()
-                    case ghostState.FRIGHTENED:
-                        pass
-                    case GhostState.RESPAWN:
-                        pass
-                    case GhostState.KILLED_PACMAN:
-                        pass
-
-            # case PacmanState.EATEN_SUPER_PACGUM:
-            #     pass
-            case PacmanState.RESPAWN:
-                match self.__blinky.state:
-                    case GhostState.NORMAL:
-                        pass
-                    case GhostState.FRIGHTENED:
-                        pass
-                    case GhostState.RESPAWN:
-                        pass
-                    case GhostState.PACMAN_RESPAWN:
-                        self.__pacman.update()
-                        self.__blinky.update()
-                pass
-            # case PacmanState.LOSE:
-            #     pass
-            # case PacmanState.WIN:
-            #     pass
-            # case PacmanState.NEXT_LEVEL:
-            #     pass
-            # case _:
-            #     pass
-            #
-
-        # self.__pacman.update()
-        # self.__blinky.update()
-        # self.__pinky.update()
-        # self.__inky.update()
-        # self.__clyde.update()
-        # # self.__show_super_pacgums()
+        self.__pacman.update()
+        self.__blinky.update()
 
     def __update_in_pause_state(self) -> None:
         is_odd_time = (time.time() - self.__start_time) % 3
@@ -373,7 +342,7 @@ class GameScene(BaseScene):
             position=(0, 0),
         ).set_parent().create()
 
-    def __col_row_to_x_y_on_maze(self, row: int, col: int) -> tuple[int, int]:
+    def __col_row_to_x_y_on_maze(self, col: int, row: int) -> tuple[int, int]:
         return (
             self.__maze_game[row][col].x + self.__maze_game.cell_border_size,
             self.__maze_game[row][col].y + self.__maze_game.cell_border_size
@@ -383,7 +352,7 @@ class GameScene(BaseScene):
         return Pacman(
             engine=self._engine,
             parent=self.__maze_game.maze_img,
-            position=self.__col_row_to_x_y_on_maze(0, 2),
+            position=self.__col_row_to_x_y_on_maze(2, 0),
             size=int(self.__maze_game.cell_content_size),
             maze=self.__maze_game.maze
         )
@@ -393,7 +362,7 @@ class GameScene(BaseScene):
             engine=self._engine,
             parent=self.__maze_game.maze_img,
             position=self.__col_row_to_x_y_on_maze(
-                0, self.__maze_game.maze.total_rows - 1
+                self.__maze_game.maze.total_cols - 1, 0
             ),
             size=self.__maze_game.cell_content_size,
             maze=self.__maze_game.maze,
@@ -415,7 +384,7 @@ class GameScene(BaseScene):
             engine=self._engine,
             parent=self.__maze_game.maze_img,
             position=self.__col_row_to_x_y_on_maze(
-                self.__maze_game.maze.total_rows - 1, self.__maze_game.maze.total_cols - 1
+                self.__maze_game.maze.total_cols - 1, self.__maze_game.maze.total_rows - 1
             ),
             size=self.__maze_game.cell_content_size,
             maze=self.__maze_game.maze,
@@ -427,7 +396,7 @@ class GameScene(BaseScene):
             engine=self._engine,
             parent=self.__maze_game.maze_img,
             position=self.__col_row_to_x_y_on_maze(
-                self.__maze_game.maze.total_cols - 1, 0
+                0, self.__maze_game.maze.total_rows - 1
             ),
             size=self.__maze_game.cell_content_size,
             maze=self.__maze_game.maze,

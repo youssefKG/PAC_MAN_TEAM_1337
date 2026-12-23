@@ -46,10 +46,10 @@ class Ghost(LivingEntity, ABC):
         self._current_ghost = self._ghost
 
         self._directions: dict[tuple[int, int], Direction] = {
-                (-1, 0): Direction(0),
-                (0, 1): Direction(1),
-                (1, 0): Direction(2),
-                (0, -1): Direction(3)
+                (-1, 0): Direction.UP,
+                (0, 1): Direction.RIGHT,
+                (1, 0): Direction.DOWN,
+                (0, -1): Direction.LEFT
         }
  
         self._ghost_state: GhostState = GhostState.NORMAL
