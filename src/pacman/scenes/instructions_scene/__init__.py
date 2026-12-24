@@ -216,8 +216,7 @@ class InstructionsScene(BaseScene):
 
     # **************************** START EVENTS ********************
     def __on_press_enter(self) -> None:
-        if (
-                self.__state.tutorial_state == TutorialState.INACTIVE and self.__state.tutorial_step not in (TutorialStep.DEFEAT, TutorialStep.VICTORY)):
+        if self.__state.tutorial_state == TutorialState.INACTIVE and self.__state.tutorial_step not in (TutorialStep.DEFEAT, TutorialStep.VICTORY):
             self.__state.tutorial_state= TutorialState.ACTIVE
             self.__guide.unmount()
         elif (

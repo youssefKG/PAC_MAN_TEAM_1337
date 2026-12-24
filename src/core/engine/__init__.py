@@ -1,5 +1,5 @@
 import sys
-from typing import Callable, cast, TypeVar, Literal, overload
+from typing import Callable, cast, Literal, overload
 from src.core.vector2 import Vector2
 from src.core.text import Text
 from typing_extensions import Self
@@ -19,9 +19,8 @@ from src.core.rgb_colors import RgbColors
 from src.core.event import EventHandler, EventContainer
 from threading import Lock
 import time
+_DELTA_TIME = 0.007
 
-T = TypeVar("T")
- 
 class Engine:
     def __init__(self) -> None:
         self.__window_width: int
@@ -43,7 +42,7 @@ class Engine:
         window_height: int | None=None,
         title: str="Engine",
         monitor_size: bool = False,
-        delta_time: float = 0.008
+        delta_time: float = _DELTA_TIME
     ) -> Self:
         if self.__is_initialized:
             return self

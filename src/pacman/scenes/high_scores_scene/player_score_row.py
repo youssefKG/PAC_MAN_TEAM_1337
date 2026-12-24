@@ -89,7 +89,7 @@ class PlayerScoreRow:
                         row=4,
                         col=9,
                         position=(.0, 0.5),
-                        path="src/assests/badges/badges.png",
+                        path="src/assests/grid/badges.png",
                     )
                     .set_parent(self.__background_image).
                     center_y()
@@ -106,7 +106,7 @@ class PlayerScoreRow:
                         row=3,
                         col=9,
                         position=(.0, 0.5),
-                        path="src/assests/badges/badges.png",
+                        path="src/assests/grid/badges.png",
                     )
                     .set_parent(self.__background_image).
                     center_y()
@@ -123,7 +123,7 @@ class PlayerScoreRow:
                         row=2,
                         col=9,
                         position=(.0, 0.5),
-                        path="src/assests/badges/badges.png",
+                        path="src/assests/grid/badges.png",
                     )
                     .set_parent(self.__background_image).
                     center_y()

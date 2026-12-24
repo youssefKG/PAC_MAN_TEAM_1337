@@ -30,10 +30,11 @@ class Pacman(LivingEntity):
         )
         self.__maze = maze
         self.__speed = speed
-        self.__right_pacman: FrameImage = self.__new_pacman("src/assests/frames/pacman.png")
-        self.__left_pacman: FrameImage = self.__new_pacman("src/assests/frames/pacman_left.png", reverse=True)
+        self.__pacman_right: FrameImage = self.__new_pacman("src/assests/frames/pacman.png")
+        self.__pacman_down: FrameImage = self.__new_pacman("src/assests/frames/pacman_down.png")
+        self.__pacman_left: FrameImage = self.__new_pacman("src/assests/frames/pacman_left.png", reverse=True)
         self.__pacman_up: FrameImage = self.__new_pacman("src/assests/frames/pacman_up.png")
-        self._pacman: FrameImage = self.__right_pacman
+        self._pacman: FrameImage = self.__pacman_left
         self.__direction: Direction | None = None
         self.__next_direction: Direction | None = None
         self.__is_paused = False
@@ -132,13 +133,13 @@ class Pacman(LivingEntity):
         target: FrameImage
         match direction:
             case Direction.LEFT:
-                target = self.__left_pacman
+                target = self.__pacman_left
             case Direction.RIGHT:
-                target = self.__right_pacman
+                target = self.__pacman_right
             case Direction.UP:
                 target = self.__pacman_up
             case Direction.DOWN:
-                return
+                target = self.__pacman_down
         if target is self._pacman:
             return
         target.position.x = self._pacman.position.x
@@ -174,18 +175,18 @@ class Pacman(LivingEntity):
     def set_position(self, x: int, y: int) -> None:
         self._pacman.position.x = x + self.__maze.position.x
         self._pacman.position.y = y + self.__maze.position.y
-        for pacman in (self.__left_pacman, self.__right_pacman, self.__pacman_up):
+        for pacman in (self.__pacman_left, self.__pacman_right, self.__pacman_up, self.__pacman_down):
             pacman.position.x = self._pacman.position.x
             pacman.position.y = self._pacman.position.y
         self.render()
 
     def delete(self) -> None:
         self._pacman.delete()
-        self.__left_pacman.delete()
-        self.__right_pacman.delete()
+        self.__pacman_right.delete()
+        self.__pacman_left.delete()
+        self.__pacman_down.delete()
         self.__pacman_up.delete()
-        pass
-
+    
     @property
     def can_eat_ghosts(self) -> bool:
         return self.__can_eat_ghosts
