@@ -115,42 +115,18 @@ class Blinky(Ghost):
                     self._direction = next_direction 
                     self.__current_cell = max_distance_cell
                 self._advance(self._size * .02, ghost_x, ghost_y, ghost_cell, self.__current_cell)
-                pass
             case GhostState.RESPAWN:
-                    if self._current_ghost == self._ghost:
-                        self._ghost.hide()
-                    elif self._current_ghost == self._killed_ghost:
-                        self._killed_ghost.hide()
-
-                    self.__move_to_start_cell()
-                    self._current_ghost = self._ghost
-                    self._ghost.display()
-                    self.__shortest_path.clear()
-                    self._direction = None
+                if self._current_ghost == self._killed_ghost:
+                    self._killed_ghost.hide()
+                self.__move_to_start_cell()
+                self._current_ghost = self._ghost
+                self._killed_ghost.hide()
+                self._ghost.display()
+                self.__shortest_path.clear()
+                self._direction = None
 
             case GhostState.PACMAN_RESPAWN:
-                if self.__start_pacman_respawn is None:
-                    self.__start_pacman_respawn = time.time()
-                if time.time() >= self.__start_pacman_respawn + 3:
-                    self.change_state(GhostState.NORMAL)
-                    self.__start_pacman_respawn = None
-                    return
-
-                max_distance_cell = self.__current_cell
-                if at_cell_center:
-                    available_cells: list[Cell] = self._get_available_cells(ghost_cell)
-                    cells_and_distances = {}
-                    max_distance = 0
-                    for cell in available_cells:
-                        distance_between_pacman_and_cell = math.dist((cell.x, cell.y), (pacman_cell.x, pacman_cell.y))
-                        if distance_between_pacman_and_cell > max_distance:
-                            max_distance_cell = cell
-                            max_distance = distance_between_pacman_and_cell
-
-                    next_direction = self.__get_next_direction_by_cell(ghost_cell, max_distance_cell)
-                    self._direction = next_direction if next_direction is not None else self._direction 
-                    self.__current_cell = max_distance_cell
-                self._advance(self._size * .02, ghost_x, ghost_y, ghost_cell, self.__current_cell)
+                ...
 
     def get_direction(self, x: float, y: float, cell: Cell) -> Direction | None:
         left = cell.x + self._maze.cell_border_size
@@ -188,7 +164,8 @@ class Blinky(Ghost):
                 if cell.north:
                     north_wall_y = cell.y + self._maze.cell_border_size
                     step = min(step, max(0, y - north_wall_y))
-                self._current_ghost.position.y -= step
+                self._ghost.position.y -= step
+                self._killed_ghost.position.y -= step
             case Direction.DOWN :
                 if cell.south:
                     south_limit = cell.y + self._maze.cell_border_size + self._maze.cell_content_size - self._size

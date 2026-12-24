@@ -32,7 +32,7 @@ from enum import Enum, auto
 class GameScene(BaseScene):
 
     CHASING_PER_SECOND: float = 5.
-    RESPAWN_PER_SECOND: float = 5.
+    RESPAWN_PER_SECOND: float = 3.
 
     def __init__(self, engine: Engine, game_state_manager: GameStateManager, config: Config) -> None:
         super().__init__(engine=engine)
@@ -178,21 +178,25 @@ class GameScene(BaseScene):
                 if time.time() >= self.__chasing_start_time + self.CHASING_PER_SECOND:
                     self.__state = GamePlayState.RUNNING
                     self.__pacman.change_state(PacmanState.NORMAL)
-                    self.__blinky.change_state(GhostState.RUNNING)
+                    self.__blinky.change_state(GhostState.NORMAL)
                     self.__chasing_start_time = None
                     return
                 self.__update_in_running_state()
             case GamePlayState.PACMAN_RESPAWN:
                 if self.__pacman_respawn_start_time is None:
                     self.__pacman_respawn_start_time = time.time()
+                    return
+
                 if time.time() >= self.__pacman_respawn_start_time + self.RESPAWN_PER_SECOND:
                     self.__state = GamePlayState.RUNNING
-                    # self.__pacman.change_state(PacmanState.NORMAL)
+                    if self__pacman_state == PacmanState.NORMAL:
+                        self.__pacman_state = PacmaState.RUNNING
                     if self.__pacman.state == PacmanState.NORMAL:
-                        self.__blinky.change_state(GhostState.RUNNING)
-                    else:
+                        self.__blinky.change_state(GhostState.NORMAL)
+                    elif self.__pacman.state == PacmanState.EATEN_SUPER_PACGUM:
                         self.__blinky.change_state(GhostState.FRIGHTENED)
-                self.__update_in_pacman_respawn_state()
+                    else:
+                        self.__blinky.change_state(GhostState.NORMAL)
             case GamePlayState.PAUSED:
                 self.__update_in_pause_state() 
             case GamePlayState.VICTORY:
@@ -206,16 +210,14 @@ class GameScene(BaseScene):
                 ...
 
     def __update_in_pacman_respawn_state(self) -> None:
-        print("pacman state: ", self.__pacman.state)
         if self.__pacman_respawn_start_time is None:
             self.__pacman_respawn_start_time = time.time()
-            self.__blinky.change_state(GhostState.FRIGHTENED)
         
         if time.time() >= self.__pacman_respawn_start_time + 5:
             self.__pacman_respawn_start_time = None
             self.__state = GamePlayState.RUNNING
             self.__pacman.change_state(PacmanState.NORMAL)
-            self.__blinky.change_state(GhostState.RUNNING)
+            self.__blinky.change_state(GhostState.NORMAL)
 
     def __show_super_pacgums(self) -> None:
         for super_pacgum in self.__super_pacgumchasings:
