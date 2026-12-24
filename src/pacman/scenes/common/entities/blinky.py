@@ -79,11 +79,10 @@ class Blinky(Ghost):
         match self._ghost_state:
             case GhostState.NORMAL:
                 if self._current_ghost == self._killed_ghost:
-                    self._killed_ghost.unmount()
-                    self._ghost.mount()
+                    self._killed_ghost.hide()
+                    self._ghost.display()
                     self._current_ghost = self._ghost
-                else:
-                    print("okokokokokkoko")
+
                 if at_cell_center or not self.__shortest_path:
                     target_cell = pacman_cell
                     self.__shortest_path = self.__get_shortest_path(ghost_cell, target_cell)
@@ -96,20 +95,15 @@ class Blinky(Ghost):
                     self._direction = self.__get_next_direction_by_cell(ghost_cell, self.__current_cell)
 
                 self._advance(self._size * .02, ghost_x, ghost_y, ghost_cell, self.__current_cell)
-                if self._current_ghost == self._killed_ghost:
-                    self._killed_ghost.unmount()
-                    self._current_ghost = self._ghost
             case GhostState.FRIGHTENED:
-                if self.__frightened_start_time is None:
-                    self.__frightened_start_time = time.time()
-                if time.time() >= self.__frightened_start_time + 3:
-                    self.change_state(GhostState.NORMAL)
-                    self.__frightened_start_time = None
+                if self._current_ghost == self._ghost:
+                    self._ghost.hide()
+                    self._killed_ghost.display()
+                    self._current_ghost = self._killed_ghost
 
                 max_distance_cell = self.__current_cell
                 if at_cell_center:
-                    available_cells: list[Cell] = self._get_available_cells(ghost_cell)
-                    cells_and_distances = {}
+                    available_cells = self._get_available_cells(ghost_cell)
                     max_distance = 0
                     for cell in available_cells:
                         distance_between_pacman_and_cell = math.dist((cell.x, cell.y), (pacman_cell.x, pacman_cell.y))
@@ -118,28 +112,21 @@ class Blinky(Ghost):
                             max_distance = distance_between_pacman_and_cell
 
                     next_direction = self.__get_next_direction_by_cell(ghost_cell, max_distance_cell)
-                    self._direction = next_direction if next_direction is not None else self._direction 
+                    self._direction = next_direction 
                     self.__current_cell = max_distance_cell
                 self._advance(self._size * .02, ghost_x, ghost_y, ghost_cell, self.__current_cell)
                 pass
             case GhostState.RESPAWN:
-                if self.__start_respawn_time is None:
-                    self.__start_respawn_time = time.time()
-                    
-                    self._ghost.hide()
-                print(time.time(), self.__start_respawn_time)
-                if time.time() >= self.__start_respawn_time + 3:
-                    print("RESPAWN FINISHED GO TO NORMAL GHOST")
+                    if self._current_ghost == self._ghost:
+                        self._ghost.hide()
+                    elif self._current_ghost == self._killed_ghost:
+                        self._killed_ghost.hide()
+
                     self.__move_to_start_cell()
                     self._current_ghost = self._ghost
-                    self._killed_ghost.hide()
-                    # self._ghost.render()
                     self._ghost.display()
-                    # self.__current_cell = self.__start_cell
                     self.__shortest_path.clear()
                     self._direction = None
-                    self.__start_respawn_time = None
-                    self.change_state(GhostState.NORMAL)
 
             case GhostState.PACMAN_RESPAWN:
                 if self.__start_pacman_respawn is None:
@@ -253,24 +240,17 @@ class Blinky(Ghost):
         return available_cells
 
 
-    def __need_new_path(self, ghost_x: float, ghost_y: float, ghost_cell: Cell) -> bool:
-        cell_center = (
-            ghost_cell.x + self._maze.cell_border_size,
-            ghost_cell.y + self._maze.cell_border_size
-        )
-
-        distance = math.dist((ghost_x, ghost_y), cell_center)
-        if not distance or len(self.__shortest_path) <= 1:
-            return True
-        return False
-
     def __get_cell_from_position(self, x: float, y: float) -> Cell:
         center_x = x + self._size / 2
         center_y = y + self._size / 2
-        col, row = self._maze.x_y_to_col_row(int(center_x), int(center_y))
+        cell_size = self._maze.cell_size
+        row = math.floor(center_y / cell_size)
+        col = math.floor(center_x / cell_size)
+        row = max(0, min(row, len(self._maze.cells) - 1))
+        col = max(0, min(col, len(self._maze.cells[row]) - 1))
         return self._maze.cells[row][col]
 
-    def __get_next_direction_by_cell(self, ghost_cell: Cell, next_cell: Cell) -> Direction:
+    def __get_next_direction_by_cell(self, ghost_cell: Cell, next_cell: Cell) -> Direction | None:
         direction = self._directions.get((
                 next_cell.row - ghost_cell.row,
                 next_cell.col - ghost_cell.col
