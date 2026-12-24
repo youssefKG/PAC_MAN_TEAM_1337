@@ -8,7 +8,7 @@ from src.mazegenerator import MazeGenerator
 from .guide import Guide
 from .instructions_state import TutorialStep, InstructionsState, TutorialState
 from .instructions_maze import InstructionsMaze, TOTAL_ROWS, TOTAL_COLS
-from .result_component import ResultComponent
+from .result_component import ResultComponent, ResultButtonType
 from .timer import Timer
 
 CAPSULE_TIME: float = 100
@@ -98,11 +98,16 @@ class InstructionsScene(BaseScene):
                 self.__state.tutorial_state = TutorialState.INACTIVE
             case TutorialStep.SUPER_PACGUM:
                 self.__guide.mount()
-                self.__state.tutorial_step = TutorialStep.GAME_PLAY
+                self.__state.tutorial_step = TutorialStep.TIME_STARTED
                 self.__state.tutorial_state = TutorialState.INACTIVE
             case TutorialStep.GHOST_EATEN:
                 self.__guide.mount()
                 self.__state.tutorial_state = TutorialState.INACTIVE
+            case TutorialStep.TIME_STARTED:
+                self.__guide.mount()
+                self.__state.tutorial_step = TutorialStep.GAME_PLAY
+                self.__state.tutorial_state = TutorialState.INACTIVE
+                self.__maze_board.start_time()
             case TutorialStep.EAT_SUPER_PACGUM:
                 self.__guide.mount()
                 self.__state.tutorial_step = TutorialStep.GAME_PLAY
@@ -140,10 +145,9 @@ class InstructionsScene(BaseScene):
                 self.__state.tutorial_state = TutorialState.INACTIVE
 
     def __left_right_arrows_events(self, key: Literal[Key.LEFT, Key.RIGHT] | None=None) -> None:
-        if self.__state.tutorial_step in (TutorialStep.DEFEAT, TutorialStep.VICTORY) and key is None and self.__result_component is not None:
+        if self.__state.tutorial_step in (TutorialStep.DEFEAT, TutorialStep.VICTORY) and self.__result_component is not None:
             self.__result_component.change_active_button()
-            pass
-        if key == Key.RIGHT:
+        elif key == Key.RIGHT:
             self.__change_pacman_direction(Key.RIGHT)
         elif key == Key.LEFT:
             self.__change_pacman_direction(Key.LEFT)
@@ -156,17 +160,18 @@ class InstructionsScene(BaseScene):
                 self.__result_component.render()
             return
         match self.__state.tutorial_step:
-            case TutorialStep.GAME_PLAY:
-                for super_pacgum in self.__super_pacgums:
-                    super_pacgum.render()
-                self.__blinky.render()
-                self.__pacman.render()
             case TutorialStep.RESPAWN_TIME_CLOCK:
                 self.__timer.render()
             case TutorialStep.PACGUM:
                 self.__pacman.render()
             case TutorialStep.MOVEMENT:
                 self.__pacman.render()
+            case TutorialStep.GAME_PLAY:
+                for super_pacgum in self.__super_pacgums:
+                    super_pacgum.render()
+                self.__blinky.render()
+                self.__pacman.render()
+                self.__maze_board.render()
             case _:
                 pass
         if self.__state.tutorial_step not in (TutorialStep.VICTORY, TutorialStep.DEFEAT):
@@ -197,6 +202,8 @@ class InstructionsScene(BaseScene):
             self.__maze_generator.generate()
             self.__instructions_maze.draw()
             self.__add_scene_events()
+        else:
+            self.__reset()
         self.__scene_container.mount()
 
     @override
@@ -215,8 +222,16 @@ class InstructionsScene(BaseScene):
         if self.__state.tutorial_state == TutorialState.INACTIVE and self.__state.tutorial_step not in (TutorialStep.DEFEAT, TutorialStep.VICTORY):
             self.__state.tutorial_state= TutorialState.ACTIVE
             self.__guide.unmount()
-        elif self.__state.tutorial_step in (TutorialStep.DEFEAT, TutorialStep.VICTORY):
-            self.__reset()
+        elif (
+            self.__state.tutorial_step in (TutorialStep.DEFEAT, TutorialStep.VICTORY)
+            and self.__result_component is not None
+        ):
+            match self.__result_component.active_button:
+                case ResultButtonType.BACK_TO_MENU:
+                    self.__game_state_manager.change_state(GameState.MENU)
+                    self.unmount()
+                case ResultButtonType.RESTART:
+                    self.__reset()
 
     def __change_pacman_direction(self, pressed_key: Key) -> None:
         if self.__state.tutorial_state == TutorialState.ACTIVE:

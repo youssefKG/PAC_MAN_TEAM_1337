@@ -21,6 +21,9 @@ class DialogueText(str, Enum):
     VICTORY = "Congratulations! You cleared\nthe maze and collected all the gum.\nYou win!"
     GHOST_PURSUIT = "You're the hunter now! Chase\nthe ghosts and eat them while\nyour Super Gum power lasts!"
     EAT_SUPER_PACGUM = "Awesome! You ate a Super Gum!\nNow you have the power to chase\nand eat the ghosts!"
+    TIME_START = "Look to your right! The timer has\nstarted. Collect all the gums before\ntime runs out!"
+
+
 
 class Guide:
     def __init__(
@@ -90,6 +93,8 @@ class Guide:
                 text = DialogueText.DEFEAT.value
             case TutorialStep.EAT_SUPER_PACGUM:
                 text = DialogueText.EAT_SUPER_PACGUM.value
+            case TutorialStep.TIME_STARTED:
+                text = DialogueText.TIME_START.value
             case _:
                 pass
             # ----------------- END GAME END -------------
@@ -109,10 +114,10 @@ class Guide:
     def __new_dialogue(self) -> PngImage:
         dialogue_message: PngImage = self.__engine.new_image(
             image_type=ImageType.PNG_IMAGE,
-            width=0.7,
+            width=0.8,
             height=0.13,
             path="src/assests/dialogue/dialogue_white.png",
-            position=(.2, .5)
+            position=(.15, .5)
         ).set_parent(self.__guide_background).center_y().create()
         return dialogue_message
 

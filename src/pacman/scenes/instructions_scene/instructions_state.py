@@ -2,7 +2,6 @@ from typing import Annotated, TypeAlias
 from enum import Enum, auto
 from dataclasses import dataclass, field
 from src.core import Key
-from .instructions_maze import TOTAL_ROWS, TOTAL_COLS
 
 
 PositionColRowType: TypeAlias = tuple[Annotated[int, "col"], Annotated[int, "row"]]
@@ -18,6 +17,7 @@ class TutorialStep(Enum):
     GAME_PLAY = auto()
     EAT_SUPER_PACGUM = auto()
     RESPAWN_TIME_CLOCK = auto()
+    TIME_STARTED = auto()
 
 class TutorialState(Enum):
     INACTIVE = auto()  # Tutorial has not started
@@ -35,7 +35,7 @@ class InstructionsState:
     total_score: int = 0
     score: int = 0
     total_time: int  = 1000
-    total_hearts: int = 1
+    total_hearts: int = 3
     consumed_hearts: int = 0
     total_super_pacgums :int = 4
     score_per_super_pacgum: int = 20

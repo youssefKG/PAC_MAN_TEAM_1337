@@ -6,7 +6,7 @@ from enum import Enum, auto
 FIRE_WORK_FRAME_NUM = 29
 
 
-class ButtonResultType(Enum):
+class ResultButtonType(Enum):
     RESTART = auto()
     BACK_TO_MENU = auto()
 
@@ -163,7 +163,7 @@ class ResultComponent:
                 color=RgbColors.RED,
                 status=self.__status
         )
-        self.__active_button: ButtonResultType = ButtonResultType.RESTART
+        self.__active_button: ResultButtonType = ResultButtonType.RESTART
 
     def __new_container(self) -> PixelImage:
         background: PixelImage = self.__engine.new_image(
@@ -213,12 +213,16 @@ class ResultComponent:
 
     def change_active_button(self) -> None:
         match self.__active_button:
-            case ButtonResultType.RESTART:
-                self.__active_button = ButtonResultType.BACK_TO_MENU
-            case ButtonResultType.BACK_TO_MENU:
-                self.__active_button = ButtonResultType.RESTART
+            case ResultButtonType.RESTART:
+                self.__active_button = ResultButtonType.BACK_TO_MENU
+            case ResultButtonType.BACK_TO_MENU:
+                self.__active_button = ResultButtonType.RESTART
         self.__restart_button.toggle_background()
         self.__back_to_menu_button.toggle_background()
+
+    @property
+    def active_button(self) -> ResultButtonType:
+        return self.__active_button
 
     def delete(self) -> None:
         self.__container.delete()

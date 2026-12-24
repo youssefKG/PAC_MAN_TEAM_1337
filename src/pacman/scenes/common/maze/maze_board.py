@@ -162,23 +162,21 @@ class _TimeCapsuleComponent:
             position=(x, y)
         ).set_parent(self.__parent).center_y().create()
 
-
-    def update(self) -> None:
+    def render(self) -> None:
         if self.__time_passed >= self.__capsule_time or self.__is_paused:
             return
         start_x: int = 0
         end_x: int = self.__time_capsule_container.width
         start_y: int = int(self.__time_passed * 1)
         end_y: int = int(start_y + 1)
+        self.__time_passed += self.__engine.elapsed_time
         self.__time_capsule_background.np_put_pixel(
             start_x=start_x,
             end_x=end_x,
             start_y=start_x,
             end_y=end_y,
             color= RgbColors.TRANSPARENT_GREEN
-       )
-
-    def render(self) -> None:
+        )
         self.__sandclock.render()
     
     def update_total_time(self, total_time: int) -> None:
@@ -352,7 +350,6 @@ class MazeBoard:
             maze_wrapper=self.__maze_wrapper,
             total_score=self.__state.total_score
         )
-        self.__is_time_paused: bool = True
 
     def update_total_score(self, new_total_score: int) -> None:
         """Update the maximum available score.
@@ -361,6 +358,7 @@ class MazeBoard:
             new_total_score: New total score value.
         """
         self.__score_capsule_component.update_total_score(new_total_score)
+
 
     def update_score(self, new_score: int) -> None:
         """Update the current score.
@@ -405,8 +403,9 @@ class MazeBoard:
 
     def start_time(self) -> None:
         """Start the time capsule."""
-        self.__is_time_paused = False
+        self.__capsule_time_component.start()
 
     def pause_time(self) -> None:
         """Pause the time capsule."""
-        self.__is_time_paused = True
+        self.__capsule_time_component.pause()
+
