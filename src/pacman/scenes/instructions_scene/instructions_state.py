@@ -34,9 +34,10 @@ class InstructionsState:
     score_per_pacgum: int = 10
     total_score: int = 0
     score: int = 0
-    total_time: int  = 1000
+    total_time: int  = 100
     total_hearts: int = 3
     consumed_hearts: int = 0
+    time_counter: float = 0.
     total_super_pacgums :int = 4
     score_per_super_pacgum: int = 20
     time_to_respawn: float = 2.

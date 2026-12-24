@@ -7,8 +7,6 @@ _CAPSULE_WIDTH = 0.1
 _SCATTERED_HEART_FRAMES = 10
 _CAPSULE_HEIGHT = .4
 
-_TIME_BACKGROUND_STEP: int = 5
-
 @dataclass(frozen=False, slots=True)
 class MazeBoardState:
     total_score: int =0
@@ -162,14 +160,18 @@ class _TimeCapsuleComponent:
             position=(x, y)
         ).set_parent(self.__parent).center_y().create()
 
+
+    def update(self) -> None:
+        pass
+
     def render(self) -> None:
         if self.__time_passed >= self.__capsule_time or self.__is_paused:
             return
+        elapsed_time: float = self.__engine.elapsed_time
         start_x: int = 0
         end_x: int = self.__time_capsule_container.width
-        start_y: int = int(self.__time_passed * 1)
-        end_y: int = int(start_y + 1)
-        self.__time_passed += self.__engine.elapsed_time
+        start_y: int = int((self.__time_passed * self.__time_capsule_background.height) / self.__capsule_time)
+        end_y: int = start_y + int((elapsed_time * self.__time_capsule_background.height) / self.__capsule_time)
         self.__time_capsule_background.np_put_pixel(
             start_x=start_x,
             end_x=end_x,
@@ -177,6 +179,7 @@ class _TimeCapsuleComponent:
             end_y=end_y,
             color= RgbColors.TRANSPARENT_GREEN
         )
+        self.__time_passed += elapsed_time
         self.__sandclock.render()
     
     def update_total_time(self, total_time: int) -> None:
@@ -189,6 +192,11 @@ class _TimeCapsuleComponent:
 
     def pause(self) -> None:
         self.__is_paused = True
+
+
+    @property
+    def time_passed(self) -> float:
+        return self.__time_passed
 
 
 
@@ -285,6 +293,7 @@ class _ScoreCapsuleComponent:
             self.__score_background.np_put_pixel(start_x, end_x, 0, end_y, RgbColors.GREEN)
 
 
+
     def update_total_score(self, total_score: int) -> None:
         self.__total_score = total_score
         self.__total_score_part.update_text(
@@ -351,6 +360,10 @@ class MazeBoard:
             total_score=self.__state.total_score
         )
 
+    @property
+    def time_passed(self) -> float:
+        return self.__capsule_time_component.time_passed
+
     def update_total_score(self, new_total_score: int) -> None:
         """Update the maximum available score.
 
@@ -409,3 +422,5 @@ class MazeBoard:
         """Pause the time capsule."""
         self.__capsule_time_component.pause()
 
+    def update(self) -> None:
+        self.__capsule_time_component.update()
