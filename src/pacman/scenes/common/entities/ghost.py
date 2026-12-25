@@ -60,6 +60,14 @@ class Ghost(LivingEntity, ABC):
         return self._ghost_state
 
     def change_state(self, new_state: GhostState) -> None:
+        # match new_state:
+        #     case GhostState.NORMAL:
+        #         self._killed_ghost.hide()
+        #         self._ghost.display()
+        #     case GhostState.FRIGHTENED:
+        #         self._ghost.hide()
+        #         self._killed_ghost.display()
+        #
         self._ghost_state = new_state
 
 

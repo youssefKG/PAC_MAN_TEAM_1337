@@ -1,5 +1,6 @@
 from typing import override
 import math
+from enum import Enum, auto
 
 from src.core import Engine, FrameImage, ImageType, PixelImage, PngImage, Vector2
 
@@ -8,6 +9,13 @@ from src.pacman.scenes.common.maze import Cell, Maze
 from .living_entity import LivingEntity
 from .direction import Direction
 
+
+class PacmanState(Enum):
+    NORMAL = auto()
+    RUNNING = auto()
+
+    RESPAWN = auto()
+    EATEN_SUPER_PACGUM = auto()
 
 class Pacman(LivingEntity):
     def __init__(
@@ -37,6 +45,7 @@ class Pacman(LivingEntity):
         self.__next_direction: Direction | None = None
         self.__is_paused = False
 
+        self.__pacman_state: PacmanState = PacmanState.RUNNING
         self.__can_eat_ghosts: bool = False
 
     @override
@@ -178,6 +187,13 @@ class Pacman(LivingEntity):
         self._pacman.position.x = x + self.__maze.position.x
         self._pacman.position.y = y + self.__maze.position.y
         self.render()
+
+    @property
+    def state(self) -> PacmanState:
+        return self.__pacman_state
+
+    def change_state(self, new_state: PacmanState) -> None:
+        self.__pacman_state = new_state
 
     @property
     def can_eat_ghosts(self) -> bool:
