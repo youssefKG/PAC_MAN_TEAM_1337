@@ -62,6 +62,12 @@ class Engine:
             )
             sys.exit(1)
         self.__renderer = Renderer(1, 1, title.encode("ASCII"), True)
+        if not self.__renderer:
+            Logger.error(
+                "Could not initialize the MLX renderer. Check the graphical display.",
+                "ENGINE"
+            )
+            sys.exit(1)
         if monitor_size:
             self.__window_width, self.__window_height = get_monitor_size()
         else:

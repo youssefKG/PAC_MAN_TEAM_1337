@@ -7,6 +7,15 @@ from src.pacman.scenes.common.maze import Maze, Cell
 from src.enums import Direction 
 from .pacman import Pacman
 
+from enum import Enum, auto
+
+class GhostState(Enum):
+    NORMAL = auto()
+    FRIGHTENED = auto()
+    RESPAWN = auto()
+    RANDOM = auto()
+    PACMAN_RESPAWN = auto()
+
 
 class Ghost(LivingEntity, ABC):
     def __init__(
@@ -38,14 +47,29 @@ class Ghost(LivingEntity, ABC):
         self._current_ghost = self._ghost
 
         self._directions: dict[tuple[int, int], Direction] = {
-                (-1, 0): Direction(0),
-                (0, 1): Direction(1),
-                (1, 0): Direction(2),
-                (0, -1): Direction(3)
+                (-1, 0): Direction.UP,
+                (0, 1): Direction.RIGHT,
+                (1, 0): Direction.DOWN,
+                (0, -1): Direction.LEFT
         }
  
-        self._time_accumulator: float = .0
-        self._multiplier: int = 0
+        self._ghost_state: GhostState = GhostState.NORMAL
+
+    @property
+    def state(self) -> GhostState:
+        return self._ghost_state
+
+    def change_state(self, new_state: GhostState) -> None:
+        # match new_state:
+        #     case GhostState.NORMAL:
+        #         self._killed_ghost.hide()
+        #         self._ghost.display()
+        #     case GhostState.FRIGHTENED:
+        #         self._ghost.hide()
+        #         self._killed_ghost.display()
+        #
+        self._ghost_state = new_state
+
 
     def _new_killed_ghost(self) -> FrameImage:
         return self._engine.new_image(

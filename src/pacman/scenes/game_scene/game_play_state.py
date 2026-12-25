@@ -3,11 +3,13 @@ from enum import Enum, auto
 
 class GamePlayState(Enum):
     START = auto()
-    PLAY = auto()
-    PAUSE = auto()
-    WIN = auto()
-    LOSE = auto()
-    STOP = auto()
+    RUNNING = auto()
+    CHASING = auto()
+    PACMAN_RESPAWN = auto()
+    PAUSED = auto()
+    VICTORY = auto()
+    DEFEAT  = auto()
+    INPUT = auto()
 
 
 class CheatModeState(Enum):

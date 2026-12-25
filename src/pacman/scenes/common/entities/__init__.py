@@ -7,7 +7,8 @@ from .clyde import Clyde
 from .inky import Inky
 # from .Blin import Pinky
 # from src.pacman.scenes.common.entities import Entity, Pacman, Pinky, Blinky, Inky, Clyde
-
+from .ghost import GhostState
+from .pacman import PacmanState
 
 __all__ = [
     "Pacman",
@@ -19,5 +20,9 @@ __all__ = [
     "Clyde",
     "SuperPacgum",
     "PacgumFactory",
-    "PacgumType"
+    "PacgumType",
+
+
+    "GhostState",
+    "PacmanState"
 ]
