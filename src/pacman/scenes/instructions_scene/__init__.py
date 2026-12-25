@@ -1,23 +1,17 @@
 from typing import override, Literal
+
 from src.core import Engine, PixelImage, ImageType, Key
+
 from src.pacman.game_state import GameStateManager, GameState
 from src.pacman.scenes.base import BaseScene
-from src.pacman.scenes.common import Direction, Pacman, Pacgum, MazeBoard, MazeBoardState, PacgumFactory, SuperPacgum, PacgumType, Blinky
+from src.pacman.scenes.common import Direction, Pacman, Pacgum, MazeBoard, MazeBoardState, PacgumFactory, SuperPacgum, PacgumType, Blinky, Timer
 from src.mazegenerator import MazeGenerator
-
 from .guide import Guide
 from .instructions_state import TutorialStep, InstructionsState, TutorialState
 from .instructions_maze import InstructionsMaze, TOTAL_ROWS, TOTAL_COLS
 from .result_component import ResultComponent, ResultButtonType
-from .timer import Timer
 
 CAPSULE_TIME: float = 100
-
-FRAME_PASSED = 0
-
-SPEED = 2
-
-TOTAL_SUPER_PACGUM = 4
 
 SUPER_PACGUMS_ROWS_COLS: list[tuple[int, int]] = [
     (0, 0),
@@ -25,9 +19,16 @@ SUPER_PACGUMS_ROWS_COLS: list[tuple[int, int]] = [
     (0, TOTAL_ROWS - 1),
     (TOTAL_COLS - 1, TOTAL_ROWS - 1)
 ]
-
 PACMAN_START_ROW = (TOTAL_ROWS - 1) // 2
 PACMAN_START_COL = (TOTAL_COLS - 1) // 2
+TOTAL_42_CELLS = 18
+
+
+class EntityManager:
+    def __init__(self, engine: Engine, total_rows: int, total_cols: int) -> None:
+        self.__engine: Engine
+        self.__total_rows: int = total_rows
+        self.__total_cols: int = total_cols
 
 class InstructionsScene(BaseScene):
     def __init__(
@@ -39,7 +40,7 @@ class InstructionsScene(BaseScene):
         self.__game_state_manager: GameStateManager = game_state_manager
         self.__scene_container: PixelImage = self.__new_scene_container()
         self.__maze_generator: MazeGenerator = MazeGenerator(size=(TOTAL_COLS, TOTAL_ROWS))
-        self.__state: InstructionsState = InstructionsState()
+        self.__state: InstructionsState = InstructionsState(total_pacgums=(TOTAL_ROWS * TOTAL_COLS - TOTAL_42_CELLS))
         self.__instructions_maze: InstructionsMaze = InstructionsMaze(
             engine=self._engine,
             parent=self.__scene_container,
@@ -58,7 +59,6 @@ class InstructionsScene(BaseScene):
         self.__super_pacgums: list[SuperPacgum] = self.__new_super_pacgums()
         self.__pacgums: list[Pacgum | None] = self.__new_pacgums()
         # ******************* PACGUMS(SUPER, REGULAR) START *****************
-
         # ************************ START LIVING ENTITIES *************************
         self.__pacman: Pacman = self.__new_pacman()
         self.__blinky: Blinky = self.__new_blinky()
@@ -73,16 +73,19 @@ class InstructionsScene(BaseScene):
 
     @override
     def update(self) -> None:
+        if self.__game_state_manager.state != GameState.INSTRUCTIONS:
+            return
         if self.__state.tutorial_state == TutorialState.INACTIVE:
             return
         match self.__state.tutorial_step:
             case TutorialStep.MOVEMENT:
                 if len(self.__state.pressed_keys) == 4:
                     self.__state.tutorial_step = TutorialStep.PACGUM
-                    self.__show_pacgums()
+                    for pacgum in self.__pacgums:
+                        if pacgum:
+                            pacgum.display()
                     self.__state.tutorial_state = TutorialState.INACTIVE
                     self.__guide.mount()
-                    self.__maze_board.pause_time()
                 else:
                     self.__pacman.update()
             case TutorialStep.PACGUM:
@@ -98,9 +101,13 @@ class InstructionsScene(BaseScene):
                 self.__state.tutorial_state = TutorialState.INACTIVE
             case TutorialStep.SUPER_PACGUM:
                 self.__guide.mount()
-                self.__state.tutorial_step = TutorialStep.GAME_PLAY
+                self.__state.tutorial_step = TutorialStep.TIME_ACTIVATION
                 self.__state.tutorial_state = TutorialState.INACTIVE
+            case TutorialStep.TIME_ACTIVATION:
                 self.__maze_board.start_time()
+                self.__state.tutorial_state = TutorialState.INACTIVE
+                self.__guide.mount()
+                self.__state.tutorial_step = TutorialStep.GAME_PLAY
             case TutorialStep.GHOST_EATEN:
                 self.__guide.mount()
                 self.__state.tutorial_state = TutorialState.INACTIVE
@@ -141,54 +148,39 @@ class InstructionsScene(BaseScene):
                 )
                 self.__result_component.mount()
                 self.__state.tutorial_state = TutorialState.INACTIVE
-            case _:
-                pass
 
-    def __left_right_arrows_events(self, key: Literal[Key.LEFT, Key.RIGHT] | None=None) -> None:
+    def __up_down_events(self, key: Literal[Key.UP, Key.DOWN] | None=None) -> None:
         if self.__state.tutorial_step in (TutorialStep.DEFEAT, TutorialStep.VICTORY) and self.__result_component is not None:
             self.__result_component.change_active_button()
-        elif key == Key.RIGHT:
-            self.__change_pacman_direction(Key.RIGHT)
-        elif key == Key.LEFT:
-            self.__change_pacman_direction(Key.LEFT)
+        elif key == Key.UP:
+            self.__change_pacman_direction(Key.UP)
+        elif key == Key.DOWN:
+            self.__change_pacman_direction(Key.DOWN)
 
     @override
     def render(self) -> None:
-        if self.__state.tutorial_state  == TutorialState.INACTIVE:
-            self.__guide.render()
-            if self.__result_component is not None:
-                self.__result_component.render()
-            return
-        match self.__state.tutorial_step:
-            case TutorialStep.GAME_PLAY:
-                for super_pacgum in self.__super_pacgums:
-                    super_pacgum.render()
-                self.__blinky.render()
-                self.__pacman.render()
-                self.__maze_board.render()
-            case TutorialStep.RESPAWN_TIME_CLOCK:
-                self.__timer.render()
-            case TutorialStep.PACGUM:
-                self.__pacman.render()
-            case TutorialStep.MOVEMENT:
-                self.__pacman.render()
-            case _:
-                pass
-        self.__pacman.render()
-
-    def __detect_collision_with_pacgums(self) -> None:
-        pacman_x, pacman_y = self.__pacman.position_on_maze()
-        pacman_col, pacman_row = self.__instructions_maze.maze.x_y_to_col_row(x=pacman_x, y=pacman_y)
-        pacgum_idx: int = pacman_row * self.__instructions_maze.total_rows + pacman_col
-        pacgum: Pacgum | None = self.__pacgums[pacgum_idx]
-        if pacgum is not None and not pacgum.is_eaten and self.__pacman.is_collide(pacgum):
-            self.__state.eaten_gums_counter += 1
-            self.__state.score += self.__state.score_per_pacgum
-            self.__maze_board.update_score(self.__state.score)
-            pacgum.set_is_eaten(True)
-            pacgum.hide()
-            if self.__state.eaten_gums_counter == self.__state.total_pacgums:
-                self.__state.tutorial_step = TutorialStep.VICTORY
+        match self.__state.tutorial_state:
+            case TutorialState.INACTIVE:
+                if self.__state.tutorial_step not in (TutorialStep.DEFEAT, TutorialStep.VICTORY):
+                    self.__guide.render()
+                elif self.__result_component is not None:
+                    self.__result_component.render()
+            case TutorialState.ACTIVE:
+                match self.__state.tutorial_step:
+                    case TutorialStep.GAME_PLAY:
+                        for super_pacgum in self.__super_pacgums:
+                            super_pacgum.render()
+                        self.__blinky.render()
+                        self.__pacman.render()
+                        self.__maze_board.render()
+                    case TutorialStep.RESPAWN_TIME_CLOCK:
+                        self.__timer.render()
+                    case TutorialStep.PACGUM:
+                        self.__pacman.render()
+                    case TutorialStep.MOVEMENT:
+                        self.__pacman.render()
+                    case _:
+                        pass
     # ********************************** UPDATE END ***********************************
 
     @override
@@ -199,20 +191,13 @@ class InstructionsScene(BaseScene):
             self.__maze_generator.generate()
             self.__instructions_maze.draw()
             self.__add_scene_events()
-        else:
-            self.__reset()
+        self.__reset()
         self.__scene_container.mount()
 
     @override
     def unmount(self) -> None:
         super().unmount()
         self.__scene_container.unmount()
-
-
-    def __show_pacgums(self) -> None:
-        for pacgum in self.__pacgums:
-            if pacgum:
-                pacgum.display()
 
     # **************************** START EVENTS ********************
     def __on_press_enter(self) -> None:
@@ -225,12 +210,9 @@ class InstructionsScene(BaseScene):
         ):
             match self.__result_component.active_button:
                 case ResultButtonType.BACK_TO_MENU:
-                    self.__game_state_manager.change_state(GameState.MENU)
-                    self.unmount()
+                    self.__back_to_menu()
                 case ResultButtonType.RESTART:
                     self.__reset()
-                    self.unmount()
-                    self.mount()
 
     def __change_pacman_direction(self, pressed_key: Key) -> None:
         if self.__state.tutorial_state == TutorialState.ACTIVE:
@@ -254,21 +236,21 @@ class InstructionsScene(BaseScene):
                 case _:
                     ...
 
+    def __back_to_menu(self) -> None:
+        self.unmount()
+        self.__game_state_manager.change_state(GameState.MENU)
+
     def __add_scene_events(self) -> None:
-        def on_escape() -> None:
-            self.unmount()
-            self.__game_state_manager.change_state(GameState.MENU)
         self._events_container.add_event(key=Key.W, callback=lambda: self.__change_pacman_direction(Key.W))
-        self._events_container.add_event(key=Key.UP, callback=lambda: self.__change_pacman_direction(Key.UP))
-        self._events_container.add_event(key=Key.DOWN, callback=lambda: self.__change_pacman_direction(Key.DOWN))
+        self._events_container.add_event(key=Key.UP, callback=lambda: self.__up_down_events(Key.UP))
+        self._events_container.add_event(key=Key.DOWN, callback=lambda: self.__up_down_events(Key.DOWN))
         self._events_container.add_event(key=Key.S, callback=lambda: self.__change_pacman_direction(Key.S))
-        self._events_container.add_event(key=Key.LEFT, callback=lambda: self.__left_right_arrows_events(Key.LEFT))
+        self._events_container.add_event(key=Key.LEFT, callback=lambda: self.__change_pacman_direction(Key.LEFT))
         self._events_container.add_event(key=Key.D, callback=lambda: self.__change_pacman_direction(Key.D))
-        self._events_container.add_event(key=Key.RIGHT, callback=lambda: self.__left_right_arrows_events(Key.RIGHT))
+        self._events_container.add_event(key=Key.RIGHT, callback=lambda: self.__change_pacman_direction(Key.RIGHT))
         self._events_container.add_event(key=Key.A, callback=lambda: self.__change_pacman_direction(Key.A))
-        self._events_container.add_event(key=Key.ESC, callback=on_escape)
+        self._events_container.add_event(key=Key.ESC, callback=self.__back_to_menu)
         self._events_container.add_event(key=Key.ENTER, callback=self.__on_press_enter)
-        # self._events_container.add_event(key=Key.L, callback=self.__reset)
     # **************************** END EVENTS ********************
 
     # ************** START SCENE INSTRUCTIONS COMPONENTS ********************
@@ -287,7 +269,6 @@ class InstructionsScene(BaseScene):
                         is_visible=False
                     )
                     pacgums.append(gum)
-                    self.__state.total_pacgums += 1
                 else:
                     pacgums.append(None)
         return pacgums
@@ -330,10 +311,7 @@ class InstructionsScene(BaseScene):
     def __maze_board_default_state(self) -> MazeBoardState:
         state=MazeBoardState(
             total_time=self.__state.total_time,
-            total_score=(
-                self.__state.score_per_pacgum * sum(1 for pacgum in self.__pacgums if pacgum)
-                + self.__state.score_per_super_pacgum  * self.__state.total_super_pacgums
-            ),
+            total_pacgums=((TOTAL_ROWS * TOTAL_COLS) - TOTAL_42_CELLS),
             total_hearts=self.__state.total_hearts
         )
         return state
@@ -374,6 +352,20 @@ class InstructionsScene(BaseScene):
             else:
                 self.__state.tutorial_step = TutorialStep.DEFEAT
             self.__maze_board.pop_heart()
+
+    def __detect_collision_with_pacgums(self) -> None:
+        pacman_x, pacman_y = self.__pacman.position_on_maze()
+        pacman_col, pacman_row = self.__instructions_maze.maze.x_y_to_col_row(x=pacman_x, y=pacman_y)
+        pacgum_idx: int = pacman_row * self.__instructions_maze.total_rows + pacman_col
+        pacgum: Pacgum | None = self.__pacgums[pacgum_idx]
+        if pacgum is not None and not pacgum.is_eaten and self.__pacman.is_collide(pacgum):
+            self.__state.eaten_gums_counter += 1
+            self.__state.score += self.__state.score_per_pacgum
+            self.__maze_board.update_score(self.__state.eaten_gums_counter)
+            pacgum.set_is_eaten(True)
+            pacgum.hide()
+            if self.__state.eaten_gums_counter >= self.__state.total_pacgums:
+                self.__state.tutorial_step = TutorialStep.VICTORY
     # ********************************* COLLISIONS START *******************************************
 
     # ************** END SCENE INSTRUCTIONS COMPONENTS ********************
@@ -384,7 +376,7 @@ class InstructionsScene(BaseScene):
         )
 
     def __reset(self) -> None:
-        self.__state = InstructionsState()
+        self.__state = InstructionsState(total_pacgums=TOTAL_ROWS * TOTAL_COLS  - TOTAL_42_CELLS)
         self.__guide.set_instructions_state(self.__state)
         self.__guide.mount()
         for pacgum in self.__pacgums:
@@ -395,9 +387,9 @@ class InstructionsScene(BaseScene):
             super_pacgum.hide()
             super_pacgum.set_is_eaten(False)
         self.__maze_board.set_state(self.__maze_board_default_state)
-        self.__pacman.set_position(*self.__col_row_to_x_y_on_maze(PACMAN_START_COL, PACMAN_START_ROW))
         if self.__result_component is not None:
             self.__result_component.delete()
             self.__result_component = None
+        self.__pacman.set_position(*self.__col_row_to_x_y_on_maze(PACMAN_START_COL, PACMAN_START_ROW))
 
 __all__ = ["InstructionsScene"]

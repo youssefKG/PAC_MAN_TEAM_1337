@@ -17,7 +17,7 @@ class TutorialStep(Enum):
     GAME_PLAY = auto()
     EAT_SUPER_PACGUM = auto()
     RESPAWN_TIME_CLOCK = auto()
-    TIME_STARTED = auto()
+    TIME_ACTIVATION = auto()
 
 class TutorialState(Enum):
     INACTIVE = auto()  # Tutorial has not started
@@ -34,8 +34,8 @@ class InstructionsState:
     score_per_pacgum: int = 10
     total_score: int = 0
     score: int = 0
-    total_time: int  = 100
-    total_hearts: int = 3
+    total_time: int  = 10
+    total_hearts: int = 5
     consumed_hearts: int = 0
     time_counter: float = 0.
     total_super_pacgums :int = 4

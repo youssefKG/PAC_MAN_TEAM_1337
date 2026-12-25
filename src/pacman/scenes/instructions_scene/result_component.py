@@ -57,7 +57,7 @@ class ResultButton:
             row=3,
             col=2,
             position=self.__position,
-        ).set_parent(self.__parent).create()
+        ).set_parent(self.__parent).center_x().create()
 
     def __new_background(self) -> PixelImage:
         background: PixelImage = self.__engine.new_image(
@@ -142,7 +142,7 @@ class ResultComponent:
             title="Restart",
             width=.40,
             height=.12,
-            position=(.1, .45),
+            position=(.5, .45),
             status=self.__status,
             is_active=True
         )
@@ -152,7 +152,7 @@ class ResultComponent:
             title="BACK TO MENU",
             width=.42,
             height=.12,
-            position=(.5, .45),
+            position=(.5, .56),
             status=self.__status,
             is_active=False
         )

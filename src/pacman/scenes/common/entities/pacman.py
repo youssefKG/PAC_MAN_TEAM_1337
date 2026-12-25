@@ -148,12 +148,6 @@ class Pacman(LivingEntity):
         self._pacman = target
         self._pacman.mount()
 
-    def pause(self) -> None:
-        self.__is_paused = True
-
-    def run(self) -> None:
-        self.__is_paused = False
-
     @property
     def direction(self) -> Direction | None:
         return self.__direction
@@ -178,7 +172,6 @@ class Pacman(LivingEntity):
         for pacman in (self.__pacman_left, self.__pacman_right, self.__pacman_up, self.__pacman_down):
             pacman.position.x = self._pacman.position.x
             pacman.position.y = self._pacman.position.y
-        self.render()
 
     def delete(self) -> None:
         self._pacman.delete()
