@@ -65,11 +65,12 @@ class GameScene(BaseScene):
         self.__pinky: Pinky = self.__new_pinky()
         self.__clyde: Clyde = self.__new_clyde()
         self.__inky: Inky = self.__new_inky()
+        self.__moving_ghosts: tuple[Blinky | Inky | Clyde, ...] = (
+            self.__blinky,
+            self.__inky,
+            self.__clyde,
+        )
 
-        # self.__timer: Timer = Timer(
-        #     engine=self._engine,
-        #     parent=self.__scene_container
-        # )
         #---------------- start panel --------------------------------------- 
         self.__start_panel: StartPanel = StartPanel(engine=self._engine, parent=self.__scene_container)
         #----------------- pause game -----------------------
@@ -88,8 +89,10 @@ class GameScene(BaseScene):
         self.__start_panel_start_time = None
         self.__is_updated_start_text: bool = True
 
+    
         self.__pacman_respawn_start_time: float | None = None
-        self.__respawn_blinky_start_time: float | None = None
+        self.__running_start_time: float | None = None
+        self.__respawn_ghost_start_times: dict[Blinky | Inky | Clyde, float] = {}
         self.__respawn_pinky_start_time: float | None = None
         self.__respawn_inky_start_time: float | None = None
 
@@ -171,6 +174,13 @@ class GameScene(BaseScene):
             case GamePlayState.START:
                self.__update_in_start_state()
             case GamePlayState.RUNNING:
+                if self.__running_start_time is None:
+                    self.__running_start_time = time.time()
+                if time.time() >= self.__running_start_time + 3:
+                    for ghost in self.__moving_ghosts:
+                        if ghost.state == GhostState.RANDOM:
+                            ghost.change_state(GhostState.NORMAL)
+
                 self.__update_in_running_state()
             case GamePlayState.CHASING:
                 if self.__chasing_start_time is None:
@@ -178,25 +188,31 @@ class GameScene(BaseScene):
                 if time.time() >= self.__chasing_start_time + self.CHASING_PER_SECOND:
                     self.__state = GamePlayState.RUNNING
                     self.__pacman.change_state(PacmanState.NORMAL)
-                    self.__blinky.change_state(GhostState.NORMAL)
+                    for ghost in self.__moving_ghosts:
+                        ghost.change_state(GhostState.NORMAL)
+                    self.__respawn_ghost_start_times.clear()
                     self.__chasing_start_time = None
                     return
                 self.__update_in_running_state()
             case GamePlayState.PACMAN_RESPAWN:
                 if self.__pacman_respawn_start_time is None:
+                    for ghost in self.__moving_ghosts:
+                        ghost.change_state(GhostState.RANDOM)
                     self.__pacman_respawn_start_time = time.time()
-                    return
 
-                if time.time() >= self.__pacman_respawn_start_time + self.RESPAWN_PER_SECOND:
+                for ghost in self.__moving_ghosts:
+                    ghost.update()
+                if (
+                    time.time() >= self.__pacman_respawn_start_time + self.RESPAWN_PER_SECOND
+                    and all(not self.__pacman.is_collide(ghost) for ghost in self.__moving_ghosts)
+                ):
+                    self.__pacman_respawn_start_time = None
                     self.__state = GamePlayState.RUNNING
-                    if self__pacman_state == PacmanState.NORMAL:
-                        self.__pacman_state = PacmaState.RUNNING
-                    if self.__pacman.state == PacmanState.NORMAL:
-                        self.__blinky.change_state(GhostState.NORMAL)
-                    elif self.__pacman.state == PacmanState.EATEN_SUPER_PACGUM:
-                        self.__blinky.change_state(GhostState.FRIGHTENED)
-                    else:
-                        self.__blinky.change_state(GhostState.NORMAL)
+                    self.__running_start_time = None
+                    self.__pacman.change_state(PacmanState.NORMAL)
+                    for ghost in self.__moving_ghosts:
+                        ghost.change_state(GhostState.NORMAL)
+    
             case GamePlayState.PAUSED:
                 self.__update_in_pause_state() 
             case GamePlayState.VICTORY:
@@ -206,7 +222,6 @@ class GameScene(BaseScene):
             case GamePlayState.INPUT:
                 self.__update_in_input_state()
             case _:
-                # self.__return_to_menu()
                 ...
 
     def __update_in_pacman_respawn_state(self) -> None:
@@ -245,25 +260,37 @@ class GameScene(BaseScene):
             if super_gum is not None and self.__pacman.is_collide(super_gum):
                 super_gum.delete()
                 self.__pacman.change_state(PacmanState.EATEN_SUPER_PACGUM)
-                self.__blinky.change_state(GhostState.FRIGHTENED)
+                for ghost in self.__moving_ghosts:
+                    ghost.change_state(GhostState.FRIGHTENED)
                 self.__chasing_start_time = None
                 self.__state = GamePlayState.CHASING
                 del self.__super_pacgums[idx]
 
     def __check_pacman_collision_with_ghosts(self) -> None:
-        if self.__pacman.is_collide(self.__blinky):
+        collided_ghosts = [
+            ghost for ghost in self.__moving_ghosts
+            if self.__pacman.is_collide(ghost)
+        ]
+        if collided_ghosts:
             if self.__state == GamePlayState.RUNNING:
                 self.__state = GamePlayState.PACMAN_RESPAWN
                 self.__pacman.change_state(PacmanState.RESPAWN)
-                self.__blinky.change_state(GhostState.PACMAN_RESPAWN)
+                for ghost in self.__moving_ghosts:
+                    ghost.change_state(GhostState.PACMAN_RESPAWN)
 
             elif self.__state == GamePlayState.CHASING:
-                self.__blinky.change_state(GhostState.RESPAWN)
-                if self.__respawn_blinky_start_time is None:
-                    self.__respawn_blinky_start_time = time.time()
-                if time.time() >= self.__respawn_blinky_start_time + 3:
-                    self.__respawn_blinky_start_time = None
-                    self.__blinky.change_state(GhostState.FRIGHTENED)
+                for ghost in collided_ghosts:
+                    ghost.change_state(GhostState.RESPAWN)
+                    self.__respawn_ghost_start_times.setdefault(ghost, time.time())
+
+            elif self.__state == GamePlayState.PACMAN_RESPAWN:
+                for ghost in collided_ghosts:
+                    ghost.change_state(GhostState.RANDOM)
+            
+            elif self.__state == GamePlayState.PACMAN_RESPAWN:
+                print("blinky_state", self.__blinky.state)
+                self.__blinky.change_state(GhostState.RANDOM)
+                
             # elif self.__state == GamePlayState.CHASING:
             #     self.__blinky.change_state(GhostState.RESPAWN)
             #
@@ -290,6 +317,14 @@ class GameScene(BaseScene):
         #         pass
         #
     def __update_in_running_state(self) -> None:
+        if self.__running_start_time is None:
+            self.__running_start_time = time.time()
+
+        for ghost, respawn_start_time in tuple(self.__respawn_ghost_start_times.items()):
+            if time.time() >= respawn_start_time + 3:
+                ghost.change_state(GhostState.FRIGHTENED)
+                del self.__respawn_ghost_start_times[ghost]
+     
         print(self.__pacman.state)
         print(self.__blinky.state)
         print("___" * 20)
@@ -307,7 +342,8 @@ class GameScene(BaseScene):
         if self.__config.player.lives == 0:
             self.__state = GamePlayState.DEFEAT
 
-        self.__blinky.update()
+        for ghost in self.__moving_ghosts:
+            ghost.update()
         self.__pacman.update()
 
     def __update_in_pause_state(self) -> None:
@@ -379,10 +415,9 @@ class GameScene(BaseScene):
         self.__maze_board.render()
 
         self.__pacman.render()
-        self.__blinky.render()
+        for ghost in self.__moving_ghosts:
+            ghost.render()
         # self.__pinky.render()
-        # self.__clyde.render()
-        # self.__inky.render()
         for super_pacgum in self.__super_pacgums:
             if super_pacgum is not None:
                 super_pacgum.render()

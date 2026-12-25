@@ -13,6 +13,7 @@ class GhostState(Enum):
     NORMAL = auto()
     FRIGHTENED = auto()
     RESPAWN = auto()
+    RANDOM = auto()
     PACMAN_RESPAWN = auto()
 
 

@@ -1,6 +1,26 @@
 [
     {
         "name": "HICHAM",
+        "points": 930
+    },
+    {
+        "name": "LLLLL",
+        "points": 930
+    },
+    {
+        "name": "LEOMESSI",
+        "points": 930
+    },
+    {
+        "name": "DARWIN",
+        "points": 930
+    },
+    {
+        "name": "DARWIN",
+        "points": 920
+    },
+    {
+        "name": "HICHAM",
         "points": 250
     },
     {
@@ -17,26 +37,6 @@
     },
     {
         "name": "DD",
-        "points": 250
-    },
-    {
-        "name": "DARWIN",
-        "points": 250
-    },
-    {
-        "name": "SPOO",
-        "points": 250
-    },
-    {
-        "name": "JOHNWICK",
-        "points": 250
-    },
-    {
-        "name": "DARWIN",
-        "points": 250
-    },
-    {
-        "name": "LIKWAK",
         "points": 250
     }
 ]

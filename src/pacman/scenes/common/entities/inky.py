@@ -1,7 +1,7 @@
 import random
 import math
 from src.core import Engine, PixelImage, PngImage, FrameImage, Vector2
-from .ghost import Ghost
+from .ghost import Ghost, GhostState
 from src.pacman.scenes.common.maze import Maze, Cell
 from typing import override, final
 from src.enums import Direction
@@ -33,18 +33,23 @@ class Inky(Ghost):
             pacman=pacman
         )
         self._ghost: FrameImage = self._new_ghost()
+        self._current_ghost = self._ghost
+        self.__start_position: tuple[int, int] = position
 
     def render(self) -> None:
-        self._ghost.render()
+        self._current_ghost.render()
 
     @override
     def update(self) -> None:
+        if self._pacman is None:
+            return
+
         pacman_x = self._pacman.position().x - self._maze.position.x
         pacman_y = self._pacman.position().y - self._maze.position.y
         pacman_cell = self.__get_cell_from_position(pacman_x, pacman_y)
 
-        ghost_x = self._ghost.position.x - self._maze.position.x
-        ghost_y = self._ghost.position.y - self._maze.position.y
+        ghost_x = self._current_ghost.position.x - self._maze.position.x
+        ghost_y = self._current_ghost.position.y - self._maze.position.y
         ghost_cell = self.__get_cell_from_position(ghost_x, ghost_y)
         cell_center = (
             ghost_cell.x + self._maze.cell_border_size,
@@ -52,28 +57,85 @@ class Inky(Ghost):
         )
         is_at_cell_center = math.dist((ghost_x, ghost_y), cell_center) == .0
 
-        if is_at_cell_center or self._next_cell is None:
-            available_cells = self._get_available_cells(ghost_cell) 
-            if self._direction is not None and len(available_cells) > 1:
-                reverse_direction = Direction((self._direction.value + 2) % 4)
-                forward_options = [
-                    cell
-                    for cell in available_cells
-                    if self._directions.get((
-                        cell.row - ghost_cell.row,
-                        cell.col - ghost_cell.col
-                    )) != reverse_direction
-                ]
-                if forward_options:
-                    available_cells = forward_options
-            self._next_cell = random.choice(available_cells) if available_cells else None
-            self._direction = self._directions.get((
-                self._next_cell.row - ghost_cell.row,
-                self._next_cell.col - ghost_cell.col
-            )) if self._next_cell is not None else None
+        match self._ghost_state:
+            case GhostState.NORMAL | GhostState.RANDOM:
+                if self._current_ghost == self._killed_ghost:
+                    self._killed_ghost.hide()
+                    self._ghost.display()
+                    self._current_ghost = self._ghost
 
-        speed = self._size * .02
-        self.__advance(speed, ghost_x, ghost_y, ghost_cell, pacman_cell, pacman_x, pacman_y)
+                if is_at_cell_center or self._next_cell is None:
+                    available_cells = self._get_available_cells(ghost_cell)
+                    if not available_cells:
+                        self._direction = None
+                        self._next_cell = None
+                        return
+                    if self._direction is not None and len(available_cells) > 1:
+                        reverse_direction = Direction((self._direction.value + 2) % 4)
+                        forward_options = [
+                            cell
+                            for cell in available_cells
+                            if self._directions.get((
+                                cell.row - ghost_cell.row,
+                                cell.col - ghost_cell.col
+                            )) != reverse_direction
+                        ]
+                        if forward_options:
+                            available_cells = forward_options
+                    self._next_cell = random.choice(available_cells)
+                    self._direction = self._directions.get((
+                        self._next_cell.row - ghost_cell.row,
+                        self._next_cell.col - ghost_cell.col
+                    ))
+
+            case GhostState.FRIGHTENED:
+                if self._current_ghost == self._ghost:
+                    self._killed_ghost.position.x = self._ghost.position.x
+                    self._killed_ghost.position.y = self._ghost.position.y
+                    self._ghost.hide()
+                    self._killed_ghost.display()
+                    self._current_ghost = self._killed_ghost
+
+                if is_at_cell_center or self._next_cell is None:
+                    available_cells = self._get_available_cells(ghost_cell)
+                    if not available_cells:
+                        self._direction = None
+                        self._next_cell = None
+                        return
+                    self._next_cell = max(
+                        available_cells,
+                        key=lambda cell: math.dist(
+                            (cell.x, cell.y), (pacman_cell.x, pacman_cell.y)
+                        )
+                    )
+                    self._direction = self._directions.get((
+                        self._next_cell.row - ghost_cell.row,
+                        self._next_cell.col - ghost_cell.col
+                    ))
+
+            case GhostState.RESPAWN:
+                self._ghost.position.move_to(Vector2(
+                    x=self.__start_position[0],
+                    y=self.__start_position[1]
+                ))
+                self._killed_ghost.position.move_to(Vector2(
+                    x=self.__start_position[0],
+                    y=self.__start_position[1]
+                ))
+                self._killed_ghost.hide()
+                self._ghost.display()
+                self._current_ghost = self._ghost
+                self._next_cell = None
+                self._direction = None
+                return
+
+            case GhostState.PACMAN_RESPAWN:
+                self._ghost_state = GhostState.RANDOM
+                return
+
+        if self._next_cell is not None:
+            speed = self._size * .02
+            self.__advance(speed, ghost_x, ghost_y, ghost_cell, pacman_cell, pacman_x, pacman_y)
 
     def __get_cell_from_position(self, x: float, y: float) -> Cell:
         center_x = x + self._size / 2
@@ -105,24 +167,28 @@ class Inky(Ghost):
                     north_limit = wall_check_cell.y + self._maze.cell_border_size
                     step = min(step, max(0, y - north_limit))
                 self._ghost.position.y -= step
+                self._killed_ghost.position.y -= step
             case Direction.DOWN:
                 step = min(step, max(0, target_y - y))
                 if wall_check_cell.south:
                     south_limit = wall_check_cell.y + self._maze.cell_border_size + self._maze.cell_content_size - self._size
                     step = min(step, max(0, south_limit - y))
                 self._ghost.position.y += step
+                self._killed_ghost.position.y += step
             case Direction.LEFT:
                 step = min(step, max(0, x - target_x))
                 if wall_check_cell.west:
                     west_limit = wall_check_cell.x + self._maze.cell_border_size
                     step = min(step, max(0, x - west_limit))
                 self._ghost.position.x -= step
+                self._killed_ghost.position.x -= step
             case Direction.RIGHT:
                 step = min(step, max(0, target_x - x))
                 if wall_check_cell.east:
                     east_limit = wall_check_cell.x + self._maze.cell_border_size + self._maze.cell_content_size - self._size
                     step = min(step, max(0, east_limit - x))
                 self._ghost.position.x += step
+                self._killed_ghost.position.x += step
 
     def _get_available_cells(self, cell: Cell) -> list[Cell]:
         available_cells: list[Cell] = []

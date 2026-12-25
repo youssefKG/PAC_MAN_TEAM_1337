@@ -126,7 +126,22 @@ class Blinky(Ghost):
                 self._direction = None
 
             case GhostState.PACMAN_RESPAWN:
-                ...
+                print("ghost_state", self._ghost_state)
+                self._ghost_state = GhostState.RANDOM
+            case GhostState.RANDOM:
+                if self._current_ghost == self._killed_ghost:
+                    self._killed_ghost.hide()
+                    self._ghost.display()
+                    self._current_ghost = self._ghost
+
+                if at_cell_center:
+                    available_cells = self._get_available_cells(self.__current_cell)
+                    print([(cell.row, cell.col) for cell in available_cells])
+                    self.__current_cell = random.choice(available_cells)
+                    self.last_direction = self._direction
+                    self._direction = self.__get_next_direction_by_cell(ghost_cell, self.__current_cell)
+                
+                self._advance(self._size * .02, ghost_x, ghost_y, ghost_cell, self.__current_cell)
 
     def get_direction(self, x: float, y: float, cell: Cell) -> Direction | None:
         left = cell.x + self._maze.cell_border_size
@@ -267,22 +282,22 @@ class Blinky(Ghost):
         available_cells: list[Cell] = []
 
         #NORTH
-        if not cell.north and cell.row > 0:
+        if not cell.north and cell.row > 0 and self._direction != Direction.DOWN:
             north_cell: Cell = self._maze.cells[cell.row - 1][cell.col]
             available_cells.append(north_cell)
         
         #EAST
-        if not cell.east and cell.col < self._maze.total_cols - 1:
+        if not cell.east and cell.col < self._maze.total_cols - 1 and self._direction != Direction.LEFT:
             east_cell: Cell = self._maze.cells[cell.row][cell.col + 1]
             available_cells.append(east_cell)
 
         #SOUTH
-        if not cell.south and cell.row < self._maze.total_rows - 1:
+        if not cell.south and cell.row < self._maze.total_rows - 1 and self._direction != Direction.UP:
             south_cell: Cell = self._maze.cells[cell.row + 1][cell.col]
             available_cells.append(south_cell)
 
         #WEST
-        if not cell.west and cell.col > 0:
+        if not cell.west and cell.col > 0 and self._direction != Direction.RIGHT:
             west_cell: Cell = self._maze.cells[cell.row][cell.col - 1]
             available_cells.append(west_cell)
 
