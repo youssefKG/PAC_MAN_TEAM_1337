@@ -47,7 +47,7 @@ class GridImage(BaseImage):
             width=self._width,
             height=self._height
         )
-        return self
+        return super().create()
 
     def update(self, elapsed_time: float) -> None:
         _ = elapsed_time

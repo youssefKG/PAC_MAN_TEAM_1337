@@ -36,4 +36,4 @@ class PngImage(BaseImage):
             width=self._width,
             height=self._height
         )
-        return self
+        return super().create()

@@ -60,6 +60,14 @@ class FrameImage(BaseImage):
         )
         if self.__reverse:
             self.__frames_image.reverse()
+        for frame_image in self.__frames_image:
+            hide_image(frame_image)
+            image_to_window(
+                self._renderer,
+                frame_image,
+                int(self._position.y),
+                int(self._position.x)
+            )
         return self
 
     @override
@@ -67,18 +75,8 @@ class FrameImage(BaseImage):
         self.__current_frame_idx = 0
         self.__start_time = time.time()
         self.__last_update = self.__start_time + self.__time_per_frame
-        if not self.__has_been_on_screen:
-            for frame_image in self.__frames_image:
-                hide_image(frame_image)
-                image_to_window(
-                    self._renderer,
-                    frame_image,
-                    int(self._position.y),
-                    int(self._position.x)
-                )
-                if self._z_index is not None:
-                    set_instance_depth(frame_image.contents.instances[0], self._z_index)
-                self.__has_been_on_screen = True
+        for frame_image in self.__frames_image:
+            hide_image(frame_image)
 
     @override
     def unmount(self) -> None:

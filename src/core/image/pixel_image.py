@@ -35,7 +35,7 @@ class PixelImage(BaseImage):
     @override
     def create(self) -> Self:
         self._image: Image = new_image(self._renderer, self._width, self._height)
-        return self
+        return super().create()
 
     def set_background_color(self, color: RgbColors) -> None:
         set_background_color(self._image, color.value)

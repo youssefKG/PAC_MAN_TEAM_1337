@@ -105,29 +105,11 @@ class BaseImage:
 
     def mount(self) -> None:
         display_image(self._image)
-        if not self.__has_ben_on_screen:
-            image_to_window(
-                self._renderer,
-                self._image,
-                int(self._position.x),
-                int(self._position.y)
-            )
-            self.__has_ben_on_screen = True
         for text in self._texts:
             text.mount()
 
     def unmount(self) -> None:
         hide_image(self._image)
-        if not self.__has_ben_on_screen:
-            if self._z_index is not None:
-                set_instance_depth(self.__image.contents.instances[0], self._z_index)
-            image_to_window(
-                self._renderer,
-                self._image,
-                int(self._position.x),
-                int(self._position.y)
-            )
-            self.__has_ben_on_screen = True
         for text in self._texts:
             text.unmount()
 
@@ -190,6 +172,13 @@ class BaseImage:
         self._height = self.__set_dimension(height, parent_height)
 
     def create(self) -> Self:
+        hide_image(self._image)
+        image_to_window(
+            self._renderer,
+            self._image,
+            int(self._position.x),
+            int(self._position.y)
+        )
         return self
 
     def __set_dimension(self, dim: float | int, parent_dim: int) -> int:

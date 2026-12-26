@@ -1,4 +1,5 @@
 from src.mlx.libmlx import RendererType #close_window
+from typing_extensions import Self
 # from src.utils import Logger
 from .base import BaseImage, ImageType
 # from src.core.text import Text
@@ -29,6 +30,10 @@ class Container(BaseImage):
     def mount(self) -> None:
         for text in self._texts:
             text.mount()
+
+    @override
+    def create(self) -> Self:
+        return self
 
     @override
     def unmount(self) -> None:
