@@ -18,6 +18,7 @@ class GridImage(BaseImage):
         col: int,
         row: int,
         path: str,
+        z_index: int | None=None
     ) -> None:
         super().__init__(
             renderer=renderer,
@@ -25,6 +26,7 @@ class GridImage(BaseImage):
             height=height,
             image_type=image_type,
             position=position,
+            z_index=z_index
         )
         self.__total_rows: int = total_rows
         self.__total_cols: int = total_cols

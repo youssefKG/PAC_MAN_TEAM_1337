@@ -14,6 +14,7 @@ class PngImage(BaseImage):
         image_type: ImageType,
         path: str,
         position: tuple[int | float, int | float] | None=None,
+        z_index: int | None=None,
     ) -> None:
         super().__init__(
                 renderer=renderer,
@@ -21,6 +22,7 @@ class PngImage(BaseImage):
                 height=height,
                 image_type=image_type,
                 position=position,
+                z_index=z_index
         )
         self.__path: str = path
         self.__time_passed: float = .0
@@ -35,5 +37,3 @@ class PngImage(BaseImage):
             height=self._height
         )
         return self
-
-        

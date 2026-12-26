@@ -377,6 +377,9 @@ mlx.mlx_key_hook.restype = None
 mlx.mlx_delete_texture.argtypes = [ctypes.POINTER(mlx_texture_t)]
 mlx.mlx_delete_texture.restype = None
 
+mlx.mlx_set_instance_depth.argtypes = [ctypes.POINTER(mlx_instance_t), ctypes.c_int32]
+mlx.mlx_set_instance_depth.restype = None
+
 RendererType = mlx_t
 Renderer = mlx.mlx_init
 
@@ -595,3 +598,6 @@ def np_put_pixel(image: mlx_image_t, width: int, height: int, start_x: int, end_
     image_view = get_image_view(image, width, height)
     image_pixels = np.ndarray(shape=(height, width), buffer=image_view, dtype=np.int32)
     image_pixels[start_y:end_y, start_x:end_x] = ctypes.c_int32(color)
+
+def set_instance_depth(instance: mlx_instance_t,  z_index: int) -> None:
+    mlx.mlx_set_instance_depth(ctypes.byref(instance), z_index)

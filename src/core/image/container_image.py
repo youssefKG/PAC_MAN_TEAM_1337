@@ -14,6 +14,7 @@ class Container(BaseImage):
         height: int | float,
         image_type: ImageType,
         position: tuple[int | float, int | float] | None=None,
+        z_index: int | None=None
     ) -> None:
         super().__init__(
             renderer=renderer,
@@ -21,6 +22,7 @@ class Container(BaseImage):
             height=height,
             image_type=image_type,
             position=position,
+            z_index=z_index
         )
 
     @override

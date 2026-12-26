@@ -65,7 +65,6 @@ class ResultButton:
                 height=.75,
                 width=.75,
                 position=(.5, .5),
-                is_visible=self.__is_active
         ).set_parent(self.__container).to_center().create()
         background.set_background_color(
             RgbColors.GREEN if self.__status == TutorialStep.VICTORY else RgbColors.RED
@@ -175,7 +174,7 @@ class ResultComponent:
         return background
 
     def display_all(self) ->  None:
-        self.__container.display_all()
+        pass
 
     def __new_background(self) -> PixelImage:
         background: PixelImage = self.__engine.new_image(

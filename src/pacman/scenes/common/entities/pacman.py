@@ -196,6 +196,14 @@ class Pacman(LivingEntity):
     def change_state(self, new_state: PacmanState) -> None:
         self.__pacman_state = new_state
 
+    def mount(self) -> None:
+        for pacman in (self.__pacman_right, self.__pacman_down, self.__pacman_left, self.__pacman_up):
+            pacman.mount()
+
+    def unmount(self) -> None:
+        for pacman in (self.__pacman_right, self.__pacman_down, self.__pacman_left, self.__pacman_up):
+            pacman.unmount()
+
     @property
     def can_eat_ghosts(self) -> bool:
         return self.__can_eat_ghosts

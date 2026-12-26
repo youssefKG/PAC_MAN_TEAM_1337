@@ -91,6 +91,7 @@ class Engine:
             image_type: Literal[ImageType.PIXEL_IMAGE],
             path: str = "",
             position: tuple[int | float, int | float] | None=None,
+            z_index: int | None=None
         ) -> PixelImage:
         ...
 
@@ -108,6 +109,7 @@ class Engine:
             total_cols: int = 1,
             total_rows: int = 1,
             position: tuple[int | float, int | float] | None=None,
+            z_index: int | None=None
         ) -> GridImage:
         ...
 
@@ -121,6 +123,7 @@ class Engine:
             image_type: Literal[ImageType.PNG_IMAGE],
             path: str = "",
             position: tuple[int | float, int | float] | None=None,
+            z_index: int | None=None
         ) -> PngImage:
         ...
 
@@ -136,7 +139,8 @@ class Engine:
             path: str = "",
             time_per_frame: float = 0,
             position: tuple[int | float, int | float] | None=None,
-            reverse: bool=False
+            reverse: bool=False,
+            z_index: int | None=None
         ) -> FrameImage:
         ...
 
@@ -147,10 +151,11 @@ class Engine:
             *,
             width: int | float,
             height: int | float,
-            image_type: ImageType=ImageType.CONTAINER,
+            image_type: Literal[ImageType.CONTAINER],
             frames: int = 1,
             path: str = "",
             position: tuple[int | float, int | float] | None=None,
+            z_index: int | None=None,
         ) -> Container:
         ...
 
@@ -160,7 +165,7 @@ class Engine:
             *,
             width: int | float,
             height: int | float,
-            image_type: ImageType=ImageType.PIXEL_IMAGE,
+            image_type: ImageType,
             frames: int = 1,
             path: str = "",
             time_per_frame: float = 0,
@@ -169,7 +174,8 @@ class Engine:
             total_cols: int = 1,
             total_rows: int = 1,
             position: tuple[int | float, int | float] | None=None,
-            reverse: bool=False
+            reverse: bool=False,
+            z_index: int | None=None
         ) -> PixelImage | GridImage | FrameImage | PngImage | Container:
         return self.__image_factory(
             width=width,
@@ -184,6 +190,7 @@ class Engine:
             row=row,
             position=position,
             reverse=reverse,
+            z_index=z_index
         )
 
     def new_text(

@@ -1,3 +1,4 @@
+from typing import overload
 from src.mlx.libmlx import (
     RendererType,
 )
@@ -29,7 +30,8 @@ class ImageFactory:
             total_cols: int = 1,
             total_rows: int = 1,
             position: tuple[int | float, int | float] | None = None,
-            reverse: bool = False
+            reverse: bool = False,
+            z_index: int | None=None
        ) -> FrameImage | GridImage | PngImage | PixelImage | Container:
         match image_type: 
             case ImageType.FRAME_IMAGE:
@@ -42,7 +44,8 @@ class ImageFactory:
                         path=path,
                         time_per_frame=time_per_frame,
                         position=position,
-                        reverse=reverse
+                        reverse=reverse,
+                        z_index=z_index
                     )
             case ImageType.PIXEL_IMAGE:
                 return PixelImage(
@@ -51,6 +54,7 @@ class ImageFactory:
                         height=height,
                         image_type=image_type,
                         position=position,
+                        z_index=z_index
                     )
             case ImageType.GRID_IMAGE:
                 return GridImage(
@@ -64,6 +68,7 @@ class ImageFactory:
                         total_cols=total_cols,
                         path=path,
                         position=position,
+                        z_index=z_index
                     )
             case ImageType.PNG_IMAGE:
                 return PngImage(
@@ -73,6 +78,7 @@ class ImageFactory:
                         image_type=image_type,
                         path=path,
                         position=position,
+                        z_index=z_index
                     )
             case ImageType.CONTAINER:
                 return Container(
@@ -81,5 +87,5 @@ class ImageFactory:
                         height=height,
                         image_type=image_type,
                         position=position,
+                        z_index=z_index
                     )
-

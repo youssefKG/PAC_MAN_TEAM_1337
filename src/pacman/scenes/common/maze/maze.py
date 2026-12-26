@@ -155,10 +155,12 @@ class Maze:
     def mount(self) -> None:
         self.__maze_wrapper.mount()
         self.__maze_background.mount()
+        self.__maze.mount()
 
     def unmount(self) -> None:
         self.__maze_wrapper.unmount()
         self.__maze_background.unmount()
+        self.__maze.unmount()
 
     @property
     def cell_size(self) -> int:

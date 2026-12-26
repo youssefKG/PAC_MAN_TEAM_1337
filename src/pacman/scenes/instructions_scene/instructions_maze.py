@@ -1,4 +1,4 @@
-from src.core import ImageType, PixelImage, Engine, GridImage, Container
+from src.core import ImageType, PixelImage, Engine, GridImage, Container, BaseImage
 from src.pacman.scenes.common import Maze, Cell
 from src.mazegenerator import MazeGenerator
 
@@ -10,10 +10,10 @@ class InstructionsMaze:
         self,
         *,
         engine: Engine,
-        parent: PixelImage,
+        parent: BaseImage,
         maze_generator: MazeGenerator
     ) -> None:
-        self.__parent: PixelImage = parent
+        self.__parent: BaseImage = parent
         self.__engine: Engine = engine
         self.__maze_generator: MazeGenerator = maze_generator
         self.__maze_container: Container = self.__engine.new_image(

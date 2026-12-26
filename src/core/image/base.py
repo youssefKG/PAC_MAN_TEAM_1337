@@ -9,6 +9,7 @@ from src.mlx.libmlx import (
     hide_image,
     display_image,
     toggle_image,
+    set_instance_depth,
     delete_image,
     Image
 )
@@ -29,7 +30,6 @@ class ImageInterface(Protocol):
     def set_position(self, position: Vector2) -> None:
         ...
 
-
     def update(self, elapsed_time: float) -> None:
         ...
 
@@ -47,6 +47,7 @@ class BaseImage:
             height: int | float,
             image_type: ImageType,
             position: tuple[int | float, int | float] | None=None,
+            z_index: int | None = None
         ) -> None:
         self._renderer: RendererType = renderer
         self.__temp_width: int | float = width
@@ -62,6 +63,7 @@ class BaseImage:
         self._image: Image
         self.__id: str = str(uuid4())
         self.__has_ben_on_screen: bool = False
+        self._z_index: int | None = z_index
 
     def set_position(self, position: Vector2) -> None:
         self._position.add(position)
@@ -117,6 +119,8 @@ class BaseImage:
     def unmount(self) -> None:
         hide_image(self._image)
         if not self.__has_ben_on_screen:
+            if self._z_index is not None:
+                set_instance_depth(self.__image.contents.instances[0], self._z_index)
             image_to_window(
                 self._renderer,
                 self._image,

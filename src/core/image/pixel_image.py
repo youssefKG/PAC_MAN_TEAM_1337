@@ -21,6 +21,7 @@ class PixelImage(BaseImage):
             height: int | float,
             image_type: ImageType,
             position: tuple[int | float, int | float] | None,
+            z_index: int | None = None
         ) -> None:
         super().__init__(
             renderer=renderer,
@@ -28,6 +29,7 @@ class PixelImage(BaseImage):
             height=height,
             image_type=image_type,
             position=position,
+            z_index=z_index
         )
 
     @override
@@ -57,3 +59,5 @@ class PixelImage(BaseImage):
     def update(self) -> None:
         self._image.contents.instances[0].x = int(self._position.x)
         self._image.contents.instances[0].y = int(self._position.y)
+        if self._z_index:
+            self._image.contents.instances[0].z = z_index

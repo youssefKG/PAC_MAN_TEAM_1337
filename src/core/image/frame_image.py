@@ -7,6 +7,7 @@ from src.mlx.libmlx import (
     image_to_window,
     hide_image,
     display_image,
+    set_instance_depth,
     delete_image
 )
 import time
@@ -26,7 +27,8 @@ class FrameImage(BaseImage):
         time_per_frame: float,
         position: tuple[int | float, int | float] | None,
         frames:  int = 1,
-        reverse: bool=False
+        reverse: bool=False,
+        z_index: int | None=None
     ) -> None:
         super().__init__(
             renderer=renderer,
@@ -34,6 +36,7 @@ class FrameImage(BaseImage):
             height=height,
             image_type=image_type,
             position=position,
+            z_index=z_index
         )
         self._path: str = path
         self.__total_frames: int = frames
@@ -73,17 +76,13 @@ class FrameImage(BaseImage):
                     int(self._position.y),
                     int(self._position.x)
                 )
+                if self._z_index is not None:
+                    set_instance_depth(frame_image.contents.instances[0], self._z_index)
                 self.__has_been_on_screen = True
 
     @override
     def unmount(self) -> None:
         hide_image(self.__frames_image[self.__current_frame_idx])
-
-    @override
-    def hide_all(self) -> None:
-        hide_image(self.__frames_image[self.__current_frame_idx])
-
-
 
 
     @property

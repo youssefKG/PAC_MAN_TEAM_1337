@@ -20,7 +20,7 @@ class BasePacgum(Entity, ABC):
         parent: BaseImage,
         position: tuple[int, int],
         size: int,
-        is_visible: bool=True,
+        z_index: int|None=None
     ) -> None:
         super().__init__(
             engine=engine,
@@ -28,9 +28,9 @@ class BasePacgum(Entity, ABC):
             size=size,
             position=position,
         )
-        self.__is_visible: bool = is_visible
         self.__is_eaten: bool = False
         self._pacgum_type: PacgumType
+        self._z_index: int | None = z_index
 
     def set_is_eaten(self, is_eaten: bool = True) -> None:
         self.__is_eaten = is_eaten
@@ -53,13 +53,15 @@ class Pacgum(BasePacgum):
         parent: BaseImage,
         position: tuple[int, int],
         size: int,
-        is_visible: bool=True
+        is_visible: bool=True,
+        z_index: int | None=None
     ) -> None:
         super().__init__(
             engine=engine,
             parent=parent,
             size=size,
             position=position,
+            z_index=z_index
         )
         self._path: str
         self.__is_visible: bool = is_visible
@@ -73,7 +75,7 @@ class Pacgum(BasePacgum):
             height=self._size,
             path="src/assests/Dot.png",
             position=self._position,
-            is_visible=self.__is_visible
+            z_index=self._z_index,
         ).set_parent(self._parent).create()
 
     @override
@@ -83,18 +85,11 @@ class Pacgum(BasePacgum):
     def delete(self) -> None:
         self._pacgum.delete()
 
-    def display(self) -> None:
-        self._pacgum.display()
-    
     def mount(self) -> None:
         self._pacgum.mount()
 
     def unmount(self) -> None:
         self._pacgum.unmount()
-
-    def hide(self) -> None:
-        self._pacgum.hide()
-
 
 
 class SuperPacgum(BasePacgum):
@@ -106,16 +101,16 @@ class SuperPacgum(BasePacgum):
         parent: BaseImage,
         position: tuple[int, int],
         size: int,
-        is_visible: bool=True,
+        z_index:int | None,
     ) -> None:
         super().__init__(
             engine=engine,
             parent=parent,
             size=size,
             position=position,
+            z_index=z_index
         )
         self._path: str
-        self.__is_visible: bool = is_visible
         self.__pacgum_type: PacgumType = PacgumType.SUPER
         self.__super_pacgum: FrameImage = self.__new_super_pacgum()
 
@@ -132,7 +127,6 @@ class SuperPacgum(BasePacgum):
                 time_per_frame=.2,
                 position=self._position,
                 path="src/assests/frames/BigCoin.png",
-                is_visible=self.__is_visible
         ).set_parent(self._parent).create()
 
     def delete(self) -> None:
@@ -141,9 +135,6 @@ class SuperPacgum(BasePacgum):
     def render(self) -> None:
         self.__super_pacgum.render()
 
-    def display(self) -> None:
-        self.__super_pacgum.display()
-
     def mount(self) -> None:
         self.__super_pacgum.mount()
 
@@ -151,11 +142,6 @@ class SuperPacgum(BasePacgum):
         self.__super_pacgum.unmount()
 
 
-    def hide(self) -> None:
-        self.__super_pacgum.hide()
-
-    def display(self) -> None:
-        self.__super_pacgum.display()
 
 
 class PacgumFactory:
@@ -169,7 +155,7 @@ class PacgumFactory:
         pacgum_type: Literal[PacgumType.SUPER],
         size: int,
         position: tuple[int, int],
-        is_visible: bool=True
+        z_index: int | None=None
     ) -> SuperPacgum:
         ...
 
@@ -179,7 +165,7 @@ class PacgumFactory:
         pacgum_type: Literal[PacgumType.REGULAR],
         size: int,
         position: tuple[int, int],
-        is_visible: bool=True
+        z_index: int | None=None
     ) -> Pacgum:
         ...
 
@@ -188,7 +174,7 @@ class PacgumFactory:
         pacgum_type: PacgumType,
         size: int,
         position: tuple[int, int],
-        is_visible: bool=True
+        z_index: int | None=None
     ) -> Pacgum | SuperPacgum:
         match pacgum_type:
             case PacgumType.REGULAR:
@@ -197,7 +183,7 @@ class PacgumFactory:
                     parent=self.__parent,
                     position=position,
                     size=size,
-                    is_visible=is_visible
+                    z_index=z_index
                 )
             case PacgumType.SUPER:
                 return SuperPacgum(
@@ -205,7 +191,7 @@ class PacgumFactory:
                     parent=self.__parent,
                     position=position,
                     size=size,
-                    is_visible=is_visible
+                    z_index=z_index
                 )
 
     def set_parent(self, new_parent: BaseImage) -> None:

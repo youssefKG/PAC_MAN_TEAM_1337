@@ -26,10 +26,10 @@ class SceneManager:
         )
         self.__menu_scene: MenuScene = MenuScene(self.__engine, self.__game_state_manager)
         # self.__game_scene: GameScene = GameScene(self.__engine, self.__game_state_manager, config)
-        # self.__insructions_scene: InstructionsScene = InstructionsScene(
-        #     engine=self.__engine,
-        #     game_state_manager=self.__game_state_manager
-        # )
+        self.__insructions_scene: InstructionsScene = InstructionsScene(
+            engine=self.__engine,
+            game_state_manager=self.__game_state_manager
+        )
         self.__background.mount()
 
     def update(self) -> None:
@@ -40,8 +40,7 @@ class SceneManager:
             case GameState.HIGH_SCORES:
                 self.__update_scene(self.__high_scores_scene)
             case GameState.INSTRUCTIONS:
-                # self.__update_scene(self.__insructions_scene)
-                ...
+                self.__update_scene(self.__insructions_scene)
             case GameState.PLAY:
                 # self.__update_scene(self.__game_scene)
                 ...
@@ -56,7 +55,7 @@ class SceneManager:
             case GameState.HIGH_SCORES:
                 self.__high_scores_scene.render()
             case GameState.INSTRUCTIONS:
-                # self.__insructions_scene.render()
+                self.__insructions_scene.render()
                 ...
             case GameState.QUIT:
                 self.__engine.close_window()
