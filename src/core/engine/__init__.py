@@ -13,7 +13,7 @@ from src.mlx.libmlx import  (
     get_mouse_position,
     close_window
 )
-from src.core.image import ImageFactory, ImageType, PixelImage, GridImage, FrameImage, PngImage
+from src.core.image import ImageFactory, ImageType, PixelImage, GridImage, FrameImage, PngImage, Container
 from src.utils import Logger
 from src.core.rgb_colors import RgbColors
 from src.core.event import EventHandler, EventContainer
@@ -89,16 +89,8 @@ class Engine:
             width: int | float,
             height: int | float,
             image_type: Literal[ImageType.PIXEL_IMAGE],
-            frames: int = 1,
             path: str = "",
-            time_per_frame: float = 0,
-            col: int = 1,
-            row: int = 1,
-            total_cols: int = 1,
-            total_rows: int = 1,
             position: tuple[int | float, int | float] | None=None,
-            is_visible: bool = True,
-            reverse: bool = False,
         ) -> PixelImage:
         ...
 
@@ -110,16 +102,12 @@ class Engine:
             width: int | float,
             height: int | float,
             image_type: Literal[ImageType.GRID_IMAGE],
-            frames: int = 1,
             path: str = "",
-            time_per_frame: float = 0,
             col: int = 1,
             row: int = 1,
             total_cols: int = 1,
             total_rows: int = 1,
             position: tuple[int | float, int | float] | None=None,
-            is_visible: bool = True,
-            reverse: bool = False
         ) -> GridImage:
         ...
 
@@ -131,16 +119,8 @@ class Engine:
             width: int | float,
             height: int | float,
             image_type: Literal[ImageType.PNG_IMAGE],
-            frames: int = 1,
             path: str = "",
-            time_per_frame: float = 0,
-            col: int = 1,
-            row: int = 1,
-            total_cols: int = 1,
-            total_rows: int = 1,
             position: tuple[int | float, int | float] | None=None,
-            is_visible: bool = True,
-            reverse: bool = False
         ) -> PngImage:
         ...
 
@@ -155,14 +135,23 @@ class Engine:
             frames: int = 1,
             path: str = "",
             time_per_frame: float = 0,
-            col: int = 1,
-            row: int = 1,
-            total_cols: int = 1,
-            total_rows: int = 1,
             position: tuple[int | float, int | float] | None=None,
-            is_visible: bool = True,
             reverse: bool=False
         ) -> FrameImage:
+        ...
+
+    @overload
+    def new_image(
+            self,
+            /,
+            *,
+            width: int | float,
+            height: int | float,
+            image_type: ImageType=ImageType.CONTAINER,
+            frames: int = 1,
+            path: str = "",
+            position: tuple[int | float, int | float] | None=None,
+        ) -> Container:
         ...
 
     def new_image(
@@ -180,9 +169,8 @@ class Engine:
             total_cols: int = 1,
             total_rows: int = 1,
             position: tuple[int | float, int | float] | None=None,
-            is_visible: bool = True,
             reverse: bool=False
-        ) -> PixelImage | GridImage | FrameImage | PngImage:
+        ) -> PixelImage | GridImage | FrameImage | PngImage | Container:
         return self.__image_factory(
             width=width,
             height=height,
@@ -195,7 +183,6 @@ class Engine:
             col=col,
             row=row,
             position=position,
-            is_visible=is_visible,
             reverse=reverse,
         )
 

@@ -26,7 +26,6 @@ class FrameImage(BaseImage):
         time_per_frame: float,
         position: tuple[int | float, int | float] | None,
         frames:  int = 1,
-        is_visible: bool,
         reverse: bool=False
     ) -> None:
         super().__init__(
@@ -35,7 +34,6 @@ class FrameImage(BaseImage):
             height=height,
             image_type=image_type,
             position=position,
-            is_visible=is_visible
         )
         self._path: str = path
         self.__total_frames: int = frames
@@ -83,27 +81,10 @@ class FrameImage(BaseImage):
 
     @override
     def hide_all(self) -> None:
-        self._is_visible = False
         hide_image(self.__frames_image[self.__current_frame_idx])
 
-    @override
-    def hide(self) -> None:
-        self._is_visible = False
-        hide_image(self.__frames_image[self.__current_frame_idx])
 
-    @override
-    def display_all(self) -> None:
-        display_image(self.__frames_image[self.__current_frame_idx])
-        self.__current_frame_idx = 0
-        self.__last_update = self.__time_per_frame
-        self._is_visible = True
 
-    @override
-    def display(self) -> None:
-        display_image(self.__frames_image[self.__current_frame_idx])
-        self.__current_frame_idx = 0
-        self.__last_update = self.__time_per_frame
-        self._is_visible = True
 
     @property
     def __get_current_image(self) -> Image:
@@ -114,15 +95,14 @@ class FrameImage(BaseImage):
         current_time: float = time.time()
         elapsed_time: float = current_time - self.__start_time
         self.__start_time = current_time
-        if self._is_visible:
-            if self.__last_update >= self.__time_per_frame:
-                hide_image(self.__frames_image[self.__current_frame_idx])
-                display_image(self.__frames_image[(self.__current_frame_idx + 1) % self.__total_frames])
-                self.__current_frame_idx = (self.__current_frame_idx + 1) % self.__total_frames
-                self.__last_update = 0.
-            self.__last_update += elapsed_time
-            self.__frames_image[self.__current_frame_idx].contents.instances[0].x = int(self._position.x)
-            self.__frames_image[self.__current_frame_idx].contents.instances[0].y = int(self._position.y)
+        if self.__last_update >= self.__time_per_frame:
+            hide_image(self.__frames_image[self.__current_frame_idx])
+            display_image(self.__frames_image[(self.__current_frame_idx + 1) % self.__total_frames])
+            self.__current_frame_idx = (self.__current_frame_idx + 1) % self.__total_frames
+            self.__last_update = 0.
+        self.__last_update += elapsed_time
+        self.__frames_image[self.__current_frame_idx].contents.instances[0].x = int(self._position.x)
+        self.__frames_image[self.__current_frame_idx].contents.instances[0].y = int(self._position.y)
 
     @override
     def delete(self) -> None:

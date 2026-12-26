@@ -4,6 +4,7 @@ from .frame_image import FrameImage
 from .grid_image import GridImage
 from .image_factory import ImageFactory
 from .png_image import PngImage
+from .container_image import Container
 
 
 __all__ = [
@@ -15,4 +16,5 @@ __all__ = [
     "GridImage",
     "PngImage",
     "BaseImage",
+    "Container"
 ]

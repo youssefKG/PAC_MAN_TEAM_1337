@@ -46,3 +46,10 @@ class PlayersLeaderboardTableHeader:
             .center_y(),
             position=(.8, 0.5)
         )
+
+
+    def mount(self) -> None:
+        self.__players_score_table_header_background.mount()
+
+    def unmount(self) -> None:
+        self.__players_score_table_header_background.unmount()

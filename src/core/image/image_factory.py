@@ -5,6 +5,7 @@ from src.mlx.libmlx import (
 from .pixel_image import PixelImage
 from .grid_image import GridImage
 from .frame_image import FrameImage
+from .container_image import Container
 from .base import ImageType
 from .png_image import PngImage
 
@@ -28,53 +29,57 @@ class ImageFactory:
             total_cols: int = 1,
             total_rows: int = 1,
             position: tuple[int | float, int | float] | None = None,
-            is_visible:bool = True,
             reverse: bool = False
-       ) -> FrameImage | GridImage | PngImage | PixelImage:
+       ) -> FrameImage | GridImage | PngImage | PixelImage | Container:
         match image_type: 
             case ImageType.FRAME_IMAGE:
                 return FrameImage(
-                            renderer=self.__renderer,
-                            width=width,
-                            height=height,
-                            image_type=image_type,
-                            frames=frames,
-                            path=path,
-                            time_per_frame=time_per_frame,
-                            position=position,
-                            is_visible=is_visible,
-                            reverse=reverse
+                        renderer=self.__renderer,
+                        width=width,
+                        height=height,
+                        image_type=image_type,
+                        frames=frames,
+                        path=path,
+                        time_per_frame=time_per_frame,
+                        position=position,
+                        reverse=reverse
                     )
             case ImageType.PIXEL_IMAGE:
                 return PixelImage(
-                            renderer=self.__renderer,
-                            width=width,
-                            height=height,
-                            image_type=image_type,
-                            position=position,
-                            is_visible=is_visible
+                        renderer=self.__renderer,
+                        width=width,
+                        height=height,
+                        image_type=image_type,
+                        position=position,
                     )
             case ImageType.GRID_IMAGE:
                 return GridImage(
-                            renderer=self.__renderer,
-                            width=width,
-                            height=height,
-                            image_type=image_type,
-                            row=row,
-                            col=col,
-                            total_rows=total_rows,
-                            total_cols=total_cols,
-                            path=path,
-                            position=position,
-                            is_visible=is_visible
+                        renderer=self.__renderer,
+                        width=width,
+                        height=height,
+                        image_type=image_type,
+                        row=row,
+                        col=col,
+                        total_rows=total_rows,
+                        total_cols=total_cols,
+                        path=path,
+                        position=position,
                     )
             case ImageType.PNG_IMAGE:
                 return PngImage(
-                            renderer=self.__renderer,
-                            width=width,
-                            height=height,
-                            image_type=image_type,
-                            path=path,
-                            position=position,
-                            is_visible=is_visible
+                        renderer=self.__renderer,
+                        width=width,
+                        height=height,
+                        image_type=image_type,
+                        path=path,
+                        position=position,
                     )
+            case ImageType.CONTAINER:
+                return Container(
+                        renderer=self.__renderer,
+                        width=width,
+                        height=height,
+                        image_type=image_type,
+                        position=position,
+                    )
+

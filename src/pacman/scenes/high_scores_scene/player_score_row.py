@@ -1,5 +1,5 @@
 from uuid import uuid4
-from src.core import Engine, PixelImage, ImageType, GridImage, RgbColors
+from src.core import Engine, PixelImage, ImageType, GridImage, RgbColors, BaseImage, Container
 from src.pacman.validation_models import PlayerScoreModel
 
 RANK_IMAGE_WIDTH  =0.12
@@ -11,7 +11,7 @@ class PlayerScoreRow:
         /,
         *,
         engine: Engine,
-        parent: PixelImage,
+        parent: BaseImage,
         player_score: PlayerScoreModel,
         rank: int,
         position: tuple[float | int, float | int],
@@ -19,7 +19,7 @@ class PlayerScoreRow:
         self.__rank: int = rank
         self.__id: str = str(uuid4())
         self.__player_score: PlayerScoreModel = player_score
-        self.__parent: PixelImage = parent
+        self.__parent: BaseImage = parent
         self.__engine: Engine = engine
         self.__position: tuple[float | int, float | int] = position
         self.__background_image: PixelImage  = (
@@ -31,7 +31,7 @@ class PlayerScoreRow:
             ).set_parent(self.__parent).center_x().create()
         )
         self.__background_image.set_background_color(RgbColors.TRANSPARENT_GREEN)
-        self.__badge: GridImage | PixelImage = self.__get_rank_image()
+        self.__badge: GridImage | Container = self.__get_rank_image()
         self.__background_image.add_text(
             text=self.__engine.new_text(
                 text=self.__player_score.name,
@@ -52,11 +52,17 @@ class PlayerScoreRow:
             ).center_y(),
             position=(0.8, 0.5)
         )
+
+    def mount(self) -> None:
+        self.__background_image.mount()
+        self.__badge.mount()
+
+    def unmount(self) -> None:
+        self.__background_image.unmount()
+        self.__badge.unmount()
+
     def id(self) -> str:
         return self.__id
-
-    def toggle_background(self) -> None:
-        self.__background_image.toggle()
 
     def get_rank_badge(self) -> GridImage:
         return (
@@ -75,8 +81,8 @@ class PlayerScoreRow:
     def delete(self) -> None:
         self.__background_image.delete()
 
-    def __get_rank_image(self) -> GridImage | PixelImage:
-        rank_image: GridImage | PixelImage
+    def __get_rank_image(self) -> GridImage | Container:
+        rank_image: GridImage | Container
         match self.__rank:
             case 0:
                 rank_image = (
@@ -132,7 +138,7 @@ class PlayerScoreRow:
             case _:
                 rank_image = (
                         self.__engine.new_image(
-                            image_type=ImageType.PIXEL_IMAGE,
+                            image_type=ImageType.CONTAINER,
                             width=RANK_IMAGE_WIDTH,
                             height=RANK_IMAGE_HEIGHT,
                             position=(.0, 0.5)

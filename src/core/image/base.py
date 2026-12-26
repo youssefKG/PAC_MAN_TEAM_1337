@@ -22,6 +22,7 @@ class ImageType(Enum):
     PIXEL_IMAGE = auto()
     GRID_IMAGE = auto()
     PNG_IMAGE = auto()
+    CONTAINER = auto()
 
 
 class ImageInterface(Protocol):
@@ -46,11 +47,6 @@ class BaseImage:
             height: int | float,
             image_type: ImageType,
             position: tuple[int | float, int | float] | None=None,
-            is_visible: bool,
-            top: int = 0,
-            right: int = 0,
-            left: int = 0,
-            bottom: int = 0,
         ) -> None:
         self._renderer: RendererType = renderer
         self.__temp_width: int | float = width
@@ -65,7 +61,6 @@ class BaseImage:
         self._childrens: dict[str, BaseImage] = dict()
         self._image: Image
         self.__id: str = str(uuid4())
-        self._is_visible: bool = is_visible
         self.__has_ben_on_screen: bool = False
 
     def set_position(self, position: Vector2) -> None:
@@ -107,10 +102,7 @@ class BaseImage:
         return self._height
 
     def mount(self) -> None:
-        if self._is_visible:
-            display_image(self._image)
-        else:
-            hide_image(self._image)
+        display_image(self._image)
         if not self.__has_ben_on_screen:
             image_to_window(
                 self._renderer,
@@ -119,41 +111,21 @@ class BaseImage:
                 int(self._position.y)
             )
             self.__has_ben_on_screen = True
-        for child_image in self._childrens.values():
-            child_image.mount()
         for text in self._texts:
             text.mount()
 
     def unmount(self) -> None:
         hide_image(self._image)
-        for child_image in self._childrens.values():
-            child_image.unmount()
+        if not self.__has_ben_on_screen:
+            image_to_window(
+                self._renderer,
+                self._image,
+                int(self._position.x),
+                int(self._position.y)
+            )
+            self.__has_ben_on_screen = True
         for text in self._texts:
             text.unmount()
-
-    def hide_all(self) -> None:
-        for children in self._childrens.values():
-            children.hide_all()
-        self.hide()
-        self._is_visible = False
-        for text in self._texts:
-            text.hide()
-
-    def hide(self) -> None:
-        hide_image(self._image)
-        self._is_visible = False
-
-    def display(self) -> None:
-        self._is_visible = True
-        display_image(self._image)
-
-    def display_all(self) -> None:
-        self._is_visible = True
-        self.display()
-        for children in self._childrens.values():
-            children.display_all()
-        for text in self._texts:
-            text.display()
 
     def __init_position(self, coordinates: tuple[int | float, int | float]) -> None:
         x, y = coordinates
@@ -199,7 +171,6 @@ class BaseImage:
         self._texts.append(text)
 
     def toggle(self) -> None:
-        self._is_visible = not self._is_visible
         toggle_image(self._image)
 
     def __set_dimensions(

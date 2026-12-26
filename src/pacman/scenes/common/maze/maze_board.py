@@ -1,7 +1,6 @@
-from src.core import FrameImage, PixelImage, GridImage, Engine, ImageType, RgbColors, BaseImage
+from src.core import FrameImage, PixelImage, GridImage, Engine, ImageType, RgbColors 
 from dataclasses import dataclass
 from src.pacman.scenes.common.maze.maze import Maze
-import math
 
 _CAPSULE_WIDTH = 0.1
 _SCATTERED_HEART_FRAMES = 10
@@ -272,6 +271,12 @@ class _PacgumCapsule:
         ).set_parent(self.__container).to_center().create()
         score_background.set_background_color(RgbColors.TRANSPARENT_GREEN)
         return score_background
+
+    def mount(self) -> None:
+        pass
+
+    def unmount(self) -> None:
+        pass
 
     def update_eaten_pacgums(self, eaten_pacgums: int) -> None:
         if eaten_pacgums <= self.__total_pacgums:

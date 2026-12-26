@@ -21,7 +21,6 @@ class PixelImage(BaseImage):
             height: int | float,
             image_type: ImageType,
             position: tuple[int | float, int | float] | None,
-            is_visible: bool,
         ) -> None:
         super().__init__(
             renderer=renderer,
@@ -29,7 +28,6 @@ class PixelImage(BaseImage):
             height=height,
             image_type=image_type,
             position=position,
-            is_visible=is_visible
         )
 
     @override

@@ -95,3 +95,4 @@ class Background:
         for spirit in self.__boucing_spirits:
              spirit.mount()
         self.__black_transparent_background.mount()
+        self.__banner.mount()

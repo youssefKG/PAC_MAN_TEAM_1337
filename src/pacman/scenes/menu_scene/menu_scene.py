@@ -15,14 +15,12 @@ class MenuScene(BaseScene):
         self.__window_height: int
         self.__window_width, self.__window_height = self._engine.window_dimension
         self.__game_state_manager: GameStateManager = game_state_manager
-        self.__container = (
-            self._engine.new_image(
-                    image_type=ImageType.PIXEL_IMAGE,
-                    width=self.__window_width,
-                    height=self.__window_height,
-                    position=(0, 0),
-             ).set_parent().create()
-        )
+        self.__container = self._engine.new_image(
+            image_type=ImageType.CONTAINER,
+            width=self.__window_width,
+            height=self.__window_height,
+            position=(0, 0),
+        ).set_parent().create()
         self.__menu: Menu = Menu(
             parent=self.__container ,
             engine=self._engine,
@@ -38,12 +36,13 @@ class MenuScene(BaseScene):
     @override
     def mount(self) -> None:
         super().mount()
-        self.__container.mount()
+        self.__menu.mount()
+
 
     @override
     def unmount(self) -> None:
         super().unmount()
-        self.__container.unmount()
+        self.__menu.unmount()
 
     def __change_scene(self) -> None:
         match self.__menu.active_button:

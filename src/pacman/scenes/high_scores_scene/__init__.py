@@ -2,7 +2,7 @@ from typing import override
 from src.core import (
     Engine,
     ImageType,
-    PixelImage,
+    Container,
     Key
 )
 from src.pacman.game_state import GameStateManager, GameState
@@ -23,8 +23,8 @@ class HighScoresScene(BaseScene):
         self.__engine: Engine = engine
         self.__game_state_manager: GameStateManager = game_state_manager
         self.__window_width, self.__window_height = self.__engine.window_dimension
-        self.__scene_container: PixelImage = self._engine.new_image(
-            image_type=ImageType.PIXEL_IMAGE,
+        self.__scene_container: Container = self._engine.new_image(
+            image_type=ImageType.CONTAINER,
             width=self.__window_width,
             height=self.__window_height,
             position=(0, 0)
@@ -39,11 +39,11 @@ class HighScoresScene(BaseScene):
     @override
     def mount(self) -> None:
         super().mount()
-        self.__scene_container.mount()
-        self.__update_scores()
         if not self.__has_been_on_window:
             self._events_container.add_event(key=Key.ESC, callback=self.__change)
             self.__has_been_on_window = True
+        self.__update_scores()
+        self.__leaderboard.mount()
 
     def __change(self) -> None:
         self.unmount()
@@ -52,7 +52,7 @@ class HighScoresScene(BaseScene):
     @override
     def unmount(self) -> None:
         super().unmount()
-        self.__scene_container.unmount()
+        self.__leaderboard.unmount()
 
     def __update_scores(self) -> None:
         pass

@@ -1,6 +1,6 @@
 from typing import Annotated
 from src.mazegenerator import MazeGenerator
-from src.core import PixelImage, Engine, ImageType, GridImage, RgbColors, Vector2
+from src.core import BaseImage, Engine, ImageType, GridImage, RgbColors, Vector2, PixelImage
 from .cell import Cell
 
 class Maze:
@@ -8,14 +8,14 @@ class Maze:
         self,
         engine: Engine,
         maze_generator: MazeGenerator,
-        parent: PixelImage,
+        parent: BaseImage,
         total_rows: int,
         total_cols: int,
         size: float | int = .7,
         position:tuple[int | float, int | float] = (.5, .5)
     ) -> None:
         self.__maze_generator: MazeGenerator = maze_generator
-        self.__parent: PixelImage = parent
+        self.__parent: BaseImage = parent
         self.__engine: Engine = engine
         self.__total_rows: int = total_rows
         self.__total_cols: int =  total_cols
@@ -149,6 +149,16 @@ class Maze:
         for x in range(start_x + 4, start_x + 7):
             cells_42.append((x, start_y + 4))
         return cells_42
+
+
+
+    def mount(self) -> None:
+        self.__maze_wrapper.mount()
+        self.__maze_background.mount()
+
+    def unmount(self) -> None:
+        self.__maze_wrapper.unmount()
+        self.__maze_background.unmount()
 
     @property
     def cell_size(self) -> int:
