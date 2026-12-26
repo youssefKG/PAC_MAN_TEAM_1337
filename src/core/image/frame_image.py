@@ -121,8 +121,8 @@ class FrameImage(BaseImage):
                 self.__current_frame_idx = (self.__current_frame_idx + 1) % self.__total_frames
                 self.__last_update = 0.
             self.__last_update += elapsed_time
-        self.__frames_image[self.__current_frame_idx].contents.instances[0].x = int(self._position.x)
-        self.__frames_image[self.__current_frame_idx].contents.instances[0].y = int(self._position.y)
+            self.__frames_image[self.__current_frame_idx].contents.instances[0].x = int(self._position.x)
+            self.__frames_image[self.__current_frame_idx].contents.instances[0].y = int(self._position.y)
 
     @override
     def delete(self) -> None:

@@ -4,7 +4,19 @@ from src.core import Engine, PixelImage, ImageType, Key
 
 from src.pacman.game_state import GameStateManager, GameState
 from src.pacman.scenes.base import BaseScene
-from src.pacman.scenes.common import Direction, Pacman, Pacgum, MazeBoard, MazeBoardState, PacgumFactory, SuperPacgum, PacgumType, Blinky, Timer
+from src.pacman.scenes.common import (
+        Direction,
+        Pacman,
+        Pacgum,
+        MazeBoard,
+        MazeBoardState,
+        PacgumFactory,
+        SuperPacgum,
+        PacgumType,
+        Blinky,
+        Timer,
+        GhostState
+)
 from src.mazegenerator import MazeGenerator
 from .guide import Guide
 from .instructions_state import TutorialStep, InstructionsState, TutorialState
@@ -46,11 +58,6 @@ class InstructionsScene(BaseScene):
             parent=self.__scene_container,
             maze_generator=self.__maze_generator
         )
-        self.__guide: Guide = Guide(
-            engine=self._engine,
-            parent=self.__instructions_maze.maze_background,
-            instructions_state=self.__state
-        )
         # ******************* PACGUMS(SUPER, REGULAR) START *****************
         self.__pacgum_factory: PacgumFactory = PacgumFactory(
                 engine=self._engine,
@@ -70,11 +77,14 @@ class InstructionsScene(BaseScene):
         )
         self.__timer: Timer = Timer(engine=engine, parent=self.__instructions_maze.maze_img)
         self.__result_component: ResultComponent | None = None
+        self.__guide: Guide = Guide(
+            engine=self._engine,
+            parent=self.__instructions_maze.maze_background,
+            instructions_state=self.__state
+        )
 
     @override
     def update(self) -> None:
-        if self.__game_state_manager.state != GameState.INSTRUCTIONS:
-            return
         if self.__state.tutorial_state == TutorialState.INACTIVE:
             return
         match self.__state.tutorial_step:
@@ -104,17 +114,32 @@ class InstructionsScene(BaseScene):
                 self.__state.tutorial_step = TutorialStep.TIME_ACTIVATION
                 self.__state.tutorial_state = TutorialState.INACTIVE
             case TutorialStep.TIME_ACTIVATION:
+                self.__guide.mount()
                 self.__maze_board.start_time()
                 self.__state.tutorial_state = TutorialState.INACTIVE
-                self.__guide.mount()
                 self.__state.tutorial_step = TutorialStep.GAME_PLAY
             case TutorialStep.GHOST_EATEN:
                 self.__guide.mount()
                 self.__state.tutorial_state = TutorialState.INACTIVE
             case TutorialStep.EAT_SUPER_PACGUM:
-                self.__guide.mount()
-                self.__state.tutorial_step = TutorialStep.GAME_PLAY
-                self.__state.tutorial_state = TutorialState.INACTIVE
+                if not self.__state.is_super_pacgum_collected:
+                    self.__guide.mount()
+                    self.__state.is_super_pacgum_collected = True
+                    self.__state.tutorial_state = TutorialState.INACTIVE
+                self.__state.tutorial_step = TutorialStep.SUPER_PACGUM_ACTIVATION
+                self.__blinky.change_state(GhostState.FRIGHTENED)
+            case TutorialStep.SUPER_PACGUM_ACTIVATION:
+                self.__state.super_pacgum_remaining_time -= self._engine.delta_time
+                if self.__state.super_pacgum_remaining_time > 0:
+                    self.__pacman.update()
+                    self.__blinky.update()
+                    self.__detect_collision_with_ghost()
+                    self.__detect_collision_with_pacgums()
+                else:
+                    self.__blinky.change_state(GhostState.NORMAL)
+                    self.__state.tutorial_step = TutorialStep.GAME_PLAY
+                if self.__maze_board.time_passed >= self.__state.total_time:
+                    self.__state.tutorial_step = TutorialStep.DEFEAT
             case TutorialStep.PLAYER_RESPAWN:
                 if not self.__state.is_game_play_activated:
                     self.__guide.mount()
@@ -167,7 +192,7 @@ class InstructionsScene(BaseScene):
                     self.__result_component.render()
             case TutorialState.ACTIVE:
                 match self.__state.tutorial_step:
-                    case TutorialStep.GAME_PLAY:
+                    case TutorialStep.GAME_PLAY | TutorialStep.SUPER_PACGUM_ACTIVATION:
                         for super_pacgum in self.__super_pacgums:
                             super_pacgum.render()
                         self.__blinky.render()
@@ -175,23 +200,22 @@ class InstructionsScene(BaseScene):
                         self.__maze_board.render()
                     case TutorialStep.RESPAWN_TIME_CLOCK:
                         self.__timer.render()
-                    case TutorialStep.PACGUM:
-                        self.__pacman.render()
-                    case TutorialStep.MOVEMENT:
+                    case TutorialStep.PACGUM | TutorialStep.MOVEMENT:
                         self.__pacman.render()
                     case _:
                         pass
-    # ********************************** UPDATE END ***********************************
+        # ********************************** UPDATE END ***********************************
 
     @override
     def mount(self) -> None:
         super().mount()
         if not self.__state.is_maze_generated:
+            self.__add_scene_events()
             self.__state.is_maze_generated = True
             self.__maze_generator.generate()
             self.__instructions_maze.draw()
-            self.__add_scene_events()
-        self.__reset()
+        else:
+            self.__reset()
         self.__scene_container.mount()
 
     @override
@@ -337,21 +361,24 @@ class InstructionsScene(BaseScene):
             if self.__pacman.is_collide(super_pacgum) and not super_pacgum.is_eaten:
                 super_pacgum.hide()
                 super_pacgum.set_is_eaten(True)
-                if not self.__state.is_super_pacgum_collected:
-                    self.__state.is_super_pacgum_collected = True
-                    self.__state.tutorial_step = TutorialStep.EAT_SUPER_PACGUM
-                else:
-                    #TODO: change ghosts state and make them run away for pacman
-                    pass
+                self.__state.tutorial_step = TutorialStep.EAT_SUPER_PACGUM
+                self.__state.super_pacgum_remaining_time += self.__state.super_pacgum_time
     
     def __detect_collision_with_ghost(self) -> None:
         if self.__pacman.is_collide(self.__blinky):
-            self.__state.consumed_hearts += 1
-            if self.__state.consumed_hearts < self.__state.total_hearts:
-                self.__state.tutorial_step = TutorialStep.PLAYER_RESPAWN
-            else:
-                self.__state.tutorial_step = TutorialStep.DEFEAT
-            self.__maze_board.pop_heart()
+            match self.__state.tutorial_step:
+                case TutorialStep.GAME_PLAY:
+                    self.__state.consumed_hearts += 1
+                    if self.__state.consumed_hearts < self.__state.total_hearts:
+                        self.__state.tutorial_step = TutorialStep.PLAYER_RESPAWN
+                    else:
+                        self.__state.tutorial_step = TutorialStep.DEFEAT
+                    self.__maze_board.pop_heart()
+                case TutorialStep.SUPER_PACGUM_ACTIVATION:
+                    self.__blinky.change_state(GhostState.FRIGHTENED)
+                    self.__state.score += self.__state.ghost_score
+                case _:
+                    ...
 
     def __detect_collision_with_pacgums(self) -> None:
         pacman_x, pacman_y = self.__pacman.position_on_maze()

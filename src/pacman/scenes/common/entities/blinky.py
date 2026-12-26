@@ -86,7 +86,6 @@ class Blinky(Ghost):
                 if at_cell_center or not self.__shortest_path:
                     target_cell = pacman_cell
                     self.__shortest_path = self.__get_shortest_path(ghost_cell, target_cell)
-                    print([(cell.row, cell.col) for cell in self.__shortest_path])
                     if len(self.__shortest_path) <= 1:
                         self._direction = None
                         return
@@ -126,7 +125,6 @@ class Blinky(Ghost):
                 self._direction = None
 
             case GhostState.PACMAN_RESPAWN:
-                print("ghost_state", self._ghost_state)
                 self._ghost_state = GhostState.RANDOM
             case GhostState.RANDOM:
                 if self._current_ghost == self._killed_ghost:
@@ -136,7 +134,6 @@ class Blinky(Ghost):
 
                 if at_cell_center:
                     available_cells = self._get_available_cells(self.__current_cell)
-                    print([(cell.row, cell.col) for cell in available_cells])
                     self.__current_cell = random.choice(available_cells)
                     self.last_direction = self._direction
                     self._direction = self.__get_next_direction_by_cell(ghost_cell, self.__current_cell)

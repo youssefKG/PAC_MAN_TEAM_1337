@@ -9,7 +9,8 @@ from .entities import (
     Inky,
     SuperPacgum,
     PacgumFactory,
-    PacgumType
+    PacgumType,
+    GhostState,
 )
 from .maze import Maze, Cell, MazeBoard, MazeBoardState
 from .components import Timer
@@ -30,5 +31,6 @@ __all__ = [
     "Blinky",
     "PacgumType",
     "Inky",
-    "Timer"
+    "Timer",
+    "GhostState"
 ]

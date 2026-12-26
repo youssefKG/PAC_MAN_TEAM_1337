@@ -21,8 +21,6 @@ __all__ = [
     "SuperPacgum",
     "PacgumFactory",
     "PacgumType",
-
-
     "GhostState",
     "PacmanState"
 ]

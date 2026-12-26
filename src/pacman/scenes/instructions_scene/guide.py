@@ -9,7 +9,6 @@ from src.core import (
 )
 from .instructions_state import InstructionsState, TutorialStep
 
-#FIXME: fix the bug when  unmounting the scene and the guide is hidden and mouting it again the guide must be hidden but is still show up
 class DialogueText(str, Enum):
     MOVEMENT = "Use the arrow keys or WASD \nto move Pac-Man through\nthe maze."
     PACGUM = "Collect all the small dots\nscattered throughout the\nmaze to earn points."
@@ -43,15 +42,7 @@ class Guide:
         self.__guide_character: FrameImage = self.__new_guide_character()
         self.__dialogue: PngImage = self.__new_dialogue()
         self.__instructions_state: InstructionsState = instructions_state
-        self.__dialogue.add_text(
-            text=self.__engine.new_text(
-                font_size=int(self.__dialogue.width * DIALOGUE_TEXT_FONT_SIZE),
-                lettere_spacing=0,
-                color=RgbColors.BLACK,
-                text=DialogueText.MOVEMENT.value
-            ),
-            position=(.04, .12)
-        )
+        self.__update_dialogue()
 
     def delete(self) -> None:
         self.__dialogue.delete()
@@ -150,6 +141,7 @@ class Guide:
             ),
             position=(.04, .12)
         )
+        print(f"write text {self.__instructions_state.tutorial_step}")
 
     def set_instructions_state(self, new_instructions_state: InstructionsState) -> None:
         self.__instructions_state = new_instructions_state

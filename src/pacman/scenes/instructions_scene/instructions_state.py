@@ -17,19 +17,22 @@ class TutorialStep(Enum):
     GAME_PLAY = auto()
     EAT_SUPER_PACGUM = auto()
     RESPAWN_TIME_CLOCK = auto()
+    SUPER_PACGUM_ACTIVATION = auto()
     TIME_ACTIVATION = auto()
 
 class TutorialState(Enum):
     INACTIVE = auto()  # Tutorial has not started
     ACTIVE = auto()
 
-@dataclass(frozen=False)
+@dataclass(frozen=False, slots=True)
 class InstructionsState:
     eaten_gums_counter: int = 0
     tutorial_step: TutorialStep = TutorialStep.MOVEMENT
     tutorial_state: TutorialState = TutorialState.INACTIVE
     pressed_keys: list[tuple[Key, Key]] = field(default_factory= list)
     is_maze_generated: bool = False
+    super_pacgum_time: int = 10
+    super_pacgum_remaining_time: float = .0
     is_super_pacgum_collected: bool = False
     score_per_pacgum: int = 10
     total_score: int = 0
@@ -44,3 +47,4 @@ class InstructionsState:
     respawn_time_counter: float = 0.
     is_game_play_activated: bool = False
     total_pacgums: int = 0
+    ghost_score: int = 10
