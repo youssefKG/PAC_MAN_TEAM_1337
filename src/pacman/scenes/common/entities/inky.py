@@ -32,15 +32,35 @@ class Inky(Ghost):
             speed=speed,
             pacman=pacman
         )
-        self._ghost: FrameImage = self._new_ghost()
-        self._current_ghost = self._ghost
         self.__start_position: tuple[int, int] = position
 
     def render(self) -> None:
         self._current_ghost.render()
 
+    def _switch_ghost_image(self, image: FrameImage) -> None:
+        if self._current_ghost is image:
+            return
+        image.position.move_to(self._current_ghost.position)
+        self._current_ghost.hide()
+        self._current_ghost = image
+        image.mount()
+        image.display()
+
     @override
     def update(self) -> None:
+        if self._ghost_state == GhostState.RESPAWN:
+            # Spawn coordinates are relative to the maze, sprites use window coordinates.
+            spawn = Vector2(
+                x=self._maze.position.x + self.__start_position[0],
+                y=self._maze.position.y + self.__start_position[1],
+            )
+            self._ghost.position.move_to(spawn)
+            self._killed_ghost.position.move_to(spawn)
+            self._switch_ghost_image(self._ghost)
+            self._next_cell = None
+            self._direction = None
+            return
+
         if self._pacman is None:
             return
 
@@ -55,16 +75,18 @@ class Inky(Ghost):
             ghost_cell.x + self._maze.cell_border_size,
             ghost_cell.y + self._maze.cell_border_size
         )
-        is_at_cell_center = math.dist((ghost_x, ghost_y), cell_center) == .0
+        is_at_cell_center = math.dist((ghost_x, ghost_y), cell_center) < 1e-6
+        if is_at_cell_center:
+            ghost_x, ghost_y = cell_center
+            for sprite in (self._ghost, self._killed_ghost):
+                sprite.position.x = self._maze.position.x + ghost_x
+                sprite.position.y = self._maze.position.y + ghost_y
 
         match self._ghost_state:
             case GhostState.NORMAL | GhostState.RANDOM:
-                if self._current_ghost == self._killed_ghost:
-                    self._killed_ghost.hide()
-                    self._ghost.display()
-                    self._current_ghost = self._ghost
+                self._switch_ghost_image(self._ghost)
 
-                if is_at_cell_center or self._next_cell is None:
+                if is_at_cell_center:
                     available_cells = self._get_available_cells(ghost_cell)
                     if not available_cells:
                         self._direction = None
@@ -89,14 +111,9 @@ class Inky(Ghost):
                     ))
 
             case GhostState.FRIGHTENED:
-                if self._current_ghost == self._ghost:
-                    self._killed_ghost.position.x = self._ghost.position.x
-                    self._killed_ghost.position.y = self._ghost.position.y
-                    self._ghost.hide()
-                    self._killed_ghost.display()
-                    self._current_ghost = self._killed_ghost
+                self._switch_ghost_image(self._killed_ghost)
 
-                if is_at_cell_center or self._next_cell is None:
+                if is_at_cell_center:
                     available_cells = self._get_available_cells(ghost_cell)
                     if not available_cells:
                         self._direction = None
@@ -113,22 +130,6 @@ class Inky(Ghost):
                         self._next_cell.col - ghost_cell.col
                     ))
 
-            case GhostState.RESPAWN:
-                self._ghost.position.move_to(Vector2(
-                    x=self.__start_position[0],
-                    y=self.__start_position[1]
-                ))
-                self._killed_ghost.position.move_to(Vector2(
-                    x=self.__start_position[0],
-                    y=self.__start_position[1]
-                ))
-                self._killed_ghost.hide()
-                self._ghost.display()
-                self._current_ghost = self._ghost
-                self._next_cell = None
-                self._direction = None
-                return
-
             case GhostState.PACMAN_RESPAWN:
                 self._ghost_state = GhostState.RANDOM
                 return
@@ -141,7 +142,10 @@ class Inky(Ghost):
         center_x = x + self._size / 2
         center_y = y + self._size / 2
         col, row = self._maze.x_y_to_col_row(int(center_x), int(center_y))
-        return self._maze.cells[row][col]
+        cells = self._maze.cells
+        row = max(0, min(row, len(cells) - 1))
+        col = max(0, min(col, len(cells[row]) - 1))
+        return cells[row][col]
 
     def __advance(
         self,

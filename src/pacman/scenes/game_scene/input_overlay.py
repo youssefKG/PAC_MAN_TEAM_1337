@@ -2,7 +2,7 @@ import time
 from src.core import Engine, ImageType, PixelImage, RgbColors, Text
 
 
-class InputPanel:
+class InputOverlay:
     def __init__(self, engine: Engine, parent: PixelImage) -> None:
         self.__engine = engine
         self.__parent = parent

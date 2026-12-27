@@ -1,7 +1,7 @@
 from src.core import PixelImage, Engine, ImageType, PngImage, RgbColors
 
 
-class PausePanel:
+class PausedOverlay:
 
     def __init__(self, engine: Engine, parent: PixelImage) -> None:
         self.__engine: Engine = engine

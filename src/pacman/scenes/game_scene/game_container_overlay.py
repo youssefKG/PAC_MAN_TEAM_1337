@@ -2,14 +2,14 @@ from src.core import Engine, PixelImage, FrameImage, ImageType, GridImage, RgbCo
 from src.pacman.scenes.common.entities import Coin
 
 
-class GameContainerPanel:
+class GameContainerOverlay:
 
     def __init__(self, /, *, engine: Engine, parent: PixelImage) -> None:
         self.__engine: Engine = engine
         self.__window_width, self.__window_height = self.__engine.window_dimension
         self.__parent: PixelImage = parent
 
-        self.__panel: PngImage = self.__new_panel()
+        self.__overlay: PngImage = self.__new_overlay()
         self.__lives_wrapper: PixelImage = self.__new_lives_wrapper()
         self.__add_number_to_wrapper(self.__lives_wrapper, "000000")
         self.__score_wrapper: PixelImage = self.__new_score_wrapper()
@@ -43,7 +43,7 @@ class GameContainerPanel:
             height=.188,
             image_type=ImageType.PIXEL_IMAGE,
             position=(.175, .528)
-        ).set_parent(self.__panel).to_center().create()
+        ).set_parent(self.__overlay).to_center().create()
         panel_background.set_background_color(RgbColors.BLACK)
         return panel_background
 
@@ -53,7 +53,7 @@ class GameContainerPanel:
             height=.188,
             image_type=ImageType.PIXEL_IMAGE,
             position=(.50, .528)
-        ).set_parent(self.__panel).to_center().create()
+        ).set_parent(self.__overlay).to_center().create()
         panel_background.set_background_color(RgbColors.BLACK)
         return panel_background
 
@@ -63,12 +63,12 @@ class GameContainerPanel:
             height=.188,
             image_type=ImageType.PIXEL_IMAGE,
             position=(.823, .528)
-        ).set_parent(self.__panel).to_center().create()
+        ).set_parent(self.__overlay).to_center().create()
         panel_background.set_background_color(RgbColors.BLACK)
         return panel_background
 
 
-    def __new_panel(self) -> PngImage:
+    def __new_overlay(self) -> PngImage:
         return self.__engine.new_image(
             image_type=ImageType.PNG_IMAGE,
             width=.38,

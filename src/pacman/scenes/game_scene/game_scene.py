@@ -18,11 +18,12 @@ from src.pacman.scenes.common import MazeBoard, MazeBoardState, Pacgum, PacgumTy
 from .maze_game import MazeGame, TOTAL_ROWS, TOTAL_COLS
 # from .timer import Timer
 from .game_play_state import GamePlayState
-from .start_panel import StartPanel
-from .pause_panel import PausePanel
-from .lose_panel import LosePanel
-from .win_panel import WinPanel
-from .input_panel import InputPanel
+from .start_overlay import StartOverlay
+from .paused_overlay import PausedOverlay
+from .defeat_overlay import DefeatOverlay
+from .victory_overlay import VictoryOverlay
+from .input_overlay import InputOverlay
+from .time import AnimationTimer
 from src.pacman.scenes.common.entities import GhostState
 from src.pacman.scenes.common.entities import PacmanState
 from enum import Enum, auto
@@ -65,19 +66,24 @@ class GameScene(BaseScene):
         self.__pinky: Pinky = self.__new_pinky()
         self.__clyde: Clyde = self.__new_clyde()
         self.__inky: Inky = self.__new_inky()
-        self.__moving_ghosts: tuple[Blinky | Inky | Clyde, ...] = (
+        self.__moving_ghosts: tuple[Blinky | Pinky | Inky | Clyde, ...] = (
             self.__blinky,
+            self.__pinky,
             self.__inky,
             self.__clyde,
         )
+        self.__respawn_animation: AnimationTimer = AnimationTimer(
+            engine=self._engine,
+            parent=self.__maze_game.maze_img,
+        )
 
         #---------------- start panel --------------------------------------- 
-        self.__start_panel: StartPanel = StartPanel(engine=self._engine, parent=self.__scene_container)
+        self.__start_overlay: StartOverlay = StartOverlay(engine=self._engine, parent=self.__scene_container)
         #----------------- pause game -----------------------
-        self.__pause_panel: PausePanel = PausePanel(engine=self._engine, parent=self.__maze_game.maze_img)
-        self.__lose_panel: LosePanel = LosePanel(engine=self._engine, parent=self.__maze_game.maze_img)
-        self.__win_panel: WinPanel = WinPanel(engine=self._engine, parent=self.__maze_game.maze_img)
-        self.__input_panel: InputPanel = InputPanel(engine=self._engine, parent=self.__maze_game.maze_img)
+        self.__paused_overlay: PausedOverlay = PausedOverlay(engine=self._engine, parent=self.__maze_game.maze_img)
+        self.__defeat_overlay: DefeatOverlay = DefeatOverlay(engine=self._engine, parent=self.__maze_game.maze_img)
+        self.__victory_overlay: VictoryOverlay = VictoryOverlay(engine=self._engine, parent=self.__maze_game.maze_img)
+        self.__input_overlay: InputOverlay = InputOverlay(engine=self._engine, parent=self.__maze_game.maze_img)
 
         self.__blink_started_at: float | None = None
         self.__has_submitted_high_score: bool = False
@@ -86,14 +92,13 @@ class GameScene(BaseScene):
         self.__start_time: float | None = None
         self.__current_time: float = .0
 
-        self.__start_panel_start_time = None
+        self.__start_overlay_start_time = None
         self.__is_updated_start_text: bool = True
 
     
         self.__pacman_respawn_start_time: float | None = None
         self.__running_start_time: float | None = None
-        self.__respawn_ghost_start_times: dict[Blinky | Inky | Clyde, float] = {}
-        self.__respawn_pinky_start_time: float | None = None
+        self.__respawn_ghost_start_times: dict[Blinky | Pinky | Inky | Clyde, float] = {}
         self.__respawn_inky_start_time: float | None = None
 
         self.__chasing_start_time: float | None = None
@@ -165,8 +170,6 @@ class GameScene(BaseScene):
 
     @override
     def update(self) -> None:
-        print("current_state in game_scene:", self.__state)
-        print("_" * 30)
         if self.__start_time is None:
             self.__start_time = time.time()
 
@@ -189,36 +192,19 @@ class GameScene(BaseScene):
                     self.__state = GamePlayState.RUNNING
                     self.__pacman.change_state(PacmanState.NORMAL)
                     for ghost in self.__moving_ghosts:
-                        ghost.change_state(GhostState.NORMAL)
-                    self.__respawn_ghost_start_times.clear()
+                        if ghost not in self.__respawn_ghost_start_times:
+                            ghost.change_state(GhostState.NORMAL)
                     self.__chasing_start_time = None
                     return
                 self.__update_in_running_state()
             case GamePlayState.PACMAN_RESPAWN:
-                if self.__pacman_respawn_start_time is None:
-                    for ghost in self.__moving_ghosts:
-                        ghost.change_state(GhostState.RANDOM)
-                    self.__pacman_respawn_start_time = time.time()
-
-                for ghost in self.__moving_ghosts:
-                    ghost.update()
-                if (
-                    time.time() >= self.__pacman_respawn_start_time + self.RESPAWN_PER_SECOND
-                    and all(not self.__pacman.is_collide(ghost) for ghost in self.__moving_ghosts)
-                ):
-                    self.__pacman_respawn_start_time = None
-                    self.__state = GamePlayState.RUNNING
-                    self.__running_start_time = None
-                    self.__pacman.change_state(PacmanState.NORMAL)
-                    for ghost in self.__moving_ghosts:
-                        ghost.change_state(GhostState.NORMAL)
-    
+                self.__update_in_pacman_respawn_state()
             case GamePlayState.PAUSED:
-                self.__update_in_pause_state() 
+                self.__update_in_paused_state() 
             case GamePlayState.VICTORY:
-                self.__update_in_win_state()
+                self.__update_in_victory_state()
             case GamePlayState.DEFEAT:
-                self.__update_in_lose_state()
+                self.__update_in_defeat_state()
             case GamePlayState.INPUT:
                 self.__update_in_input_state()
             case _:
@@ -226,13 +212,34 @@ class GameScene(BaseScene):
 
     def __update_in_pacman_respawn_state(self) -> None:
         if self.__pacman_respawn_start_time is None:
+            self.__respawn_animation.mount()
+            self.__config.player.lives -= 1
+
+            for ghost in self.__moving_ghosts:
+                if ghost not in self.__respawn_ghost_start_times:
+                    ghost.change_state(GhostState.RANDOM)
+            self.__pacman.update()
             self.__pacman_respawn_start_time = time.time()
-        
-        if time.time() >= self.__pacman_respawn_start_time + 5:
+
+        for ghost in self.__moving_ghosts:
+            ghost.update()
+
+        if (
+            time.time() >= self.__pacman_respawn_start_time + self.RESPAWN_PER_SECOND
+            and all(
+                not self.__pacman.is_collide(ghost)
+                for ghost in self.__moving_ghosts
+                if ghost not in self.__respawn_ghost_start_times
+            )
+        ):
+            self.__respawn_animation.unmount()
             self.__pacman_respawn_start_time = None
+            self.__running_start_time = None
             self.__state = GamePlayState.RUNNING
             self.__pacman.change_state(PacmanState.NORMAL)
-            self.__blinky.change_state(GhostState.NORMAL)
+            for ghost in self.__moving_ghosts:
+                if ghost not in self.__respawn_ghost_start_times:
+                    ghost.change_state(GhostState.NORMAL)
 
     def __show_super_pacgums(self) -> None:
         for super_pacgum in self.__super_pacgumchasings:
@@ -240,18 +247,18 @@ class GameScene(BaseScene):
                 super_pacgum.display()
 
     def __update_in_start_state(self) -> None:
-        if self.__start_panel_start_time is None:
-            self.__start_panel_start_time = time.time()
+        if self.__start_overlay_start_time is None:
+            self.__start_overlay_start_time = time.time()
     
         
-        is_odd_time = (time.time() - self.__start_panel_start_time) % 2
+        is_odd_time = (time.time() - self.__start_overlay_start_time) % 2
 
         if is_odd_time <= 1. and not self.__is_updated_start_text:
-            self.__start_panel.update_text("START")
+            self.__start_overlay.update_text("START")
             self.__is_updated_start_text = True
 
         elif is_odd_time > 1 and self.__is_updated_start_text:
-            self.__start_panel.update_text("")
+            self.__start_overlay.update_text("")
             self.__is_updated_start_text = False
 
     def __check_pacman_collision_with_super_pacgum(self) -> None:
@@ -261,7 +268,8 @@ class GameScene(BaseScene):
                 super_gum.delete()
                 self.__pacman.change_state(PacmanState.EATEN_SUPER_PACGUM)
                 for ghost in self.__moving_ghosts:
-                    ghost.change_state(GhostState.FRIGHTENED)
+                    if ghost not in self.__respawn_ghost_start_times:
+                        ghost.change_state(GhostState.FRIGHTENED)
                 self.__chasing_start_time = None
                 self.__state = GamePlayState.CHASING
                 del self.__super_pacgums[idx]
@@ -269,19 +277,20 @@ class GameScene(BaseScene):
     def __check_pacman_collision_with_ghosts(self) -> None:
         collided_ghosts = [
             ghost for ghost in self.__moving_ghosts
-            if self.__pacman.is_collide(ghost)
+            if ghost not in self.__respawn_ghost_start_times and self.__pacman.is_collide(ghost)
         ]
         if collided_ghosts:
             if self.__state == GamePlayState.RUNNING:
                 self.__state = GamePlayState.PACMAN_RESPAWN
                 self.__pacman.change_state(PacmanState.RESPAWN)
                 for ghost in self.__moving_ghosts:
-                    ghost.change_state(GhostState.PACMAN_RESPAWN)
-
+                    if ghost not in self.__respawn_ghost_start_times:
+                        ghost.change_state(GhostState.PACMAN_RESPAWN)
+                        self.__maze_board.pop_heart()
             elif self.__state == GamePlayState.CHASING:
                 for ghost in collided_ghosts:
                     ghost.change_state(GhostState.RESPAWN)
-                    self.__respawn_ghost_start_times.setdefault(ghost, time.time())
+                    _ = self.__respawn_ghost_start_times.setdefault(ghost, time.time())
 
             elif self.__state == GamePlayState.PACMAN_RESPAWN:
                 for ghost in collided_ghosts:
@@ -321,8 +330,12 @@ class GameScene(BaseScene):
             self.__running_start_time = time.time()
 
         for ghost, respawn_start_time in tuple(self.__respawn_ghost_start_times.items()):
-            if time.time() >= respawn_start_time + 3:
-                ghost.change_state(GhostState.FRIGHTENED)
+            if time.time() >= respawn_start_time + self.RESPAWN_PER_SECOND:
+                ghost.change_state(
+                    GhostState.FRIGHTENED
+                    if self.__state == GamePlayState.CHASING
+                    else GhostState.NORMAL
+                )
                 del self.__respawn_ghost_start_times[ghost]
      
         print(self.__pacman.state)
@@ -346,47 +359,47 @@ class GameScene(BaseScene):
             ghost.update()
         self.__pacman.update()
 
-    def __update_in_pause_state(self) -> None:
+    def __update_in_paused_state(self) -> None:
         is_odd_time = (time.time() - self.__start_time) % 3
 
-        if int(is_odd_time) < 2 and not self.__pause_panel.is_updated_text:
-            self.__pause_panel.update_text("Press enter to continue...")
-            self.__pause_panel.is_updated_text = True
+        if int(is_odd_time) < 2 and not self.__paused_overlay.is_updated_text:
+            self.__paused_overlay.update_text("Press enter to continue...")
+            self.__paused_overlay.is_updated_text = True
         
-        elif 2 <= int(is_odd_time) < 2.3 and self.__pause_panel.is_updated_text:
-            self.__pause_panel.update_text()
-            self.__pause_panel.is_updated_text = False
+        elif 2 <= int(is_odd_time) < 2.3 and self.__paused_overlay.is_updated_text:
+            self.__paused_overlay.update_text()
+            self.__paused_overlay.is_updated_text = False
 
-    def __update_in_win_state(self) -> None:
+    def __update_in_victory_state(self) -> None:
         self.__maze_board.pause_time()
-        if not self.__win_panel.is_updated_text:
-            self.__win_panel.update_text("CONGRATULATION")
-            self.__win_panel.display()
-            self.__win_panel.is_updated_text = True
-        self.__win_panel.update()
-        if self.__win_panel.is_blinking:
+        if not self.__victory_overlay.is_updated_text:
+            self.__victory_overlay.update_text("CONGRATULATION")
+            self.__victory_overlay.display()
+            self.__victory_overlay.is_updated_text = True
+        self.__victory_overlay.update()
+        if self.__victory_overlay.is_blinking:
             if self.__blink_started_at is None:
                 self.__blink_started_at = time.perf_counter()
             elif time.perf_counter() - self.__blink_started_at >= 3.0:
-                self.__win_panel.update_text("")
-                self.__win_panel.hide()
-                self.__input_panel.update_message("")
-                self.__input_panel.display()
+                self.__victory_overlay.update_text("")
+                self.__victory_overlay.hide()
+                self.__input_overlay.update_message("")
+                self.__input_overlay.display()
                 self.__blink_started_at = None
                 self.__state = GamePlayState.INPUT
 
-    def __update_in_lose_state(self) -> None:
+    def __update_in_defeat_state(self) -> None:
         self.__maze_board.pause_time()
-        if not self.__lose_panel.is_updated_text:
-            self.__lose_panel.update_text("GAME OVER")
-            self.__lose_panel.display()
-            self.__lose_panel.is_updated_text = True
-        self.__lose_panel.update()
-        if self.__lose_panel.is_blinking:
+        if not self.__defeat_overlay.is_updated_text:
+            self.__defeat_overlay.update_text("GAME OVER")
+            self.__defeat_overlay.display()
+            self.__defeat_overlay.is_updated_text = True
+        self.__defeat_overlay.update()
+        if self.__defeat_overlay.is_blinking:
             if self.__blink_started_at is None:
                 self.__blink_started_at = time.perf_counter()
             elif time.perf_counter() - self.__blink_started_at >= 3.0:
-                self.__lose_panel.update_text(
+                self.__defeat_overlay.update_text(
                     "press enter to continue...",
                     blink_only=True
                 )
@@ -395,7 +408,7 @@ class GameScene(BaseScene):
 
     def __update_in_input_state(self) -> None:
         self.__maze_board.pause_time()
-        self.__input_panel.update()
+        self.__input_overlay.update()
 
     def __check_pacman_collision_with_pacgums(self) -> None:
         pacman_x, pacman_y = self.__pacman.position_on_maze()
@@ -413,19 +426,19 @@ class GameScene(BaseScene):
             pass
 
         self.__maze_board.render()
+        self.__respawn_animation.render()
 
         self.__pacman.render()
         for ghost in self.__moving_ghosts:
             ghost.render()
-        # self.__pinky.render()
         for super_pacgum in self.__super_pacgums:
             if super_pacgum is not None:
                 super_pacgum.render()
 
 
-        # self.__lose_panel.render()
-        # self.__win_panel.render()
-        # self.__input_panel.render()
+        # self.__defeat_overlay.render()
+        # self.__victory_overlay.render()
+        # self.__input_overlay.render()
 
 
     def __new_scene_container(self) -> PixelImage:
@@ -509,20 +522,20 @@ class GameScene(BaseScene):
         if self.__state == GamePlayState.DEFEAT and self.__is_game_over_waiting_for_enter:
             self.__return_to_menu()
         elif self.__state == GamePlayState.START:
-            self.__start_panel.hide()
-            self.__pause_panel.hide()
+            self.__start_overlay.hide()
+            self.__paused_overlay.hide()
 
             self.__state = GamePlayState.RUNNING
             self.__start_time = time.time()
 
         elif self.__state == GamePlayState.RUNNING:
             self.__curent_time = time.time() - self.__start_time
-            self.__pause_panel.display()
+            self.__paused_overlay.display()
        
             self.__state = GamePlayState.PAUSED
 
         elif self.__state == GamePlayState.PAUSED:
-            self.__pause_panel.hide()
+            self.__paused_overlay.hide()
             self.__state = GamePlayState.RUNNING
         elif self.__state == GamePlayState.INPUT:
             self.__save_player_high_score()
@@ -540,7 +553,7 @@ class GameScene(BaseScene):
     def __save_player_high_score(self) -> None:
         if self.__has_submitted_high_score:
             return
-        player_name = self.__input_panel.player_name.strip()
+        player_name = self.__input_overlay.player_name.strip()
         if not player_name:
             return
 
@@ -558,9 +571,9 @@ class GameScene(BaseScene):
             top_scores = top_scores[:10]
             self.__game_state_manager.players_score[:] = top_scores
             self.__game_state_manager.save_high_scores_players()
-            self.__input_panel.update_message(f"NEW HIGH SCORE RANK {rank}")
+            self.__input_overlay.update_message(f"NEW HIGH SCORE RANK {rank}")
         else:
-            self.__input_panel.update_message("NOT IN TOP 10 FOR NOW")
+            self.__input_overlay.update_message("NOT IN TOP 10 FOR NOW")
         self.__has_submitted_high_score = True
 
     def __is_score_in_top_ten(self) -> bool:
@@ -617,7 +630,7 @@ class GameScene(BaseScene):
         if self.__state == GamePlayState.INPUT:
             if self.__has_submitted_high_score:
                 return
-            self.__input_panel.add_name_character(character)
+            self.__input_overlay.add_name_character(character)
             return
 
         if self.__state in (GamePlayState.RUNNING, GamePlayState.CHASING):
@@ -635,6 +648,6 @@ class GameScene(BaseScene):
 
     def __on_backspace_pressed(self) -> None:
         if self.__state == GamePlayState.INPUT and not self.__has_submitted_high_score:
-            self.__input_panel.remove_last_name_character()
+            self.__input_overlay.remove_last_name_character()
 
 
