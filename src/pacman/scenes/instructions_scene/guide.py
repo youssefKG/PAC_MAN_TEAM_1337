@@ -48,9 +48,6 @@ class Guide:
         self.__guide_character.delete()
         self.__guide_background.delete()
 
-    def update(self) -> None:
-        pass
-
     def render(self) -> None:
         self.__guide_character.render()
 

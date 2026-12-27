@@ -5,6 +5,7 @@ from src.pacman.scenes.common.maze import Maze, Cell
 from typing import override, final
 from src.enums import Direction
 from .pacman import Pacman
+import math
 
 
 
@@ -40,7 +41,6 @@ class Blinky(Ghost):
         self.__start_cell: Cell = self._maze.cells[0][0]
         self.__current_cell: Cell = self.__start_cell
         self.last_direction: Direction | None = None
-        self.__shortest_path: list[Cell] = []
         self.__is_eaten: bool = False
         self.__return_to_cell_center: bool = False
         self.__revive_time: float | None = None
@@ -49,11 +49,14 @@ class Blinky(Ghost):
         self.__start_pacman_respawn: float | None = None
         self.__time_passed_from_last_shortest_path: float = 0.
         self.__my_ghost_state: MyGhostState = MyGhostState.RUNNING
-        self.___ghost: FrameImage = self.__new_my_ghost(
-                path="src/assests/frames/blinky.png",
-        )
+        self.__running_ghost: FrameImage = self.__new_ghost(path="src/assests/frames/GreenGhost.png")
+        self.__chasing_ghost: FrameImage = self.__new_ghost(path="src/assests/frames/blinky.png")
+        self.__ghost: FrameImage = self.__chasing_ghost
+        self.__current_direction: Direction = Direction.DOWN
+        self.__shortest_path: list[Cell] = self.__run_shortest_path()
+        self.__current_idx: int = 0
 
-    def __new_my_ghost(self, path: str) -> FrameImage:
+    def __new_ghost(self, path: str) -> FrameImage:
         return self._engine.new_image(
             image_type=ImageType.FRAME_IMAGE,
             width=self._size,
@@ -64,24 +67,46 @@ class Blinky(Ghost):
             position=self._position
         ).set_parent(self._parent).create()
 
-    def __move_to_start_cell(self) -> None:
-        target_position = Vector2(
-            x=self._maze.cells[0][0].x,
-            y=self._maze.cells[0][0].y
-        )
-        for ghost_image in (self._ghost, self._killed_ghost):
-            ghost_image.position.move_to(target_position)
 
     @override
     def update(self) -> None:
+        cell_col, cell_row = self._maze.x_y_to_col_row(x=int(self.__ghost.position.x), y=int(self.__ghost.position.y))
         match self.__my_ghost_state:
             case MyGhostState.RUNNING:
                 pass
             case MyGhostState.CHASING:
                 pass
-
-
         # self._advance(self._size * .02, ghost_x, ghost_y, ghost_cell, self.__current_cell)
+
+    def __try_change_direction(self) -> None:
+        if self.__current_idx == len(self.__shortest_path) or self._pacman is None:
+            return
+        target_cell: Cell = self.__shortest_path[self.__current_idx + 1]
+        pacman_x, pacman_y = self._pacman.position().x, self._pacman.position().y
+        target_cell_center_x, target_cell_center_y = target_cell.x + self._maze.cell_border_size + self._maze.cell_content_size / 2, target_cell.y + self._maze.cell_border_size + self._maze.cell_content_size / 2
+        center_pacman_x, center_pacman_y = pacman_x + self._maze.cell_content_size / 2,  pacman_y + self._maze.cell_content_size / 2
+        if math.dist((target_cell_center_x, target_cell_center_y), (center_pacman_x, center_pacman_y)) == .0:
+            self.__current_idx += 1
+            target_cell = self.__shortest_path[self.__current_idx]
+            pacman_col, pacman_row = self._maze.x_y_to_col_row(int(pacman_x), int(pacman_y))
+            target_col, target_row = target_cell.col, target_cell.row
+            new_direction: Direction | None = self.__get_direction_between_two_cell(pacman_row, pacman_col, target_col, target_row)
+            if new_direction is not None and self._direction != new_direction:
+                self._direction = new_direction
+
+    def change_ghost_state(self, ghost_state: MyGhostState) -> None:
+        pass
+
+    def __get_direction_between_two_cell(self, source_row: int, source_col: int, target_row: int, target_col: int) -> Direction | None:
+        if source_row - target_row < 0:
+            return Direction.UP
+        elif source_row - target_row > 0:
+            return Direction.DOWN
+        elif source_col - target_row < 0:
+            return Direction.RIGHT
+        elif source_col - source_row > 0:
+            return Direction.LEFT
+        return None
 
     def get_direction(self, x: float, y: float, cell: Cell) -> Direction | None:
         left = cell.x + self._maze.cell_border_size
@@ -136,6 +161,14 @@ class Blinky(Ghost):
                 ...
 
    
+    def __run_shortest_path(self) -> list[Cell]:
+        if self._pacman is None:
+            return list()
+        pacman_row, pacman_col = self._maze.x_y_to_col_row(int(self._pacman.position().x), int(self._pacman.position().y))
+        ghost_col, ghost_row = self._maze.x_y_to_col_row(x=int(self.__ghost.position.x), y=int(self.__ghost.position.y))
+        shortest_path: list[Cell] = self.__get_shortest_path(self._maze.cells[ghost_row][ghost_col], self._maze.cells[pacman_row][pacman_col])
+        return shortest_path
+
     def _get_available_cells(self, cell: Cell) -> list[Cell]:
         available_cells: list[Cell] = []
 

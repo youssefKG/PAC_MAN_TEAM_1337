@@ -37,7 +37,7 @@ class InstructionsState:
     score_per_pacgum: int = 10
     total_score: int = 0
     score: int = 0
-    total_time: int  = 100
+    total_time: int  = 1
     total_hearts: int = 5
     consumed_hearts: int = 0
     time_counter: float = 0.

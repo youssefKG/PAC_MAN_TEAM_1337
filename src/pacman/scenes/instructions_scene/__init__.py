@@ -211,6 +211,7 @@ class InstructionsScene(BaseScene):
     @override
     def mount(self) -> None:
         super().mount()
+        self.__reset()
         self.__scene_container.mount()
         self.__instructions_maze.mount()
         self.__maze_board.mount()
@@ -220,8 +221,6 @@ class InstructionsScene(BaseScene):
             self.__state.is_maze_generated = True
             self.__maze_generator.generate()
             self.__instructions_maze.draw()
-        else:
-            self.__reset()
         self.__guide.mount()
 
     @override
@@ -232,6 +231,8 @@ class InstructionsScene(BaseScene):
         self.__maze_board.unmount()
         self.__guide.unmount()
         self.__pacman.unmount()
+        if self.__result_component is not None:
+            self.__result_component.unmount()
         for pacgum in self.__pacgums:
             if pacgum:
                 pacgum.unmount()
@@ -252,6 +253,7 @@ class InstructionsScene(BaseScene):
                     self.__back_to_menu()
                 case ResultButtonType.RESTART:
                     self.__reset()
+                    self.__guide.mount()
 
     def __change_pacman_direction(self, pressed_key: Key) -> None:
         if self.__state.tutorial_state == TutorialState.ACTIVE:

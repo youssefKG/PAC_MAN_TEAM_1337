@@ -1,5 +1,5 @@
 import sys
-from src.pacman.game_state import GameStateManager, GameState
+from src.pacman.game_state import GameStateManager
 from src.core import (
     Engine,
     engine,

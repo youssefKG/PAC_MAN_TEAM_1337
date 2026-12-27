@@ -40,6 +40,11 @@ class Container(BaseImage):
         for text in self._texts:
             text.unmount()
 
+    @override
+    def delete(self) -> None:
+        for text in self._texts:
+            text.delete()
+
     # @override
     # def update_text(self, text: Text, position: tuple[int | float, int | float]) -> None:
     #     _ = text
