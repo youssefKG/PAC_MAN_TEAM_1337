@@ -52,7 +52,9 @@ class InstructionsScene(BaseScene):
         self.__game_state_manager: GameStateManager = game_state_manager
         self.__scene_container: Container = self.__new_scene_container()
         self.__maze_generator: MazeGenerator = MazeGenerator(size=(TOTAL_COLS, TOTAL_ROWS))
-        self.__state: InstructionsState = InstructionsState(total_pacgums=(TOTAL_ROWS * TOTAL_COLS - TOTAL_42_CELLS))
+        self.__state: InstructionsState = InstructionsState(
+            total_pacgums=(TOTAL_ROWS * TOTAL_COLS - TOTAL_42_CELLS)
+        )
         self.__instructions_maze: InstructionsMaze = InstructionsMaze(
             engine=self._engine,
             parent=self.__scene_container,

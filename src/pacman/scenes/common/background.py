@@ -9,7 +9,6 @@ class Background:
         self.__window_width: int
         self.__window_height: int
         self.__window_width, self.__window_height = self._engine.window_dimension
-        self.__boucing_spirits: list[PngImage] = self.__generate_bouncing_spirits(TOTAL_SPIRITS)
         self.__velocity: list[Vector2] = self.__generate_random_velocities(TOTAL_SPIRITS)
         self.__background_image = (
             self._engine.new_image(
@@ -19,6 +18,9 @@ class Background:
                 position=(0, 0),
                 path="src/assests/backgrounds/cenote_light_beam.png",
           ).set_parent().create()
+        )
+        self.__boucing_spirits: list[PngImage] = self.__generate_bouncing_spirits(
+                TOTAL_SPIRITS
         )
         self.__black_transparent_background = self._engine.new_image(
             image_type=ImageType.PIXEL_IMAGE,
