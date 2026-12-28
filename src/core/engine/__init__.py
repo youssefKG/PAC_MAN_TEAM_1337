@@ -19,7 +19,7 @@ from src.core.rgb_colors import RgbColors
 from src.core.event import EventHandler, EventContainer
 from threading import Lock
 import time
-_DELTA_TIME = 0.008
+_DELTA_TIME = 0.006
 
 class Engine:
     def __init__(self) -> None:

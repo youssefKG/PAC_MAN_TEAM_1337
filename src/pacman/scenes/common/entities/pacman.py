@@ -38,6 +38,7 @@ class Pacman(LivingEntity):
         )
         self.__maze = maze
         self.__speed = speed
+        self.__water_splash: FrameImage = self.__new_water_splash()
         self.__pacman_right: FrameImage = self.__new_pacman("src/assests/frames/pacman.png")
         self.__pacman_down: FrameImage = self.__new_pacman("src/assests/frames/pacman_down.png")
         self.__pacman_left: FrameImage = self.__new_pacman("src/assests/frames/pacman_left.png", reverse=True)
@@ -49,6 +50,19 @@ class Pacman(LivingEntity):
 
         self.__pacman_state: PacmanState = PacmanState.RUNNING
         self.__can_eat_ghosts: bool = False
+
+    def __new_water_splash(self) -> FrameImage:
+        x, y = self._position
+        water_splash: FrameImage = self._engine.new_image(
+                image_type=ImageType.FRAME_IMAGE,
+                width=int(self._size * 1.2),
+                height=int(self._size * 1.2),
+                frames=10,
+                position=(x, y),
+                path="src/assests/frames/Dust_02.png",
+                time_per_frame=.1
+        ).set_parent(self._parent).to_center().create()
+        return water_splash
 
     @override
     def update(self) -> None:
@@ -70,6 +84,7 @@ class Pacman(LivingEntity):
         ):
             self.__direction = self.__next_direction
             self.__change_pacman_direction(self.__direction)
+            self.__change_dust_position()
         else:
             center_x = cell.x + self.__maze.cell_border_size + self.__maze.cell_content_size / 2
             center_y = cell.y + self.__maze.cell_border_size + self.__maze.cell_content_size / 2
@@ -77,6 +92,27 @@ class Pacman(LivingEntity):
             if distance == 0.:
                 self.__direction = self.__next_direction
                 self.__change_pacman_direction(self.__direction)
+                self.__change_dust_position()
+
+    def __change_dust_position(self) -> None:
+        pacman_x, pacman_y = self._pacman.position.x, self._pacman.position.y
+        offset: int = int(self._size * 0.8)
+        match self.__direction:
+            case Direction.UP:
+                self.__water_splash.position.y = pacman_y - offset
+                self.__water_splash.position.x = pacman_x
+            case Direction.DOWN:
+                self.__water_splash.position.y = pacman_y + offset
+                self.__water_splash.position.x = pacman_x
+            case Direction.LEFT:
+                self.__water_splash.position.x = pacman_x - offset
+                self.__water_splash.position.y = pacman_y
+            case Direction.RIGHT:
+                self.__water_splash.position.x = pacman_x + offset
+                self.__water_splash.position.y = pacman_y
+            case _:
+                self.__water_splash.position.y = pacman_x
+                self.__water_splash.position.x = pacman_y
 
     def __advance( self, step: float, x: int, y: int, cell: Cell) -> None:
         match self.__direction:
@@ -86,12 +122,14 @@ class Pacman(LivingEntity):
                     distance_to_wall = y - north_wall_y
                     step = min(step, abs(distance_to_wall))
                 self._pacman.position.y -= step
+                self.__water_splash.position.y -= step
             case Direction.DOWN:
                 if cell.south or (self.__next_direction and self.__next_direction != Direction.DOWN and not self.__is_wall(cell, self.__next_direction)):
                     south_border_y = cell.y + self.__maze.cell_border_size + self.__maze.cell_content_size
                     distance_to_wall = south_border_y - (y + self._size)
                     step = min(step, abs(distance_to_wall))
                 self._pacman.position.y += step
+                self.__water_splash.position.y += step
             case Direction.LEFT:
                 if cell.west or (self.__next_direction and self.__next_direction != Direction.LEFT and not self.__is_wall(cell, self.__next_direction)):
                     west_wall_x: int = cell.x + self.__maze.cell_border_size
@@ -99,11 +137,13 @@ class Pacman(LivingEntity):
                     step = min(step, abs(distance_to_wall))
 
                 self._pacman.position.x -= step
+                self.__water_splash.position.x -= step
             case Direction.RIGHT:
                 if cell.east or (self.__next_direction and self.__next_direction != Direction.RIGHT and not self.__is_wall(cell, self.__next_direction)):
                     right_border_x = cell.x + self.__maze.cell_border_size + self._size
                     distance_to_wall = right_border_x - (x + self._size)
                     step = min(step, abs(distance_to_wall))
+                self.__water_splash.position.x += step
                 self._pacman.position.x += step
             case None:
                 ...

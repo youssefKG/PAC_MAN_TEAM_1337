@@ -113,7 +113,7 @@ class Blinky(Ghost):
                     next_direction = self.__get_next_direction_by_cell(ghost_cell, max_distance_cell)
                     self._direction = next_direction 
                     self.__current_cell = max_distance_cell
-                self._advance(self._size * .02, ghost_x, ghost_y, ghost_cell, self.__current_cell)
+                self._advance(1, ghost_x, ghost_y, ghost_cell, self.__current_cell)
             case GhostState.RESPAWN:
                 if self._current_ghost == self._killed_ghost:
                     self._killed_ghost.hide()
