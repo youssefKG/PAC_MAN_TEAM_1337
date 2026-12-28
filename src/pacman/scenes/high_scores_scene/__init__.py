@@ -34,14 +34,18 @@ class HighScoresScene(BaseScene):
             parent=self.__scene_container,
             game_state_manager=self.__game_state_manager
         )
+        self.__has_been_on_window: bool = False
     
     @override
     def mount(self) -> None:
         super().mount()
         self.__scene_container.mount()
-        self._events_container.add_event(key=Key.ESC, callback=self.change)
+        self.__update_scores()
+        if not self.__has_been_on_window:
+            self._events_container.add_event(key=Key.ESC, callback=self.__change)
+            self.__has_been_on_window = True
 
-    def change(self) -> None:
+    def __change(self) -> None:
         self.unmount()
         self.__game_state_manager.change_state(GameState.MENU)
 
@@ -49,6 +53,9 @@ class HighScoresScene(BaseScene):
     def unmount(self) -> None:
         super().unmount()
         self.__scene_container.unmount()
+
+    def __update_scores(self) -> None:
+        pass
 
     @override
     def update(self) -> None:

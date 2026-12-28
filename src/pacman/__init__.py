@@ -13,13 +13,12 @@ class Pacman:
         if len(sys.argv) != 2:
             ConfigParser.display_usage()
             sys.exit(1)
-
         config_parser: ConfigParser = ConfigParser(sys.argv[1])
         config: Config = config_parser.parse()
 
         self.__engine: Engine = engine(
            title="PACMAN",
-           # window_height=1020,
+           # window_height=1420,
            # window_width=2020,
            monitor_size=True,
         )

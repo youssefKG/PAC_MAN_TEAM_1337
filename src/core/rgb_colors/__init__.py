@@ -9,7 +9,7 @@ def create_color(r: int, g: int, b: int, t: int=0xFF000000) -> int:
 class RgbColors(Enum):
     BLACK          = 0xFF000000
     WHITE          = 0xFFFFFFFF
-    RED            = 0xFFFF0000
+    RED            = 192 << 24 | 32 << 16 | 32 << 8 | 128
     GREEN          = 130 << 24 | 10 << 16 | 255 << 8 | 0
     TRANSPARENT_GREEN = 45 << 24 | 0 << 16 | 255 << 8 | 0
     BLUE           = 0xFF0000FF
