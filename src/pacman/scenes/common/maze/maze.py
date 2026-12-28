@@ -1,6 +1,6 @@
 from typing import Annotated
 from src.mazegenerator import MazeGenerator
-from src.core import BaseImage, Engine, ImageType, GridImage, RgbColors, Vector2, PixelImage
+from src.core import BaseImage, Engine, ImageType, GridImage, RgbColors, Vector2, PixelImage, Container
 from .cell import Cell
 
 class Maze:

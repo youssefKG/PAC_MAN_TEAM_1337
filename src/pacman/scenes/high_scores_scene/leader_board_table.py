@@ -77,10 +77,6 @@ class LeaderBoardTable:
             parent=self.__black_transparent_background
         )
 
-    def update_players_scores(self, players_scores: list[PlayerScoreModel]) -> None:
-        pass
-
-
     def mount(self) -> None:
         self.__leaderboard_panel.mount()
         self.__leaderboard_container.mount()
@@ -147,3 +143,10 @@ class LeaderBoardTable:
             position=(0.5, .25)
         ).set_parent(self.__parent).center_x().create()
 
+    def delete(self) -> None:
+        self.__leaderboard_container.delete()
+        self.__leaderboard_panel.delete()
+        self.__wood_background.delete()
+        self.__black_transparent_background.delete()
+        self.__players_score_header_table.delete()
+        self.__players_score_rows.delete()

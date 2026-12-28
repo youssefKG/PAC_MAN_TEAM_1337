@@ -29,33 +29,32 @@ class HighScoresScene(BaseScene):
             height=self.__window_height,
             position=(0, 0)
         ).set_parent().create()
-        self.__leaderboard: LeaderBoardTable = LeaderBoardTable(
+        self.__leaderboard: LeaderBoardTable
+        self._events_container.add_event(key=Key.ESC, callback=self.__change)
+    
+    @override
+    def mount(self) -> None:
+        self.__has_been_on_window = True
+        self.__leaderboard = LeaderBoardTable(
             engine=self._engine,
             parent=self.__scene_container,
             game_state_manager=self.__game_state_manager
         )
-        self.__has_been_on_window: bool = False
-    
-    @override
-    def mount(self) -> None:
-        super().mount()
-        if not self.__has_been_on_window:
-            self._events_container.add_event(key=Key.ESC, callback=self.__change)
-            self.__has_been_on_window = True
-        self.__update_scores()
         self.__leaderboard.mount()
+        super().mount()
 
     def __change(self) -> None:
-        self.unmount()
         self.__game_state_manager.change_state(GameState.MENU)
+        self.unmount()
 
     @override
     def unmount(self) -> None:
         super().unmount()
         self.__leaderboard.unmount()
+        self.__leaderboard.delete()
 
-    def __update_scores(self) -> None:
-        pass
+    def delete(self) -> None:
+        self.__leaderboard.delete()
 
     @override
     def update(self) -> None:

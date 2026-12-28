@@ -134,7 +134,7 @@ class InstructionsScene(BaseScene):
                 self.__state.super_pacgum_remaining_time -= self._engine.delta_time
                 if self.__state.super_pacgum_remaining_time > 0:
                     self.__pacman.update()
-                    self.__blinky.update()
+                    # self.__blinky.update()
                     self.__detect_collision_with_ghost()
                     self.__detect_collision_with_pacgums()
                     self.__detect_collision_with_super_pacgums()
@@ -165,7 +165,7 @@ class InstructionsScene(BaseScene):
                 self.__detect_collision_with_super_pacgums()
                 self.__detect_collision_with_ghost()
                 self.__pacman.update()
-                self.__blinky.update()
+                # self.__blinky.update()
                 if self.__maze_board.time_passed >= self.__state.total_time:
                     self.__state.tutorial_step = TutorialStep.DEFEAT
             case TutorialStep.DEFEAT | TutorialStep.VICTORY:

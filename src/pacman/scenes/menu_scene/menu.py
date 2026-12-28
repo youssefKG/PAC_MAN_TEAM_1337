@@ -116,6 +116,12 @@ class MenuButton:
         self.__button_background.unmount()
         self.__text_container.unmount()
 
+
+    def delete(self) -> None:
+        self.__button_container.delete()
+        self.__button_background.delete()
+        self.__text_container.delete()
+
     @property
     def type(self) -> MenuButtonType:
         return self.__type
@@ -198,6 +204,12 @@ class Menu:
         self.__menu_background.mount()
         for button in self.__menu_buttons:
             button.mount()
+
+    def delete(self) -> None:
+        self.__menu_wrapper.delete()
+        self.__menu_background.delete()
+        for button in self.__menu_buttons:
+            button.delete()
 
     def unmount(self) -> None:
         self.__menu_wrapper.unmount()

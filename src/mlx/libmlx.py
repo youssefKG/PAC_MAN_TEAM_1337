@@ -457,6 +457,7 @@ def resize_image(image: mlx_image_t, width: int, height: int) -> None:
 def load_png_image(*, renderer: RendererType, path: str, width: int, height: int) -> mlx_image_t:
     texture: mlx_texture_t = load_texture(path)
     image_texture: mlx_image_t = texture_to_image(renderer, texture)
+    delete_texture(texture)
     resize_image(image_texture, width, height)
     return image_texture
 

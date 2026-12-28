@@ -30,7 +30,6 @@ class InstructionsMaze:
             total_rows=TOTAL_ROWS,
         )
 
-
     def mount(self) -> None:
         self.__maze_container.mount()
         self.__maze.mount()

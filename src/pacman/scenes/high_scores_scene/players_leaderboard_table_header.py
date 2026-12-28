@@ -53,3 +53,6 @@ class PlayersLeaderboardTableHeader:
 
     def unmount(self) -> None:
         self.__players_score_table_header_background.unmount()
+
+    def delete(self) -> None:
+        self.__players_score_table_header_background.delete()

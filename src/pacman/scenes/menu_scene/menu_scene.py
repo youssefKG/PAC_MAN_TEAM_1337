@@ -2,6 +2,7 @@ from typing import override
 from src.core import (
     ImageType,
     Engine,
+    Container
 )
 from src.core import Key
 from .menu import Menu, MenuButtonType
@@ -15,17 +16,8 @@ class MenuScene(BaseScene):
         self.__window_height: int
         self.__window_width, self.__window_height = self._engine.window_dimension
         self.__game_state_manager: GameStateManager = game_state_manager
-        self.__container = self._engine.new_image(
-            image_type=ImageType.CONTAINER,
-            width=self.__window_width,
-            height=self.__window_height,
-            position=(0, 0),
-        ).set_parent().create()
-        self.__menu: Menu = Menu(
-            parent=self.__container ,
-            engine=self._engine,
-            event_container=self._events_container,
-        )
+        self.__container: Container
+        self.__menu: Menu
         self.__set_events_to_events_container()
 
     def __set_events_to_events_container(self) -> None:
@@ -35,14 +27,27 @@ class MenuScene(BaseScene):
 
     @override
     def mount(self) -> None:
-        super().mount()
+        self.__container =  self._engine.new_image(
+            image_type=ImageType.CONTAINER,
+            width=self.__window_width,
+            height=self.__window_height,
+            position=(0, 0),
+        ).set_parent().create()
+        self.__menu = Menu(
+            parent=self.__container ,
+            engine=self._engine,
+            event_container=self._events_container,
+        )
+        self.__container.mount()
         self.__menu.mount()
+        super().mount()
 
 
     @override
     def unmount(self) -> None:
         super().unmount()
-        self.__menu.unmount()
+        self.__container.delete()
+        self.__menu.delete()
 
     def __change_scene(self) -> None:
         match self.__menu.active_button:
@@ -63,3 +68,6 @@ class MenuScene(BaseScene):
     @override
     def render(self) -> None:
         pass
+
+    def delete(self) -> None:
+        self.__container.delete()
