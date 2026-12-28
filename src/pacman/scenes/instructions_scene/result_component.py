@@ -1,5 +1,5 @@
 from typing import Literal, TypeAlias
-from src.core import Engine, BaseImage, RgbColors, PixelImage, ImageType, FrameImage, GridImage, PngImage
+from src.core import Engine, BaseImage, RgbColors, PixelImage, ImageType, FrameImage, GridImage, PngImage, Container
 from .instructions_state import TutorialStep
 from enum import Enum, auto
 
@@ -45,6 +45,8 @@ class ResultButton:
         self.__height: float = height
         self.__container: GridImage = self.__new_container()
         self.__background: PixelImage = self.__new_background()
+        self.__text_container: Container = self.__new_text_container()
+        self.__is_background_mounted: bool = False
 
     def __new_container(self) -> GridImage:
         return self.__engine.new_image(
@@ -59,33 +61,60 @@ class ResultButton:
             position=self.__position,
         ).set_parent(self.__parent).center_x().create()
 
+    def __new_text_container(self) -> Container:
+        text_container: Container = self.__engine.new_image(
+            image_type=ImageType.CONTAINER,
+            width=1.,
+            height=1.,
+            position=(.5, .5),
+        ).set_parent(self.__background).to_center().create()
+        text_container.add_text(
+            text=self.__engine.new_text(
+                font_size=int(text_container.width * .08),
+                lettere_spacing=0,
+                text=self.__title,
+                color=RgbColors.WHITE
+            ).to_center(),
+            position=(.5, .5)
+        )
+        return text_container
+
     def __new_background(self) -> PixelImage:
         background: PixelImage = self.__engine.new_image(
                 image_type=ImageType.PIXEL_IMAGE,
                 height=.75,
                 width=.75,
                 position=(.5, .5),
-                is_visible=self.__is_active
         ).set_parent(self.__container).to_center().create()
         background.set_background_color(
-            RgbColors.GREEN if self.__status == TutorialStep.VICTORY else RgbColors.RED
-        )
-        background.add_text(
-            text=self.__engine.new_text(
-                text=self.__title,
-                font_size=int(background.width * .08),
-                lettere_spacing=0,
-                color=RgbColors.WHITE
-            ).to_center(),
-            position=(.5, .5)
+            RgbColors.GREEN
+            if self.__status == TutorialStep.VICTORY
+            else RgbColors.RED
         )
         return background
 
     def set_background_color(self, color: RgbColors) -> None:
         self.__background.set_background_color(color)
 
+    def mount(self) -> None:
+        self.__container.mount()
+        self.__text_container.mount()
+
+    def unmount(self) -> None:
+        self.__container.unmount()
+        self.__background.unmount()
+        self.__text_container.unmount()
+
     def toggle_background(self) -> None:
-        self.__background.toggle()
+        if not self.__is_background_mounted:
+            self.__background.mount()
+        else:
+            self.__background.unmount()
+        self.__is_background_mounted = not self.__is_background_mounted
+
+    def delete(self) -> None:
+        self.__container.delete()
+        self.__background.delete()
 
 class Message:
     def __init__(
@@ -102,7 +131,6 @@ class Message:
         self.__color: RgbColors = color
         self.__message: str = message
         self.__container: PngImage = self.__new_container()
-
 
     def __new_container(self) -> PngImage:
         container: PngImage = self.__engine.new_image(
@@ -126,13 +154,21 @@ class Message:
             position=(.5, .5)
         )
         return container
+    
+    def mount(self) -> None:
+        self.__container.mount()
 
+    def unmount(self) -> None:
+        self.__container.unmount()
+
+    def delete(self) -> None:
+        self.__container.delete()
 
 class ResultComponent:
     def __init__(self, engine: Engine, parent: BaseImage, status: Status) -> None:
         self.__engine: Engine = engine
         self.__parent: BaseImage = parent
-        self.__container: PixelImage = self.__new_container()
+        self.__container: Container = self.__new_container()
         self.__background: PixelImage = self.__new_background()
         self.__fire_work: FrameImage = self.__new_fire_work()
         self.__status: Status = status
@@ -164,18 +200,16 @@ class ResultComponent:
                 status=self.__status
         )
         self.__active_button: ResultButtonType = ResultButtonType.RESTART
+        self.__restart_button.toggle_background()
 
-    def __new_container(self) -> PixelImage:
-        background: PixelImage = self.__engine.new_image(
-            image_type=ImageType.PIXEL_IMAGE,
+    def __new_container(self) -> Container:
+        background: Container = self.__engine.new_image(
+            image_type=ImageType.CONTAINER,
             width=1.,
             height=1.,
             position=(.0, .0),
         ).set_parent(self.__parent).create()
         return background
-
-    def display_all(self) ->  None:
-        self.__container.display_all()
 
     def __new_background(self) -> PixelImage:
         background: PixelImage = self.__engine.new_image(
@@ -207,9 +241,17 @@ class ResultComponent:
 
     def mount(self) -> None:
         self.__container.mount()
+        self.__background.mount()
+        self.__restart_button.mount()
+        self.__back_to_menu_button.mount()
+        self.__message.mount()
 
     def unmount(self) -> None:
         self.__container.unmount()
+        self.__background.unmount()
+        self.__message.unmount()
+        self.__restart_button.unmount()
+        self.__back_to_menu_button.unmount()
 
     def change_active_button(self) -> None:
         match self.__active_button:
@@ -226,3 +268,7 @@ class ResultComponent:
 
     def delete(self) -> None:
         self.__container.delete()
+        self.__background.delete()
+        self.__restart_button.delete()
+        self.__back_to_menu_button.delete()
+        self.__message.delete()

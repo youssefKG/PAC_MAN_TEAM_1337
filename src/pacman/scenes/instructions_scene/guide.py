@@ -42,15 +42,11 @@ class Guide:
         self.__guide_character: FrameImage = self.__new_guide_character()
         self.__dialogue: PngImage = self.__new_dialogue()
         self.__instructions_state: InstructionsState = instructions_state
-        self.__update_dialogue()
 
     def delete(self) -> None:
         self.__dialogue.delete()
         self.__guide_character.delete()
         self.__guide_background.delete()
-
-    def update(self) -> None:
-        pass
 
     def render(self) -> None:
         self.__guide_character.render()
@@ -113,8 +109,16 @@ class Guide:
         ).set_parent(self.__guide_background).center_y().create()
         return dialogue_message
 
+    def mount(self) -> None:
+        self.__guide_background.mount()
+        self.__guide_character.mount()
+        self.__dialogue.mount()
+        self.__update_dialogue()
+
     def unmount(self) -> None:
-        self.__guide_background.hide_all()
+        self.__guide_background.unmount()
+        self.__guide_character.unmount()
+        self.__dialogue.unmount()
 
     def __new_guide_character(self) -> FrameImage:
         return self.__engine.new_image(
@@ -127,10 +131,6 @@ class Guide:
             frames=4
         ).set_parent(self.__guide_background).to_center().create()
 
-    def mount(self) -> None:
-        self.__update_dialogue()
-        self.__guide_background.display_all()
-
     def __update_text(self, text: str) -> None:
         self.__dialogue.update_text(
             text=self.__engine.new_text(
@@ -141,7 +141,6 @@ class Guide:
             ),
             position=(.04, .12)
         )
-        print(f"write text {self.__instructions_state.tutorial_step}")
 
     def set_instructions_state(self, new_instructions_state: InstructionsState) -> None:
         self.__instructions_state = new_instructions_state

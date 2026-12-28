@@ -6,6 +6,8 @@ from src.core import (
     PixelImage,
     RgbColors,
     Engine,
+    Container,
+    BaseImage
 )
 from src.core import Key, EventContainer
 
@@ -45,14 +47,14 @@ class MenuButton:
         title: str,
         type:MenuButtonType,
         width: float,
+        background_visibility: bool=True,
         height: float,
-        is_visible: bool = False
      ) -> None:
         self.__engine: Engine = engine
         self.__type: MenuButtonType = type
-        self.__is_visible: bool = is_visible
         self.__title: str = title
         self.__parent: PixelImage = parent
+        self.__background_visiblity: bool = background_visibility
         self.__button_container: GridImage = (
                 self.__engine.new_image(
                     width=width,
@@ -75,13 +77,17 @@ class MenuButton:
                     width=.78,
                     height=.85,
                     position=(.5, .5),
-                    is_visible=self.__is_visible
                 )
                 .set_parent(self.__button_container)
                 .to_center().create()
         )
-        self.__button_background.set_background_color(RgbColors.TRANSPARENT_GREEN)
-        self.__button_background.add_text(
+        self.__text_container: Container = self.__engine.new_image(
+            image_type=ImageType.CONTAINER,
+            width=.78,
+            height=.85,
+            position=(.5, .5)
+        ).set_parent(self.__button_container).to_center().create()
+        self.__text_container.add_text(
             text=self.__engine.new_text(
                 text=self.__title,
                 lettere_spacing=0,
@@ -90,9 +96,31 @@ class MenuButton:
             ).to_center(),
             position=(.5, .5)
         )
+        self.__button_background.set_background_color(RgbColors.TRANSPARENT_GREEN)
 
     def toggle_background(self) -> None:
-        self.__button_background.toggle()
+        if not self.__background_visiblity:
+            self.__button_background.mount()
+        else:
+            self.__button_background.unmount()
+        self.__background_visiblity = not self.__background_visiblity
+
+    def mount(self) -> None:
+        self.__button_container.mount()
+        if self.__background_visiblity:
+            self.__button_background.mount()
+        self.__text_container.mount()
+
+    def unmount(self) -> None:
+        self.__button_container.unmount()
+        self.__button_background.unmount()
+        self.__text_container.unmount()
+
+
+    def delete(self) -> None:
+        self.__button_container.delete()
+        self.__button_background.delete()
+        self.__text_container.delete()
 
     @property
     def type(self) -> MenuButtonType:
@@ -102,26 +130,27 @@ class Menu:
     def __init__(
         self,
         *,
-        parent: PixelImage,
+        parent: BaseImage,
         engine: Engine,
         event_container: EventContainer,
     ) -> None:
         self._engine: Engine = engine
         self.__event_container: EventContainer = event_container
-        self.__parent: PixelImage = parent
+        self.__parent: BaseImage = parent
         self.__menu_wrapper: GridImage = self.__new_menu_wrapper()
         self.__menu_background: PixelImage = self.__new_menu_background()
-        self.__menu_background.set_background_color(RgbColors.TRANSPARENT_GREEN)
         self.__menu_buttons: list[MenuButton] = self.__new_menu_buttons()
         self.__current_active_button_idx: int = 0
 
     def __new_menu_background(self) -> PixelImage:
-        return self._engine.new_image(
+        menu_background: PixelImage = self._engine.new_image(
             image_type=ImageType.PIXEL_IMAGE,
             width=.7,
             height=.7,
             position=(.5, .5),
         ).set_parent(self.__menu_wrapper).to_center().create()
+        menu_background.set_background_color(RgbColors.TRANSPARENT_GREEN)
+        return menu_background
 
     def __new_menu_wrapper(self) -> GridImage:
         return self._engine.new_image(
@@ -145,8 +174,8 @@ class Menu:
                 position=(.5, button_height * idx),
                 title=title,
                 width=BUTTON_WIDTH,
+                background_visibility= True if idx == 0 else False,
                 height= button_height,
-                is_visible=True if idx == 0 else False,
                 type=button_type
             ) for idx, (title, button_type) in enumerate(Buttons)
         ]
@@ -156,18 +185,34 @@ class Menu:
         return self.__menu_buttons[self.__current_active_button_idx].type
 
     def on_change(self, pressed_key: Literal[Key.UP, Key.DOWN]) -> None:
+        self.__menu_buttons[self.__current_active_button_idx].toggle_background()
         match pressed_key:
             case Key.DOWN:
-                self.__menu_buttons[self.__current_active_button_idx].toggle_background()
                 if self.__current_active_button_idx == len(self.__menu_buttons) - 1:
                     self.__current_active_button_idx = 0;
                 else:
                     self.__current_active_button_idx += 1
-                self.__menu_buttons[self.__current_active_button_idx].toggle_background()
             case Key.UP:
-                self.__menu_buttons[self.__current_active_button_idx].toggle_background()
                 if self.__current_active_button_idx == 0:
                     self.__current_active_button_idx = len(self.__menu_buttons) -1;
                 else:
                     self.__current_active_button_idx -= 1
-                self.__menu_buttons[self.__current_active_button_idx].toggle_background()
+        self.__menu_buttons[self.__current_active_button_idx].toggle_background()
+
+    def mount(self) -> None:
+        self.__menu_wrapper.mount()
+        self.__menu_background.mount()
+        for button in self.__menu_buttons:
+            button.mount()
+
+    def delete(self) -> None:
+        self.__menu_wrapper.delete()
+        self.__menu_background.delete()
+        for button in self.__menu_buttons:
+            button.delete()
+
+    def unmount(self) -> None:
+        self.__menu_wrapper.unmount()
+        self.__menu_background.unmount()
+        for button in self.__menu_buttons:
+            button.unmount()

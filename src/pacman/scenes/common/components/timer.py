@@ -4,8 +4,8 @@ class Timer:
     def __init__(self, engine: Engine, parent: BaseImage) -> None:
         self.__engine: Engine = engine
         self.__parent: BaseImage = parent
-        self.__timer_background: PixelImage = self.__new_timer_background()
-        self.__sandclock: FrameImage = self.__new_sandclock()
+        self.__timer_background: PixelImage
+        self.__sandclock: FrameImage
 
     def __new_timer_background(self) -> PixelImage:
         timer_background: PixelImage =  self.__engine.new_image(
@@ -13,7 +13,6 @@ class Timer:
                 width=1.,
                 height=1.,
                 position=(0, 0),
-                is_visible=False
         ).set_parent(self.__parent).create()
         timer_background.set_background_color(RgbColors.BLACK_TRANS)
         return timer_background
@@ -27,18 +26,20 @@ class Timer:
             time_per_frame=.1,
             frames=5,
             path="src/assests/frames/sandclock.png",
-            is_visible=False
         ).set_parent(self.__timer_background).to_center().create()
 
 
     def mount(self) -> None:
-        self.__timer_background.display()
-        self.__sandclock.display()
-
+        self.__timer_background = self.__new_timer_background()
+        self.__sandclock = self.__new_sandclock()
+        self.__timer_background.mount()
+        self.__sandclock.mount()
 
     def unmount(self) -> None:
-        self.__timer_background.hide()
-        self.__sandclock.hide_all()
+        self.__timer_background.unmount()
+        self.__sandclock.unmount()
+        self.__timer_background.delete()
+        self.__sandclock.delete()
 
     def render(self) -> None:
         self.__sandclock.render()

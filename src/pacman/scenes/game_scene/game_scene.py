@@ -297,7 +297,6 @@ class GameScene(BaseScene):
                     ghost.change_state(GhostState.RANDOM)
             
             elif self.__state == GamePlayState.PACMAN_RESPAWN:
-                print("blinky_state", self.__blinky.state)
                 self.__blinky.change_state(GhostState.RANDOM)
                 
             # elif self.__state == GamePlayState.CHASING:
@@ -338,9 +337,6 @@ class GameScene(BaseScene):
                 )
                 del self.__respawn_ghost_start_times[ghost]
      
-        print(self.__pacman.state)
-        print(self.__blinky.state)
-        print("___" * 20)
         self.__check_pacman_collision_with_pacgums()
         self.__check_pacman_collision_with_super_pacgum()
         self.__check_pacman_collision_with_ghosts()

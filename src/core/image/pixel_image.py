@@ -21,7 +21,7 @@ class PixelImage(BaseImage):
             height: int | float,
             image_type: ImageType,
             position: tuple[int | float, int | float] | None,
-            is_visible: bool,
+            z_index: int | None = None
         ) -> None:
         super().__init__(
             renderer=renderer,
@@ -29,13 +29,13 @@ class PixelImage(BaseImage):
             height=height,
             image_type=image_type,
             position=position,
-            is_visible=is_visible
+            z_index=z_index
         )
 
     @override
     def create(self) -> Self:
         self._image: Image = new_image(self._renderer, self._width, self._height)
-        return self
+        return super().create()
 
     def set_background_color(self, color: RgbColors) -> None:
         set_background_color(self._image, color.value)
@@ -59,3 +59,5 @@ class PixelImage(BaseImage):
     def update(self) -> None:
         self._image.contents.instances[0].x = int(self._position.x)
         self._image.contents.instances[0].y = int(self._position.y)
+        if self._z_index:
+            self._image.contents.instances[0].z = z_index

@@ -1,7 +1,9 @@
 from src.core import Engine, ImageType, PngImage, Vector2, RgbColors
 import random
 
-TOTAL_SPIRITS = 35
+TOTAL_SPIRITS = 20
+TOTAL_CLAUDS = 30
+CLAUD_STEP = .15
 
 class Background:
     def __init__(self, engine: Engine) -> None:
@@ -9,7 +11,6 @@ class Background:
         self.__window_width: int
         self.__window_height: int
         self.__window_width, self.__window_height = self._engine.window_dimension
-        self.__boucing_spirits: list[PngImage] = self.__generate_bouncing_spirits(TOTAL_SPIRITS)
         self.__velocity: list[Vector2] = self.__generate_random_velocities(TOTAL_SPIRITS)
         self.__background_image = (
             self._engine.new_image(
@@ -20,6 +21,11 @@ class Background:
                 path="src/assests/backgrounds/cenote_light_beam.png",
           ).set_parent().create()
         )
+        self.__boucing_spirits: list[PngImage] = self.__generate_bouncing_spirits(
+                TOTAL_SPIRITS
+        )
+        self.__caluds_steps: list[float] = self.__new_clauds_steps()
+        self.__clauds: list[PngImage] = self.__new_clauds()
         self.__black_transparent_background = self._engine.new_image(
             image_type=ImageType.PIXEL_IMAGE,
             width=self.__window_width,
@@ -43,6 +49,40 @@ class Background:
             ).to_center(),
             (.5, 0.5)
         )
+
+
+    def __new_clauds_steps(self) -> list[float]:
+        steps: list[float] = list()
+        for _ in range(TOTAL_CLAUDS):
+            steps.append(random.choice([-CLAUD_STEP, CLAUD_STEP]))
+        return steps
+
+
+
+    def __new_clauds(self) -> list[PngImage]:
+        return [
+            self._engine.new_image(
+                image_type=ImageType.PNG_IMAGE,
+                width=int(self.__window_width * .2),
+                height=int(self.__window_height * .15),
+                path=random.choice(
+                    [
+                        "src/assests/Clouds_01.png",
+                        "src/assests/Clouds_02.png",
+                        "src/assests/Clouds_03.png",
+                        "src/assests/Clouds_04.png",
+                        "src/assests/Clouds_05.png",
+                        "src/assests/Clouds_06.png",
+                        "src/assests/Clouds_07.png",
+                        "src/assests/Clouds_08.png",
+                    ]
+                ),
+                position=(
+                    random.randrange(0, self.__window_width),
+                    random.randrange(0, int(self.__window_height))
+                ),
+            ).set_parent().create() for _ in range(TOTAL_CLAUDS)
+         ]
     
     def __generate_random_velocities(self, total: int) -> list[Vector2]:
         return [
@@ -57,13 +97,13 @@ class Background:
                 (
                     self._engine.new_image(
                         image_type=ImageType.PNG_IMAGE,
-                        width=18,
-                        height=18,
+                        width=20,
+                        height=20,
                         path=random.choice(
                             [
+                                "src/assests/pacman_static.png",
                                 "src/assests/ghost_static.png",
-                                "src/assests/blue_ghost_static.png",
-                                "src/assests/pacman_static.png"
+                                "src/assests/blue_ghost_static.png"
                             ]
                         ),
                         position=(
@@ -78,20 +118,34 @@ class Background:
         for idx, spirit in enumerate(self.__boucing_spirits):
             if (spirit.position == self.__velocity[idx]):
                 self.__velocity[idx].x = random.randrange(-self.__window_width, self.__window_width)
+                self.__velocity[idx].y = random.randrange(-self.__window_height, self.__window_height)
             if spirit.position.y + spirit.height >= self.__window_height or spirit.position.y <= 0:
                 self.__velocity[idx].y = -self.__velocity[idx].y
             if spirit.position.x + spirit.width >= self.__window_width or spirit.position.x <= 0:
                 self.__velocity[idx].x = -self.__velocity[idx].x
-            spirit.position.x += self.__velocity[idx].x * 0.0001
-            spirit.position.y += self.__velocity[idx].y * 0.0001
-        pass
+            spirit.position.x += self.__velocity[idx].x * 0.00008
+            spirit.position.y += self.__velocity[idx].y * 0.00008
+        for idx, claud in enumerate(self.__clauds):
+            if claud.position.x > self.__window_width + self.__window_width * .2:
+                claud.position.x = -(self.__window_width * .2)
+                self.__caluds_steps[idx] = CLAUD_STEP
+            elif claud.position.x + self.__window_width * .2 < 0:
+                claud.position.x = self.__window_width + self.__window_width * .2
+                self.__caluds_steps[idx] = -CLAUD_STEP
+            claud.position.x += self.__caluds_steps[idx]
 
     def render(self) -> None:
         for spirit in self.__boucing_spirits:
             spirit.render()
+        for claud in self.__clauds:
+            claud.render()
+
 
     def mount(self) -> None:
         self.__background_image.mount()
         for spirit in self.__boucing_spirits:
              spirit.mount()
+        for claud in self.__clauds:
+            claud.mount()
         self.__black_transparent_background.mount()
+        self.__banner.mount()

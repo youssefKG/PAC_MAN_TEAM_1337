@@ -1,8 +1,7 @@
 from typing import override
 from typing_extensions import Self
-from src.mlx.libmlx import RendererType, get_image_from_grid_texture, Image, toggle_image
+from src.mlx.libmlx import RendererType, get_image_from_grid_texture, Image
 from .base import BaseImage, ImageType
-from src.core.vector2 import Vector2
 
 class GridImage(BaseImage):
     def __init__(
@@ -19,7 +18,7 @@ class GridImage(BaseImage):
         col: int,
         row: int,
         path: str,
-        is_visible: bool
+        z_index: int | None=None
     ) -> None:
         super().__init__(
             renderer=renderer,
@@ -27,7 +26,7 @@ class GridImage(BaseImage):
             height=height,
             image_type=image_type,
             position=position,
-            is_visible=is_visible
+            z_index=z_index
         )
         self.__total_rows: int = total_rows
         self.__total_cols: int = total_cols
@@ -48,11 +47,7 @@ class GridImage(BaseImage):
             width=self._width,
             height=self._height
         )
-        return self
-
-    @override
-    def move_to(self, /, *, target: Vector2, dt: float, speed_per_frame_unit: int=1) -> None:
-        pass
+        return super().create()
 
     def update(self, elapsed_time: float) -> None:
         _ = elapsed_time

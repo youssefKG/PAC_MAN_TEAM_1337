@@ -377,6 +377,9 @@ mlx.mlx_key_hook.restype = None
 mlx.mlx_delete_texture.argtypes = [ctypes.POINTER(mlx_texture_t)]
 mlx.mlx_delete_texture.restype = None
 
+mlx.mlx_set_instance_depth.argtypes = [ctypes.POINTER(mlx_instance_t), ctypes.c_int32]
+mlx.mlx_set_instance_depth.restype = None
+
 RendererType = mlx_t
 Renderer = mlx.mlx_init
 
@@ -408,7 +411,6 @@ def image_to_window(mlx_ptr: mlx_t, image: mlx_image_t, x: int, y: int) -> None:
 
 def new_image(mlx_ptr: mlx_t, width: int, height: int) -> mlx_image_t:
     texture = cast(mlx_image_t, mlx.mlx_new_image(mlx_ptr, width, height))
-    refs.append(texture)
     return  texture
 
 def set_window_size(renderer: mlx_t, width: int, height: int) -> None:
@@ -455,6 +457,7 @@ def resize_image(image: mlx_image_t, width: int, height: int) -> None:
 def load_png_image(*, renderer: RendererType, path: str, width: int, height: int) -> mlx_image_t:
     texture: mlx_texture_t = load_texture(path)
     image_texture: mlx_image_t = texture_to_image(renderer, texture)
+    delete_texture(texture)
     resize_image(image_texture, width, height)
     return image_texture
 
@@ -595,3 +598,6 @@ def np_put_pixel(image: mlx_image_t, width: int, height: int, start_x: int, end_
     image_view = get_image_view(image, width, height)
     image_pixels = np.ndarray(shape=(height, width), buffer=image_view, dtype=np.int32)
     image_pixels[start_y:end_y, start_x:end_x] = ctypes.c_int32(color)
+
+def set_instance_depth(instance: mlx_instance_t,  z_index: int) -> None:
+    mlx.mlx_set_instance_depth(ctypes.byref(instance), z_index)

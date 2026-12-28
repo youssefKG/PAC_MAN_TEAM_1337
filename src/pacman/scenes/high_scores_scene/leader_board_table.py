@@ -6,6 +6,7 @@ from src.core import (
     GridImage,
     RgbColors,
     PngImage,
+    BaseImage,
 )
 from .player_score_row import PlayerScoreRow
 from src.pacman.game_state import GameStateManager
@@ -16,26 +17,37 @@ TOTAL_ROWS: int = 11
 PLAYER_SCORE_ROW_HEIGHT: float = 1 / TOTAL_ROWS
 
 class PlayersLeaderboardRows:
-    def __init__(self, engine: Engine, players_score: list[PlayerScoreModel], parent: PixelImage) -> None:
+    def __init__(self, engine: Engine, players_score: list[PlayerScoreModel], parent: BaseImage) -> None:
         self.__players_score: list[PlayerScoreModel] = players_score
         self.__engine: Engine = engine
-        self.__players_scores_ui: dict[Annotated[str, "player id"], PlayerScoreRow] = dict()
-        self.__parent: PixelImage = parent
+        self.__parent: BaseImage = parent
+        self.__players_scores_ui: dict[Annotated[str, "player id"], PlayerScoreRow] = self.__new_players_score_rows()
 
     def update(self, new_players_scores: list[PlayerScoreModel] | None = None) -> None:
         if new_players_scores:
             self.__players_score = new_players_scores
         # TODO: update the players scores
 
-    def render(self) -> None:
+    def __new_players_score_rows(self) -> dict[Annotated[str, "player id"], PlayerScoreRow]:
+        players_score_rows: dict[Annotated[str, "player id"], PlayerScoreRow] = dict()
         for rank, player_score in enumerate(self.__players_score):
-            self.__players_scores_ui[str(rank)] = PlayerScoreRow(
+            players_score_rows[str(rank)] = PlayerScoreRow(
                 engine=self.__engine,
                 player_score=player_score,
                 position=(.5,  (PLAYER_SCORE_ROW_HEIGHT + PLAYER_SCORE_ROW_HEIGHT * rank)),
                 rank=rank,
                 parent=self.__parent
             )
+        return players_score_rows
+
+    def mount(self) -> None:
+        for player_score_row_ui in self.__players_scores_ui.values():
+            player_score_row_ui.mount()
+
+    def unmount(self) -> None:
+        for player_score_row_ui in self.__players_scores_ui.values():
+            player_score_row_ui.unmount()
+
     def delete(self) -> None:
         for player_score in self.__players_scores_ui.values():
             player_score.delete()
@@ -44,12 +56,12 @@ class LeaderBoardTable:
     def __init__(
         self,
         engine: Engine,
-        parent: PixelImage,
+        parent: BaseImage,
         game_state_manager: GameStateManager
     ) -> None:
         self.__game_state_manager: GameStateManager = game_state_manager
         self.__engine: Engine = engine
-        self.__parent: PixelImage = parent
+        self.__parent: BaseImage = parent
         self.__leaderboard_container: GridImage = self.__new_leaderboard_container()
         self.__leaderboard_panel: PngImage = self.__new_leader_panel()
         self.__wood_background: PngImage = self.__new_wood_background()
@@ -64,11 +76,22 @@ class LeaderBoardTable:
             players_score=self.__game_state_manager.players_score,
             parent=self.__black_transparent_background
         )
-        self.__players_score_rows.render()
 
-    def update_players_scores(self, players_scores: list[PlayerScoreModel]) -> None:
-        pass
+    def mount(self) -> None:
+        self.__leaderboard_panel.mount()
+        self.__leaderboard_container.mount()
+        self.__wood_background.mount()
+        self.__black_transparent_background.mount()
+        self.__players_score_header_table.mount()
+        self.__players_score_rows.mount()
 
+    def unmount(self) -> None:
+        self.__leaderboard_panel.unmount()
+        self.__leaderboard_container.unmount()
+        self.__wood_background.unmount()
+        self.__black_transparent_background.unmount()
+        self.__players_score_header_table.unmount()
+        self.__players_score_rows.unmount()
 
     def __new_leader_panel(self) -> PngImage:
         leaderboard_panel: PngImage = self.__engine.new_image(
@@ -120,3 +143,10 @@ class LeaderBoardTable:
             position=(0.5, .25)
         ).set_parent(self.__parent).center_x().create()
 
+    def delete(self) -> None:
+        self.__leaderboard_container.delete()
+        self.__leaderboard_panel.delete()
+        self.__wood_background.delete()
+        self.__black_transparent_background.delete()
+        self.__players_score_header_table.delete()
+        self.__players_score_rows.delete()

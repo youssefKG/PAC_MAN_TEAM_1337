@@ -2,7 +2,7 @@ from typing import override
 import math
 from enum import Enum, auto
 
-from src.core import Engine, FrameImage, ImageType, PixelImage, PngImage, Vector2
+from src.core import Engine, FrameImage, ImageType, PixelImage, PngImage, Vector2, Container
 
 from src.pacman.scenes.common.maze import Cell, Maze
 
@@ -46,16 +46,16 @@ class Pacman(LivingEntity):
         self.__direction: Direction | None = None
         self.__next_direction: Direction | None = None
         self.__is_paused = False
-
         self.__pacman_state: PacmanState = PacmanState.RUNNING
         self.__can_eat_ghosts: bool = False
+
 
     @override
     def update(self) -> None:
         pacman_x, pacman_y = self.position_on_maze()
         cell: Cell = self.__get_current_cell(pacman_x, pacman_y)
         self.__try_change_direction(pacman_x, pacman_y, cell)
-        speed: float = self.__maze.cell_size * .023
+        speed: float = self.__maze.cell_size * .01
         self.__advance(speed, pacman_x, pacman_y, cell)
 
     def render(self) -> None:
@@ -77,6 +77,7 @@ class Pacman(LivingEntity):
             if distance == 0.:
                 self.__direction = self.__next_direction
                 self.__change_pacman_direction(self.__direction)
+
 
     def __advance( self, step: float, x: int, y: int, cell: Cell) -> None:
         match self.__direction:
@@ -195,6 +196,14 @@ class Pacman(LivingEntity):
 
     def change_state(self, new_state: PacmanState) -> None:
         self.__pacman_state = new_state
+
+    def mount(self) -> None:
+        for pacman in (self.__pacman_right, self.__pacman_down, self.__pacman_left, self.__pacman_up):
+            pacman.mount()
+
+    def unmount(self) -> None:
+        for pacman in (self.__pacman_right, self.__pacman_down, self.__pacman_left, self.__pacman_up):
+            pacman.unmount()
 
     @property
     def can_eat_ghosts(self) -> bool:

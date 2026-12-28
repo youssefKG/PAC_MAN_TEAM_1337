@@ -1,7 +1,6 @@
-from src.core import FrameImage, PixelImage, GridImage, Engine, ImageType, RgbColors, BaseImage
+from src.core import FrameImage, PixelImage, GridImage, Engine, ImageType, RgbColors , Container
 from dataclasses import dataclass
 from src.pacman.scenes.common.maze.maze import Maze
-import math
 
 _CAPSULE_WIDTH = 0.1
 _SCATTERED_HEART_FRAMES = 10
@@ -25,6 +24,21 @@ class _HeartsCapsuleComponent:
         self.__hearts: list[FrameImage] = self.__new_hearts()
         self.__scattered_heart: FrameImage | None = None
         self.__scattered_heart_frame_counter: int = 0
+
+
+    def mount(self) -> None:
+        self.__hearts_container.mount()
+        self.__hearts_container.mount()
+        self.__hearts_background.mount()
+        for heart in self.__hearts:
+            heart.mount()
+
+    def unmount(self) -> None:
+        self.__hearts_container.unmount()
+        self.__hearts_container.unmount()
+        self.__hearts_background.unmount()
+        for heart in self.__hearts:
+            heart.unmount()
 
     def __new_hearts(self) -> list[FrameImage]:
         heart_height: int = int(self.__hearts_background.height / self.__total_hearts)
@@ -134,6 +148,17 @@ class _TimeCapsuleComponent:
         self.__is_paused: bool = False
         self.__time_passed: float = 0.
 
+
+    def mount(self) -> None:
+        self.__time_capsule_container.mount()
+        self.__time_capsule_background.mount()
+        self.__sandclock.mount()
+
+    def unmount(self) -> None:
+        self.__time_capsule_container.unmount()
+        self.__time_capsule_background.unmount()
+        self.__sandclock.unmount()
+
     def __new_capsule_time_background(self) -> PixelImage:
         game_board_background: PixelImage = self.__engine.new_image(
             image_type=ImageType.PIXEL_IMAGE,
@@ -207,12 +232,25 @@ class _PacgumCapsule:
         self.__eaten_pacgums: int = 0
         self.__container: GridImage = self.__new_container()
         self.__pacgums_background: PixelImage = self.__new_score_background()
-        self.__total_pacgums_part: PixelImage = self.__new_total_pacgums_part()
-        self.__eaten_pacgums_part: PixelImage = self.__new_eaten_pacgums_part()
+        self.__total_pacgums_part: Container = self.__new_total_pacgums_part()
+        self.__eaten_pacgums_part: Container = self.__new_eaten_pacgums_part()
 
-    def __new_eaten_pacgums_part(self) -> PixelImage:
-        eaten_pacgums_part: PixelImage = self.__engine.new_image(
-                image_type=ImageType.PIXEL_IMAGE,
+
+    def mount(self) -> None:
+        self.__container.mount()
+        self.__pacgums_background.mount()
+        self.__total_pacgums_part.mount()
+        self.__eaten_pacgums_part.mount()
+
+    def unmount(self) -> None:
+        self.__container.unmount()
+        self.__pacgums_background.unmount()
+        self.__total_pacgums_part.unmount()
+        self.__eaten_pacgums_part.unmount()
+
+    def __new_eaten_pacgums_part(self) -> Container:
+        eaten_pacgums_part: Container = self.__engine.new_image(
+                image_type=ImageType.CONTAINER,
                 width=int(self.__pacgums_background.width * .5),
                 height=1.,
                 position=(0., 0.)
@@ -229,9 +267,9 @@ class _PacgumCapsule:
         )
         return eaten_pacgums_part
 
-    def __new_total_pacgums_part(self) -> PixelImage:
-        total_pacgums_part: PixelImage = self.__engine.new_image(
-            image_type=ImageType.PIXEL_IMAGE,
+    def __new_total_pacgums_part(self) -> Container:
+        total_pacgums_part: Container = self.__engine.new_image(
+            image_type=ImageType.CONTAINER,
             width=.5,
             height=1.,
             position=(.5, .0)
@@ -272,6 +310,7 @@ class _PacgumCapsule:
         ).set_parent(self.__container).to_center().create()
         score_background.set_background_color(RgbColors.TRANSPARENT_GREEN)
         return score_background
+
 
     def update_eaten_pacgums(self, eaten_pacgums: int) -> None:
         if eaten_pacgums <= self.__total_pacgums:
@@ -339,7 +378,11 @@ class _ScoreCapsule:
         ).set_parent(self.__maze_wrapper).center_x().create()
         return container
 
+    def mount(self) -> None:
+        self.__container.mount()
 
+    def unmount(self) -> None:
+        self.__container.unmount()
 
 class MazeBoard:
     """Manages the maze board's HUD components and game state.
@@ -385,6 +428,19 @@ class MazeBoard:
     @property
     def time_passed(self) -> float:
         return self.__capsule_time_component.time_passed
+
+
+    def mount(self) -> None:
+        self.__hearts_capsule_component.mount()
+        self.__capsule_time_component.mount()
+        self.__pacgums_capsule.mount()
+        self.__score_capsule.mount()
+
+    def unmount(self) -> None:
+        self.__hearts_capsule_component.unmount()
+        self.__capsule_time_component.unmount()
+        self.__pacgums_capsule.unmount()
+        self.__score_capsule.unmount()
 
     def update_total_score(self, new_total_score: int) -> None:
         """Update the maximum available score.
