@@ -75,7 +75,8 @@ class Blinky(Ghost):
             ghost_cell.x + self._maze.cell_border_size,
             ghost_cell.y + self._maze.cell_border_size,
         )
-        at_cell_center = math.dist((ghost_x, ghost_y), cell_center) == 0
+        at_cell_center = math.dist((ghost_x, ghost_y), cell_center) <= 0.00001
+        print((ghost_x, ghost_y), cell_center)
         if at_cell_center:
             ghost_x, ghost_y = cell_center
             for sprite in (self._ghost, self._killed_ghost):
