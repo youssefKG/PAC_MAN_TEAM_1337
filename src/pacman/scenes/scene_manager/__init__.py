@@ -25,7 +25,7 @@ class SceneManager:
             game_state_manager=self.__game_state_manager
         )
         self.__menu_scene: MenuScene = MenuScene(self.__engine, self.__game_state_manager)
-        # self.__game_scene: GameScene = GameScene(self.__engine, self.__game_state_manager, config)
+        self.__game_scene: GameScene = GameScene(self.__engine, self.__game_state_manager, config)
         self.__insructions_scene: InstructionsScene = InstructionsScene(
             engine=self.__engine,
             game_state_manager=self.__game_state_manager
@@ -42,7 +42,7 @@ class SceneManager:
             case GameState.INSTRUCTIONS:
                 self.__update_scene(self.__insructions_scene)
             case GameState.PLAY:
-                # self.__update_scene(self.__game_scene)
+                self.__update_scene(self.__game_scene)
                 ...
             case _:
                 ...
@@ -60,7 +60,7 @@ class SceneManager:
             case GameState.QUIT:
                 self.__engine.close_window()
             case GameState.PLAY:
-                # self.__game_scene.render()
+                self.__game_scene.render()
                 ...
 
     def __update_scene(self, scene: BaseScene) -> None:

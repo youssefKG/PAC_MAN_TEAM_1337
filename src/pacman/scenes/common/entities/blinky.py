@@ -75,7 +75,7 @@ class Blinky(Ghost):
             ghost_cell.x + self._maze.cell_border_size,
             ghost_cell.y + self._maze.cell_border_size,
         )
-        at_cell_center = math.dist((ghost_x, ghost_y), cell_center) < 1e-6
+        at_cell_center = math.dist((ghost_x, ghost_y), cell_center) == 0
         if at_cell_center:
             ghost_x, ghost_y = cell_center
             for sprite in (self._ghost, self._killed_ghost):
@@ -85,7 +85,6 @@ class Blinky(Ghost):
         match self._ghost_state:
             case GhostState.NORMAL:
                 self._switch_ghost_image(self._ghost)
-
                 # Finish the current passage before turning when frightened mode ends.
                 if at_cell_center:
                     target_cell = self._target_cell(pacman_cell)
@@ -97,7 +96,7 @@ class Blinky(Ghost):
                     self.last_direction = self._direction
                     self._direction = self.__get_next_direction_by_cell(ghost_cell, self.__current_cell)
 
-                self._advance(self._size * .02, ghost_x, ghost_y, ghost_cell, self.__current_cell)
+                self._advance(self._size * .01, ghost_x, ghost_y, ghost_cell, self.__current_cell)
             case GhostState.FRIGHTENED:
                 self._switch_ghost_image(self._killed_ghost)
 
@@ -114,7 +113,7 @@ class Blinky(Ghost):
                     next_direction = self.__get_next_direction_by_cell(ghost_cell, max_distance_cell)
                     self._direction = next_direction 
                     self.__current_cell = max_distance_cell
-                self._advance(self._size * .02, ghost_x, ghost_y, ghost_cell, self.__current_cell)
+                self._advance(self._size * .01, ghost_x, ghost_y, ghost_cell, self.__current_cell)
             case GhostState.PACMAN_RESPAWN:
                 self._ghost_state = GhostState.RANDOM
             case GhostState.RANDOM:
@@ -133,7 +132,7 @@ class Blinky(Ghost):
                     self.last_direction = self._direction
                     self._direction = self.__get_next_direction_by_cell(ghost_cell, self.__current_cell)
                 
-                self._advance(self._size * .02, ghost_x, ghost_y, ghost_cell, self.__current_cell)
+                self._advance(self._size * .01, ghost_x, ghost_y, ghost_cell, self.__current_cell)
 
     def get_direction(self, x: float, y: float, cell: Cell) -> Direction | None:
         left = cell.x + self._maze.cell_border_size
@@ -158,11 +157,9 @@ class Blinky(Ghost):
         position = self._current_ghost.position
         image.position.x = position.x
         image.position.y = position.y
-        self._current_ghost.hide()
+        self._current_ghost.unmount()
         self._current_ghost = image
-        # Reset the frame index before display() enables the selected frame.
         self._current_ghost.mount()
-        self._current_ghost.display()
 
 
     def _advance(self, step: float, x: float, y: float, cell: Cell, target_cell: Cell) -> None:

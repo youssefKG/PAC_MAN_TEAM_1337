@@ -1,11 +1,14 @@
 import time
 
 from src.core import BaseImage, Engine, ImageType, PixelImage, RgbColors, Text
+from src.core.vector2 import Vector2
+
+
+TEXT_SCALES = (.05, .15, .3, .45, .6, .75, .9)
+TEXT_COLORS = (RgbColors.WHITE, RgbColors.GREEN, RgbColors.YELLOW)
 
 
 class AnimationTimer:
-    _TEXT_SCALES = (.05, .15, .3, .45, .6, .75, .9)
-    _TEXT_COLORS = (RgbColors.WHITE, RgbColors.GREEN, RgbColors.YELLOW)
 
     def __init__(self, /, *, engine: Engine, parent: BaseImage) -> None:
         self.__engine: Engine = engine
@@ -14,59 +17,74 @@ class AnimationTimer:
         self.__frames = [
             self.__new_digit(digit, step)
             for digit in "123"
-            for step in range(len(self._TEXT_SCALES))
+            for step in range(len(TEXT_SCALES))
         ]
         self.__started_at: float | None = None
-        self.__visible_digit: Text | None = None
+        self.__frame_index: int | None = None
+        self.__visible_frame: int | None = None
 
     def __new_background(self) -> PixelImage:
         background = self.__engine.new_image(
-            image_type=ImageType.PIXEL_IMAGE,
             width=1.,
             height=1.,
-            position=(0, 0),
-            is_visible=False,
-        ).set_parent(self.__parent).create()
+            image_type=ImageType.PIXEL_IMAGE,
+            position=(.5, .5),
+        ).set_parent(self.__parent).to_center().create()
         background.set_background_color(RgbColors.BLACK_TRANS)
         return background
 
     def __new_digit(self, digit: str, step: int) -> Text:
-        width, height = self.__background.width, self.__background.height
-        size = max(1, int(min(width * .07, height * .105) * self._TEXT_SCALES[step] * 4 / 6))
+        width, height = self.__parent.width, self.__parent.height
+        size = max(1, int(min(width * .07, height * .105) * TEXT_SCALES[step] * 4 / 6))
         text = self.__engine.new_text(
             text=digit,
             font_size=size,
             lettere_spacing=0,
-            color=self._TEXT_COLORS[step % len(self._TEXT_COLORS)]
+            color=TEXT_COLORS[step % len(TEXT_COLORS)]
         )
-        self.__background.add_text(
-            text, position=((width - size) / (2 * width), (height - size) / (2 * height))
+        text.set_position(
+            Vector2(
+                x=self.__parent.position.x + (width - size) / 2,
+                y=self.__parent.position.y + (height - size) / 2,
+            )
         )
-        text.hide()
+        text.unmount()
         return text
 
     def mount(self) -> None:
-        self.__background.display()
-        self.__started_at = time.perf_counter()
-        self.render()
+        if self.__started_at is None:
+            self.__background.mount()
+            self.__started_at = time.perf_counter()
+            self.__frame_index = 0
 
     def unmount(self) -> None:
-        self.__background.hide()
+        if self.__started_at is not None:
+            self.__background.unmount()
         self.__started_at = None
-        if self.__visible_digit is not None:
-            self.__visible_digit.hide()
-            self.__visible_digit = None
+        self.__frame_index = None
+        if self.__visible_frame is not None:
+            self.__frames[self.__visible_frame].unmount()
+            self.__visible_frame = None
 
-    def render(self) -> None:
+    def update(self) -> None:
         if self.__started_at is None:
             return
+
         elapsed = time.perf_counter() - self.__started_at
-        index = min(int(elapsed * len(self._TEXT_SCALES)), len(self.__frames) - 1)
-        digit = self.__frames[index]
-        if digit is self.__visible_digit:
+        frame_index = int(elapsed * len(TEXT_SCALES))
+        self.__frame_index = frame_index if frame_index < len(self.__frames) else None
+
+    def render(self) -> None:
+        if self.__frame_index == self.__visible_frame:
+            if self.__frame_index:
+                self.__frames[self.__frame_index].mount()
             return
-        if self.__visible_digit is not None:
-            self.__visible_digit.hide()
-        self.__visible_digit = digit
-        digit.mount()
-        digit.display()
+
+        if self.__visible_frame is not None:
+            self.__frames[self.__visible_frame].unmount()
+
+        self.__visible_frame = self.__frame_index
+
+        if self.__visible_frame is not None:
+            self.__frames[self.__visible_frame].mount()
+

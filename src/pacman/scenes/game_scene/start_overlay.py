@@ -11,23 +11,24 @@ class StartOverlay:
         self.__start_background: PixelImage = self.__new_start_background()
         self.__start_background.add_text(
             text=self.__engine.new_text(
-                font_size=int(self.__start_background.width * .11),
+                font_size=int(self.__start_background.width * .15),
                 lettere_spacing=1,
                 color=RgbColors.TRANSPARENT_GREEN,
                 text="START"
             ),
-            position=(.28, .4)
+            position=(.13, .34)
         )
 
         self.__counter: int = 0
         self.__is_updated_text: bool = True
 
+    def mount(self) -> None:
+        self.__start_wrapper.mount()
+        self.__start_background.mount()
 
-    def hide(self) -> None:
-        self.__start_wrapper.hide_all()
-
-    def display(self) -> None:
-        self.__start_wrapper.display_all()
+    def unmount(self) -> None:
+        self.__start_wrapper.unmount()
+        self.__start_background.unmount()
 
     def update_text(self, text: str | None) -> None:
         self.__start_background.update_text(

@@ -41,10 +41,9 @@ class Inky(Ghost):
         if self._current_ghost is image:
             return
         image.position.move_to(self._current_ghost.position)
-        self._current_ghost.hide()
+        self._current_ghost.unmount()
         self._current_ghost = image
         image.mount()
-        image.display()
 
     @override
     def update(self) -> None:
@@ -135,7 +134,7 @@ class Inky(Ghost):
                 return
 
         if self._next_cell is not None:
-            speed = self._size * .02
+            speed = self._size * .01
             self.__advance(speed, ghost_x, ghost_y, ghost_cell, pacman_cell, pacman_x, pacman_y)
 
     def __get_cell_from_position(self, x: float, y: float) -> Cell:

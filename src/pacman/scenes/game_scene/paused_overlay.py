@@ -13,7 +13,7 @@ class PausedOverlay:
             text=self.__engine.new_text(
                 font_size=int(self.__pause_background.width * .0333),
                 lettere_spacing=0,
-                color=RgbColors.TRANSPARENT_GREEN,
+                color=RgbColors.WHITE,
                 text="",
             ),
             position=(.06, .49)
@@ -21,21 +21,11 @@ class PausedOverlay:
 
         self.__is_updated_text: bool = False
 
-    def hide(self) -> None:
-        self.__pause_background.hide_all()
+    def mount(self) -> None:
+        self.__pause_background.mount()
 
-    def display(self) -> None:
-        self.__pause_background.display_all()
-        self.__pause_background.update_text(
-            text=self.__engine.new_text(
-                font_size=int(self.__pause_background.width * .0333),
-                lettere_spacing=0,
-                color=RgbColors.TRANSPARENT_GREEN,
-                text="Press enter to continue..."
-            ),
-            position=(.06, .49)
-        )
-
+    def unmount(self) -> None:
+        self.__pause_background.unmount()
 
     def __new_pause_background(self) -> PixelImage:
         return self.__engine.new_image(
@@ -43,7 +33,6 @@ class PausedOverlay:
             height=1.,
             image_type=ImageType.PIXEL_IMAGE,
             position=(.5, .5),
-            is_visible=False
         ).set_parent(self.__parent).to_center().create()
 
     def update_text(self, text: str | None = None) -> None:
@@ -51,12 +40,11 @@ class PausedOverlay:
              text=self.__engine.new_text(
                 font_size=int(self.__pause_background.width * .0333),
                 lettere_spacing=0,
-                color=RgbColors.TRANSPARENT_GREEN,
+                color=RgbColors.WHITE,
                 text=text if text else ""
             ),
             position=(.06, .49)
         )
-
 
     @property
     def is_updated_text(self) -> bool:

@@ -1,194 +1,131 @@
 import time
-from src.core import Engine, ImageType, PixelImage, RgbColors, Text
+
+from src.core import BaseImage, Container, Engine, ImageType, PixelImage, RgbColors
 
 
-class VictoryOverlay:
-    _TEXT_SCALES: tuple[float, ...] = (.05, .15, .3, .45, .6, .75, .9)
-    _TEXT_COLORS: tuple[RgbColors, ...] = (
-        RgbColors.WHITE, RgbColors.GREEN, RgbColors.YELLOW
-    )
+TypeScalesText = tuple[float, float, float, float, float, float, float]
 
-    def __init__(self, engine: Engine, parent: PixelImage) -> None:
+
+class VictoryMessage:
+    _TEXT_SCALES: TypeScalesText = (.05, .15, .3, .45, .6, .75, .9)
+    _TEXT_COLORS: tuple[RgbColors, ...] = (RgbColors.WHITE, RgbColors.GREEN, RgbColors.YELLOW)
+    _SCALE_DELAY: float = .2
+    _BLINK_INTERVAL: float = .35
+
+    def __init__(self, engine: Engine, parent: BaseImage) -> None:
         self.__engine = engine
         self.__parent = parent
-        self.__background = self.__new_background()
-        self.__background.set_background_color(RgbColors.BLACK_TRANS)
+        self.__message = "CONGRATULATION"
+        self.__frames: list[Container] = []
+        self.__active_frame: Container | None = None
+        self.__started_at: float | None = None
 
-        self.__scaled_texts: list[Text] = []
-        self.__visible_size_index: int = -1
-        self.__display_message: str = "CONGRATULATION"
-        self.__is_displayed: bool = False
-        self.__is_updated_text: bool = False
-
-        self.__last_update_time: float | None = None
-        self.__scale_elapsed_time: float = 0.25
-        self.__scale_step_delay: float = .2
-        self.__blink_elapsed_time: float = 0.0
-        self.__blink_interval: float = .35
-        self.__blink_color_index: int = 0
-        self.__is_full_size_text_visible: bool = True
-        self.__is_blinking: bool = False
-
-        self.update_text(self.__display_message)
-
-    def hide(self) -> None:
-        self.__background.hide()
-        for text_image in self.__scaled_texts:
-            text_image.hide()
-        self.__is_displayed = False
-        self.__last_update_time = None
-
-    def display(self) -> None:
-        self.__background.display()
-        self.__is_displayed = True
-        if self.__visible_size_index < 0 and self.__scaled_texts:
-            self.__show_text_size(0)
-        self.__last_update_time = time.perf_counter()
-
-    def render(self) -> None:
-        if not self.__is_displayed:
+    def mount(self) -> None:
+        if self.__started_at is not None:
             return
-        self.__background.render()
-        if 0 <= self.__visible_size_index < len(self.__scaled_texts):
-            self.__scaled_texts[self.__visible_size_index].mount()
+        if not self.__frames:
+            for index, scale in enumerate(self._TEXT_SCALES[:-1]):
+                color = self._TEXT_COLORS[index % len(self._TEXT_COLORS)]
+                self.__frames.append(self.__new_frame(scale, color))
+            for color in self._TEXT_COLORS:
+                self.__frames.append(self.__new_frame(self._TEXT_SCALES[-1], color))
+        self.__show_frame(self.__frames[0])
+        self.__started_at = time.perf_counter()
 
-    def update_text(self, text: str | None) -> None:
-        self.__display_message = text or ""
-        self.__reset_animation()
-        self.__clear_scaled_texts()
-        if self.__display_message:
-            self.__create_scaled_texts()
+    def unmount(self) -> None:
+        if self.__started_at is None:
+            return
+        self.__show_frame(None)
+        self.__started_at = None
 
     def update(self) -> None:
-        if not self.__is_displayed or not self.__scaled_texts:
+        if self.__started_at is None:
+            return
+        elapsed = time.perf_counter() - self.__started_at
+        full_size = len(self._TEXT_SCALES) - 1
+        step = int(elapsed / self._SCALE_DELAY)
+        if step < full_size:
+            self.__show_frame(self.__frames[step])
             return
 
-        delta_time = self.__get_delta_time()
-        if self.__is_at_full_size:
-            self.__update_full_size_blink(delta_time)
-        else:
-            self.__update_scale_steps(delta_time)
-
-    def __get_delta_time(self) -> float:
-        current_time = time.perf_counter()
-        if self.__last_update_time is None:
-            self.__last_update_time = current_time
-            return 0.0
-
-        delta_time = current_time - self.__last_update_time
-        self.__last_update_time = current_time
-        return delta_time
-
-    def __update_scale_steps(self, delta_time: float) -> None:
-        self.__scale_elapsed_time += delta_time
-        while self.__scale_elapsed_time >= self.__scale_step_delay:
-            self.__scale_elapsed_time -= self.__scale_step_delay
-            self.__show_text_size(self.__visible_size_index + 1)
-            if self.__is_at_full_size:
-                self.__blink_elapsed_time = 0.0
-                return
-
-    def __update_full_size_blink(self, delta_time: float) -> None:
-        self.__blink_elapsed_time += delta_time
-        while self.__blink_elapsed_time >= self.__blink_interval:
-            self.__blink_elapsed_time -= self.__blink_interval
-            self.__is_full_size_text_visible = not self.__is_full_size_text_visible
-            full_size_text = self.__create_centered_text(
-                max(1, int(self.__background.width / (len(self.__display_message) * 1.04) * .9)),
-                self._TEXT_COLORS[self.__blink_color_index]
-            )
-            full_size_text.set_position(self.__scaled_texts[-1].position)
-            full_size_text.mount()
-            self.__blink_color_index = (
-                self.__blink_color_index + 1
-            ) % len(self._TEXT_COLORS)
-            if self.__is_full_size_text_visible:
-                full_size_text.display()
-            else:
-                full_size_text.hide()
-
-    def __show_text_size(self, index: int) -> None:
-        if self.__visible_size_index >= 0:
-            self.__scaled_texts[self.__visible_size_index].hide()
-        self.__visible_size_index = min(index, len(self.__scaled_texts) - 1)
-        self.__scaled_texts[self.__visible_size_index].display()
-        self.__is_full_size_text_visible = True
-        if self.__is_at_full_size:
-            self.__is_blinking = True
-        if self.__is_at_full_size:
-            self.__is_blinking = True
-
-    @property
-    def __is_at_full_size(self) -> bool:
-        return self.__visible_size_index == len(self.__scaled_texts) - 1
-
-    def __reset_animation(self) -> None:
-        self.__visible_size_index = -1
-        self.__scale_elapsed_time = 0.0
-        self.__blink_elapsed_time = 0.0
-        self.__is_full_size_text_visible = True
-        self.__is_blinking = False
-        self.__blink_color_index = 0
-
-    def __clear_scaled_texts(self) -> None:
-        self.__background.update_text(
-            text=self.__engine.new_text(
-                font_size=1,
-                lettere_spacing=0,
-                color=RgbColors.WHITE,
-                text=""
-            ),
-            position=(0.0, 0.0)
-        )
-        self.__scaled_texts.clear()
-
-    def __create_scaled_texts(self) -> None:
-        largest_font_size = max(
-            1,
-            int(self.__background.width / (len(self.__display_message) * 1.04))
-        )
-        for index, scale in enumerate(self._TEXT_SCALES):
-            font_size = max(1, int(largest_font_size * scale))
-            color = self._TEXT_COLORS[index % len(self._TEXT_COLORS)]
-            self.__scaled_texts.append(self.__create_centered_text(font_size, color))
-
-    def __create_centered_text(self, font_size: int, color: RgbColors) -> Text:
-        letter_spacing = max(1, int(font_size * .04))
-        text_width = len(self.__display_message) * (font_size + letter_spacing)
-        text_image = self.__engine.new_text(
-            font_size=font_size,
-            lettere_spacing=letter_spacing,
-            color=color,
-            text=self.__display_message
-        )
-        self.__background.add_text(
-            text_image,
-            position=(
-                (self.__background.width - text_width) / (2 * self.__background.width),
-                (self.__background.height - font_size) / (2 * self.__background.height)
-            )
-        )
-        text_image.mount()
-        text_image.hide()
-        return text_image
-
-    def __new_background(self) -> PixelImage:
-        return self.__engine.new_image(
-            width=1.,
-            height=1.,
-            image_type=ImageType.PIXEL_IMAGE,
-            position=(.5, .5),
-            is_visible=False
-        ).set_parent(self.__parent).to_center().create()
-
-    @property
-    def is_updated_text(self) -> bool:
-        return self.__is_updated_text
-
-    @is_updated_text.setter
-    def is_updated_text(self, is_updated: bool) -> None:
-        self.__is_updated_text = is_updated
+        blink_time = elapsed - full_size * self._SCALE_DELAY
+        blink = int(blink_time / self._BLINK_INTERVAL)
+        color = (blink // 2) % len(self._TEXT_COLORS)
+        self.__show_frame(None if blink % 2 else self.__frames[full_size + color])
 
     @property
     def is_blinking(self) -> bool:
-        return self.__is_blinking
+        if self.__started_at is None:
+            return False
+        return time.perf_counter() - self.__started_at >= (len(self._TEXT_SCALES) - 1) * self._SCALE_DELAY
+
+    def __show_frame(self, frame: Container | None) -> None:
+        if frame is self.__active_frame:
+            return
+        if self.__active_frame is not None:
+            self.__active_frame.unmount()
+        self.__active_frame = frame
+        if frame is not None:
+            frame.mount()
+
+    def __new_frame(self, scale: float, color: RgbColors) -> Container:
+        message = self.__message
+        font_size = max(1, int(self.__parent.width * scale / (len(message) * 1.04)))
+        frame = self.__engine.new_image(
+            width=1.,
+            height=1.,
+            image_type=ImageType.CONTAINER,
+            position=(0., 0.),
+        ).set_parent(self.__parent).create()
+        text = self.__engine.new_text(
+            font_size=font_size,
+            lettere_spacing=max(1, int(font_size * .04)),
+            color=color,
+            text=message,
+        )
+        frame.add_text(text.to_center(), position=(.5, .5))
+        return frame
+
+
+class VictoryOverlay:
+    def __init__(self, engine: Engine, parent: BaseImage) -> None:
+        self.__engine = engine
+        self.__parent = parent
+        self.__container = self.__new_container()
+        self.__background = self.__new_background()
+        self.__message = VictoryMessage(engine, self.__background)
+
+    def __new_container(self) -> Container:
+        return self.__engine.new_image(
+            image_type=ImageType.CONTAINER,
+            width=1.,
+            height=1.,
+            position=(0., 0.),
+        ).set_parent(self.__parent).create()
+
+    def __new_background(self) -> PixelImage:
+        background = self.__engine.new_image(
+            image_type=ImageType.PIXEL_IMAGE,
+            width=1.,
+            height=1.,
+            position=(0., 0.),
+        ).set_parent(self.__container).create()
+        background.set_background_color(RgbColors.BLACK_TRANS)
+        return background
+
+    def mount(self) -> None:
+        self.__container.mount()
+        self.__background.mount()
+        self.__message.mount()
+
+    def unmount(self) -> None:
+        self.__message.unmount()
+        self.__background.unmount()
+        self.__container.unmount()
+
+    def update(self) -> None:
+        self.__message.update()
+
+    @property
+    def is_blinking(self) -> bool:
+        return self.__message.is_blinking

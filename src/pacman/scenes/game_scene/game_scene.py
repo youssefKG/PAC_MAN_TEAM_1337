@@ -1,5 +1,4 @@
 import time
-import random
 from typing import override 
 from src.pacman.scenes.base import BaseScene
 from src.core import (
@@ -26,8 +25,14 @@ from .input_overlay import InputOverlay
 from .time import AnimationTimer
 from src.pacman.scenes.common.entities import GhostState
 from src.pacman.scenes.common.entities import PacmanState
-from enum import Enum, auto
 
+
+SUPER_PACGUMS_ROWS_COLS: list[tuple[int, int]] = [
+    (0, 0),
+    (TOTAL_COLS - 1, 0),
+    (0, TOTAL_ROWS - 1),
+    (TOTAL_COLS - 1, TOTAL_ROWS - 1)
+]
 
 
 class GameScene(BaseScene):
@@ -48,17 +53,18 @@ class GameScene(BaseScene):
             parent=self.__scene_container,
             maze_generator=self.__maze_generator
         )
-        self.__state: GamePlayState = GamePlayState.START
         self.__maze_board: MazeBoard = self.__new_maze_board()
+        self.__is_maze_generated: bool = False
+        self.__state: GamePlayState = GamePlayState.START
 
         self.__pacgum_factory: PacgumFactory = PacgumFactory(
             engine=self._engine,
             parent=self.__maze_game.maze_img
         )
 
-        self.__super_pacgums_col_row = list()
-        self.__super_pacgums: list[SuperPacgum | None] = self.__new_super_pacgums()
-        self.__pacgums: list[Pacgum | None] = self.__new_gums()
+        self.__super_pacgums_col_row: list[tuple[int, int]]= list()
+        self.__super_pacgums: list[SuperPacgum] = self.__new_super_pacgums()
+        self.__pacgums: list[Pacgum | None] = self.__new_pacgums()
         self.__score: int = 0
         
         self.__pacman: Pacman = self.__new_pacman()
@@ -103,45 +109,44 @@ class GameScene(BaseScene):
 
         self.__chasing_start_time: float | None = None
 
-        self.__set_events_to_events_container()
-
     def __new_super_pacgums(self) -> list[SuperPacgum]:
         super_pacgums: list[SuperPacgum] = list()
-        available_cols_rows: list[tuple[int, int]] = list()
-        for y in range(self.__maze_game.total_rows):
-            for x in range(self.__maze_game.total_cols):
-                if (x, y) not in self.__maze_game.cells_42:
-                    available_cols_rows.append((x, y))
-
-        for _ in range(self.__config.maze.levels[0].super_pacgum_int):
-            x, y = random.choice(available_cols_rows)
-            self.__super_pacgums_col_row.append((x, y))
-            col, row = random.choice(available_cols_rows)
-            col_row_idx: int = available_cols_rows.index((col, row))
-            self.__super_pacgums_col_row.append((col, row))
-            del available_cols_rows[col_row_idx]
+        for col, row in SUPER_PACGUMS_ROWS_COLS:
             gum: SuperPacgum = self.__pacgum_factory.create(
                     size=self.__maze_game.cell_content_size,
                     position=self.__col_row_to_x_y_on_maze(col, row),
                     pacgum_type=PacgumType.SUPER,
-                    is_visible=True
             )
             super_pacgums.append(gum)
         return super_pacgums
 
-    def __new_gums(self) -> list[Pacgum | None]:
-        pac_gums: list[Pacgum | None] = list()
+    def __show_pacgums(self) -> None:
+        for pacgum in self.__pacgums:
+            if pacgum:
+                pacgum.mount()
+
+    def __show_super_pacgums(self) -> None:
+        for super_pacgum in self.__super_pacgums:
+            super_pacgum.mount()
+
+    def __new_pacgums(self) -> list[Pacgum | None]:
+        pacgums: list[Pacgum | None] = list()
         for row in range(TOTAL_ROWS):
             for col in range(TOTAL_COLS):
-                gum: Pacgum | None = Pacgum(
-                    engine=self._engine,
-                    parent=self.__maze_game.maze_img,
-                    position=self.__col_row_to_x_y_on_maze(col, row),
-                    size=int(self.__maze_game.cell_content_size),
-                    is_visible=True
-                ) if (col, row) not in self.__maze_game.cells_42 and (col, row) not in self.__super_pacgums_col_row else None
-                pac_gums.append(gum)
-        return pac_gums
+                if (
+                    (col, row) not in self.__maze_game.cells_42
+                    and (col, row) not in SUPER_PACGUMS_ROWS_COLS
+                ):
+                    gum: Pacgum = self.__pacgum_factory.create(
+                        pacgum_type=PacgumType.REGULAR,
+                        position=self.__col_row_to_x_y_on_maze(col, row),
+                        size=self.__maze_game.cell_content_size,
+                        z_index=1
+                    )
+                    pacgums.append(gum)
+                else:
+                    pacgums.append(None)
+        return pacgums
 
     def __new_maze_board(self) -> MazeBoard:
         maze_board: MazeBoard = MazeBoard(
@@ -160,12 +165,41 @@ class GameScene(BaseScene):
     @override
     def mount(self) -> None:
         super().mount()
-        self.__maze_game.draw()
         self.__scene_container.mount()
+        self.__maze_game.mount()
+        self.__maze_board.mount()
+        self.__show_super_pacgums()
+        self.__show_pacgums()
+        self.__pacman.mount()
+        for ghost in self.__moving_ghosts:
+            ghost.mount()
+        if self.__state == GamePlayState.START:
+            self.__start_overlay.mount()
+        if not self.__is_maze_generated:
+            self.__set_events_to_events_container()
+            self.__is_maze_generated = True
+            self.__maze_generator.generate()
+            self.__maze_game.draw()
 
     @override
     def unmount(self) -> None:
         super().unmount()
+        self.__start_overlay.unmount()
+        self.__paused_overlay.unmount()
+        self.__respawn_animation.unmount()
+        self.__victory_overlay.unmount()
+        self.__defeat_overlay.unmount()
+        self.__input_overlay.unmount()
+        for ghost in self.__moving_ghosts:
+            ghost.unmount()
+        self.__pacman.unmount()
+        for pacgum in self.__pacgums:
+            if pacgum is not None:
+                pacgum.unmount()
+        for super_pacgum in self.__super_pacgums:
+            super_pacgum.unmount()
+        self.__maze_board.unmount()
+        self.__maze_game.unmount()
         self.__scene_container.unmount()
 
     @override
@@ -175,7 +209,7 @@ class GameScene(BaseScene):
 
         match self.__state:
             case GamePlayState.START:
-               self.__update_in_start_state()
+                self.__update_in_start_state()
             case GamePlayState.RUNNING:
                 if self.__running_start_time is None:
                     self.__running_start_time = time.time()
@@ -221,6 +255,8 @@ class GameScene(BaseScene):
             self.__pacman.update()
             self.__pacman_respawn_start_time = time.time()
 
+        self.__respawn_animation.update()
+
         for ghost in self.__moving_ghosts:
             ghost.update()
 
@@ -240,11 +276,6 @@ class GameScene(BaseScene):
             for ghost in self.__moving_ghosts:
                 if ghost not in self.__respawn_ghost_start_times:
                     ghost.change_state(GhostState.NORMAL)
-
-    def __show_super_pacgums(self) -> None:
-        for super_pacgum in self.__super_pacgumchasings:
-            if super_pacgum is not None:
-                super_pacgum.display()
 
     def __update_in_start_state(self) -> None:
         if self.__start_overlay_start_time is None:
@@ -341,64 +372,57 @@ class GameScene(BaseScene):
         self.__check_pacman_collision_with_super_pacgum()
         self.__check_pacman_collision_with_ghosts()
         if all(pacgum is None for pacgum in self.__pacgums) and all(super_pacgum is None for super_pacgum in self.__super_pacgums):
-            self.__state = (
-                GamePlayState.VICTORY
-                if self.__is_score_in_top_ten()
-                else GamePlayState.DEFEAT
-            )
+            if self.__is_score_in_top_ten():
+                self.__state = GamePlayState.VICTORY
+                self.__victory_overlay.mount()
+            else:
+                self.__state = GamePlayState.DEFEAT
+                self.__defeat_overlay.mount()
             return
 
         if self.__config.player.lives == 0:
             self.__state = GamePlayState.DEFEAT
+            self.__defeat_overlay.mount()
 
         for ghost in self.__moving_ghosts:
             ghost.update()
         self.__pacman.update()
 
     def __update_in_paused_state(self) -> None:
-        is_odd_time = (time.time() - self.__start_time) % 3
+        if self.__start_time:
+            is_odd_time = (time.time() - self.__start_time) % 2
+        else:
+            is_odd_time = (time.time() - time.time()) % 2
+            ... # not enter to else only for basedpyright
 
-        if int(is_odd_time) < 2 and not self.__paused_overlay.is_updated_text:
+        if int(is_odd_time) < 1. and not self.__paused_overlay.is_updated_text:
             self.__paused_overlay.update_text("Press enter to continue...")
             self.__paused_overlay.is_updated_text = True
         
-        elif 2 <= int(is_odd_time) < 2.3 and self.__paused_overlay.is_updated_text:
+        elif int(is_odd_time) >= 1. and self.__paused_overlay.is_updated_text:
             self.__paused_overlay.update_text()
             self.__paused_overlay.is_updated_text = False
 
     def __update_in_victory_state(self) -> None:
         self.__maze_board.pause_time()
-        if not self.__victory_overlay.is_updated_text:
-            self.__victory_overlay.update_text("CONGRATULATION")
-            self.__victory_overlay.display()
-            self.__victory_overlay.is_updated_text = True
         self.__victory_overlay.update()
         if self.__victory_overlay.is_blinking:
             if self.__blink_started_at is None:
                 self.__blink_started_at = time.perf_counter()
             elif time.perf_counter() - self.__blink_started_at >= 3.0:
-                self.__victory_overlay.update_text("")
-                self.__victory_overlay.hide()
-                self.__input_overlay.update_message("")
-                self.__input_overlay.display()
+                self.__victory_overlay.unmount()
+                self.__input_overlay.mount()
                 self.__blink_started_at = None
                 self.__state = GamePlayState.INPUT
 
     def __update_in_defeat_state(self) -> None:
         self.__maze_board.pause_time()
-        if not self.__defeat_overlay.is_updated_text:
-            self.__defeat_overlay.update_text("GAME OVER")
-            self.__defeat_overlay.display()
-            self.__defeat_overlay.is_updated_text = True
         self.__defeat_overlay.update()
-        if self.__defeat_overlay.is_blinking:
+        if self.__defeat_overlay.is_blinking and not self.__is_game_over_waiting_for_enter:
             if self.__blink_started_at is None:
                 self.__blink_started_at = time.perf_counter()
             elif time.perf_counter() - self.__blink_started_at >= 3.0:
-                self.__defeat_overlay.update_text(
-                    "press enter to continue...",
-                    blink_only=True
-                )
+                self.__defeat_overlay.show_continue_prompt()
                 self.__blink_started_at = None
                 self.__is_game_over_waiting_for_enter = True
 
@@ -418,24 +442,17 @@ class GameScene(BaseScene):
 
     @override
     def render(self) -> None:
-        if self.__state == GamePlayState.START:
-            pass
-
         self.__maze_board.render()
-        self.__respawn_animation.render()
-
         self.__pacman.render()
-        for ghost in self.__moving_ghosts:
-            ghost.render()
+
         for super_pacgum in self.__super_pacgums:
-            if super_pacgum is not None:
+            if super_pacgum:
                 super_pacgum.render()
 
-
-        # self.__defeat_overlay.render()
-        # self.__victory_overlay.render()
-        # self.__input_overlay.render()
-
+        for ghost in self.__moving_ghosts:
+            ghost.render()
+        if self.__state == GamePlayState.PACMAN_RESPAWN:
+            self.__respawn_animation.render()
 
     def __new_scene_container(self) -> PixelImage:
         window_width, window_height = self._engine.window_dimension
@@ -518,23 +535,23 @@ class GameScene(BaseScene):
         if self.__state == GamePlayState.DEFEAT and self.__is_game_over_waiting_for_enter:
             self.__return_to_menu()
         elif self.__state == GamePlayState.START:
-            self.__start_overlay.hide()
-            self.__paused_overlay.hide()
+            self.__start_overlay.unmount()
 
             self.__state = GamePlayState.RUNNING
             self.__start_time = time.time()
 
-        elif self.__state == GamePlayState.RUNNING:
+        elif self.__state in (GamePlayState.RUNNING, GamePlayState.CHASING):
             self.__curent_time = time.time() - self.__start_time
-            self.__paused_overlay.display()
+            self.__paused_overlay.mount()
        
             self.__state = GamePlayState.PAUSED
 
         elif self.__state == GamePlayState.PAUSED:
-            self.__paused_overlay.hide()
+            self.__paused_overlay.unmount()
             self.__state = GamePlayState.RUNNING
         elif self.__state == GamePlayState.INPUT:
-            self.__save_player_high_score()
+            if not self.__save_player_high_score():
+                return
             self.__return_to_menu()
 
     def __return_to_menu(self) -> None:
@@ -546,12 +563,12 @@ class GameScene(BaseScene):
         self.__init__(engine, game_state_manager, config)
         self.__game_state_manager.change_state(GameState.MENU)
 
-    def __save_player_high_score(self) -> None:
+    def __save_player_high_score(self) -> bool:
         if self.__has_submitted_high_score:
-            return
+            return False
         player_name = self.__input_overlay.player_name.strip()
         if not player_name:
-            return
+            return False
 
         with open(HIGH_SCORES_PATH, "r", encoding="UTF-8") as high_scores_file:
             high_scores = PlayerScoreRootModel.model_validate_json(
@@ -571,6 +588,7 @@ class GameScene(BaseScene):
         else:
             self.__input_overlay.update_message("NOT IN TOP 10 FOR NOW")
         self.__has_submitted_high_score = True
+        return self.__has_submitted_high_score
 
     def __is_score_in_top_ten(self) -> bool:
         with open(HIGH_SCORES_PATH, "r", encoding="UTF-8") as high_scores_file:

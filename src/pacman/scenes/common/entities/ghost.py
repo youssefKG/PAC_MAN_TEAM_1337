@@ -27,7 +27,7 @@ class Ghost(LivingEntity, ABC):
         size: int,
         position: tuple[int, int],
         maze: Maze,
-        speed: int = 90,
+        speed: int = 10,
         pacman: Pacman | None = None
     ) -> None:
         super().__init__(
@@ -40,11 +40,11 @@ class Ghost(LivingEntity, ABC):
         )
         self._path: str
         self._next_cell: Cell | None = None
-        self._pacman = pacman
+        self._pacman: Pacman | None = pacman
 
         self._ghost: FrameImage = self._new_ghost()
         self._killed_ghost: FrameImage = self._new_killed_ghost()
-        self._current_ghost = self._ghost
+        self._current_ghost: FrameImage = self._ghost
 
         self._directions: dict[tuple[int, int], Direction] = {
                 (-1, 0): Direction.UP,
@@ -55,19 +55,17 @@ class Ghost(LivingEntity, ABC):
  
         self._ghost_state: GhostState = GhostState.NORMAL
 
+    def mount(self) -> None:
+        self._current_ghost.mount()
+
+    def unmount(self) -> None:
+        self._current_ghost.unmount()
+
     @property
     def state(self) -> GhostState:
         return self._ghost_state
 
     def change_state(self, new_state: GhostState) -> None:
-        # match new_state:
-        #     case GhostState.NORMAL:
-        #         self._killed_ghost.hide()
-        #         self._ghost.display()
-        #     case GhostState.FRIGHTENED:
-        #         self._ghost.hide()
-        #         self._killed_ghost.display()
-        #
         self._ghost_state = new_state
 
 
@@ -121,46 +119,6 @@ class Ghost(LivingEntity, ABC):
             if opposite_direction in directions:
                 directions.remove(opposite_direction)
         return directions
-
-    def _move_up(self, step: int, ghost_position: tuple[int, int], cell: Cell) -> None:
-        _, y = ghost_position 
-        north_wall_y = cell.y + self._maze.cell_border_size
-        distance_to_wall: int = y - north_wall_y
-        if cell.north:
-            step = max(0, min(step, distance_to_wall))
-        elif 0 < distance_to_wall < step and self._next_direction != Direction.UP:
-            step = distance_to_wall
-        self._ghost.position.y -= step
-
-    def _move_down(self, step: int, ghost_position: tuple[int, int], cell: Cell) -> None:
-        _, y = ghost_position 
-        south_wall_y = cell.y + self._maze.cell_content_size + self._maze.cell_border_size
-        distance_to_wall: int = south_wall_y - (y + self._maze.cell_content_size)
-        if cell.south:
-            step = max(0, min(step, distance_to_wall))
-        elif 0 < distance_to_wall < step and self._next_direction != Direction.DOWN:
-            step = distance_to_wall
-        self._ghost.position.y += step
-
-    def _move_left(self, step: int, ghost_position: tuple[int, int], cell: Cell) -> None:
-        x, _ = ghost_position 
-        west_wall_x = cell.x + self._maze.cell_border_size
-        distance_to_wall = x - west_wall_x
-        if cell.west:
-            step = max(0, min(step, distance_to_wall))
-        elif 0 < distance_to_wall < step and self._next_direction != Direction.LEFT:
-            step = distance_to_wall
-        self._ghost.position.x -= step
-
-    def _move_right(self, step: int, ghost_position: tuple[int, int], cell: Cell) -> None:
-        x, _ = ghost_position 
-        east_wall_x = cell.x + self._maze.cell_content_size + self._maze.cell_border_size
-        distance_to_wall: int = east_wall_x - (x + self._size)
-        if cell.east:
-            step =  max(0, min(step, distance_to_wall))
-        elif 0 < distance_to_wall < step and self._next_direction != Direction.RIGHT:
-            step = distance_to_wall
-        self._ghost.position.x += step
 
     def _get_ghost_cell_boundary(self, ghost_x: int, ghost_y: int) -> Cell:
         ghost_col, ghost_row = self._maze.x_y_to_col_row(ghost_x, ghost_y)

@@ -11,7 +11,6 @@ class InputOverlay:
         self.__background.set_background_color(RgbColors.BLACK_TRANS)
 
         self.__name_input_box = self.__create_name_input_box()
-        self.__texts: list[Text] = []
         self.__message: str = ""
         self.__player_name: str = ""
         self.__is_displayed = False
@@ -22,29 +21,22 @@ class InputOverlay:
         self.__blink_delay: float = .7
         self.__redraw_texts()
 
-    def display(self) -> None:
-        self.__background.display()
-        self.__name_input_box.display()
+    def mount(self) -> None:
+        if self.__is_displayed:
+            return
         self.__is_displayed = True
+        self.__background.mount()
+        self.__name_input_box.mount()
         self.__last_update_time = time.perf_counter()
-        for text in self.__texts:
-            text.display()
+        self.__is_new_score_visible = True
+        self.__blink_elapsed = 0.0
 
-    def hide(self) -> None:
-        self.__background.hide()
-        self.__name_input_box.hide()
-        self.__is_displayed = False
-        self.__last_update_time = None
-        for text in self.__texts:
-            text.hide()
-
-    def render(self) -> None:
+    def unmount(self) -> None:
         if not self.__is_displayed:
             return
-        self.__background.render()
-        self.__name_input_box.render()
-        for text in self.__texts:
-            text.mount()
+        self.__name_input_box.unmount()
+        self.__background.unmount()
+        self.__is_displayed = False
 
     def update_message(self, message: str) -> None:
         self.__message = message
@@ -65,9 +57,9 @@ class InputOverlay:
             self.__blink_elapsed -= self.__blink_delay
             self.__is_new_score_visible = not self.__is_new_score_visible
             if self.__is_new_score_visible:
-                self.__new_score_text.display()
+                self.__new_score_text.mount()
             else:
-                self.__new_score_text.hide()
+                self.__new_score_text.unmount()
 
     def add_name_character(self, character: str) -> None:
         if len(self.__player_name) >= 10:
@@ -97,7 +89,6 @@ class InputOverlay:
             ),
             position=(0.0, 0.0)
         )
-        self.__texts.clear()
         self.__new_score_text = None
         if self.__message:
             size_ratio = .9 / max(1, len(self.__message))
@@ -105,7 +96,7 @@ class InputOverlay:
                 self.__message, .05, size_ratio, RgbColors.WHITE
             )
             if not self.__is_new_score_visible:
-                self.__new_score_text.hide()
+                self.__new_score_text.unmount()
         self.__add_centered_text("ENTER YOUR NAME", .32, .05)
         if self.__player_name:
             name_size = .05
@@ -133,12 +124,8 @@ class InputOverlay:
                 y
             )
         )
-        text.mount()
         if self.__is_displayed:
-            text.display()
-        else:
-            text.hide()
-        self.__texts.append(text)
+            text.mount()
         return text
 
     def __create_background(self) -> PixelImage:
@@ -147,7 +134,6 @@ class InputOverlay:
             height=1.,
             image_type=ImageType.PIXEL_IMAGE,
             position=(.5, .5),
-            is_visible=False
         ).set_parent(self.__parent).to_center().create()
 
     def __create_name_input_box(self) -> PixelImage:
@@ -156,7 +142,6 @@ class InputOverlay:
             height=.12,
             image_type=ImageType.PIXEL_IMAGE,
             position=(.5, .56),
-            is_visible=False
         ).set_parent(self.__background).to_center().create()
         name_input_box.set_background_color(RgbColors.WHITE)
         return name_input_box
