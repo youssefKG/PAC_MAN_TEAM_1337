@@ -43,7 +43,7 @@ class InstructionsState:
     time_counter: float = 0.
     total_super_pacgums :int = 4
     score_per_super_pacgum: int = 20
-    time_to_respawn: float = 2.
+    time_to_respawn: float = 5.
     respawn_time_counter: float = 0.
     is_game_play_activated: bool = False
     total_pacgums: int = 0
