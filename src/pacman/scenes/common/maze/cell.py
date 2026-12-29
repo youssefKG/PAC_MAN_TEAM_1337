@@ -16,7 +16,6 @@ class Cell:
              cell_border_size: int,
              cell_content_size: int,
              maze_img: PixelImage,
-             is_cell_42: bool,
              row: int,
              col: int,
              total_rows: int,
@@ -34,7 +33,12 @@ class Cell:
         self.__maze_img: PixelImage = maze_img
         self.__x: int = self.__cell_size * col
         self.__y: int = self.__cell_size * row
-        self.__is_cell_42: bool = is_cell_42
+        self.__is_cell_42: bool = (
+            self.__west_wall
+            and self.__north_wall
+            and self.__south_wall
+            and self.__east_wall
+        )
         self.__total_rows: int = total_rows
         self.__total_cols: int = total_cols
 
@@ -136,3 +140,8 @@ class Cell:
     @property
     def col(self) -> int:
         return self.__col
+
+    @property
+    def is_42_cell(self) -> bool:
+        return self.__is_cell_42
+

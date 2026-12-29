@@ -25,7 +25,6 @@ class _HeartsCapsuleComponent:
         self.__scattered_heart: FrameImage | None = None
         self.__scattered_heart_frame_counter: int = 0
 
-
     def mount(self) -> None:
         self.__hearts_container.mount()
         self.__hearts_container.mount()
@@ -221,8 +220,6 @@ class _TimeCapsuleComponent:
     @property
     def time_passed(self) -> float:
         return self.__time_passed
-
-
 
 class _PacgumCapsule:
     def __init__(self, engine: Engine, maze_wrapper: GridImage, total_pacgums: int) -> None:

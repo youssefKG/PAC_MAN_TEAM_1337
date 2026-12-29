@@ -5,8 +5,8 @@ import math
 from src.pacman.scenes.common import Maze, Cell
 
 
-TOTAL_COLS = 5
-TOTAL_ROWS = 5
+TOTAL_COLS = 15
+TOTAL_ROWS = 15
 
 class MazeGame:
     def __init__(

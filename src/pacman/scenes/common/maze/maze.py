@@ -31,7 +31,7 @@ class Maze:
         self.__cell_size = self.__cell_border_size * 2 + self.__cell_content_size
         self.__cell_border_size = self.__cell_size - self.__cell_content_size  - self.__cell_border_size
         self.__maze: PixelImage = self.__new_maze()
-        self.__cells_42: list[tuple[int, int]] = self._cells_42()
+        self.__cells_42: list[tuple[int, int]] = list()
         self.__cells: list[list[Cell]] = self.__new_cells()
 
     def __new_maze_background(self) -> PixelImage:
@@ -56,13 +56,15 @@ class Maze:
                     cell_border_size=self.__cell_border_size,
                     cell_content_size=self.__cell_content_size,
                     maze_img=self.__maze,
-                    is_cell_42=(col, row) in self.__cells_42,
                     row=row,
                     col=col,
                     total_rows=self.__total_rows,
                     total_cols=self.__total_cols
-              )
+                )
                 cells_row.append(cell)
+                if cell.north and cell.south and cell.west and cell.east:
+                    self.__cells_42.append((col, row))
+                    
             cells.append(cells_row)
         return cells
 
@@ -121,36 +123,6 @@ class Maze:
     @property
     def cells_42(self) -> list[tuple[int, int]]:
         return self.__cells_42
-
-    def _cells_42(self) -> list[tuple[int, int]]:
-        """Draw a “42” pattern in the maze for decoration."""
-        if self.__total_rows < 10 or self.__total_cols < 14:
-            return list()
-        start_y = int(((self.__total_rows) / 2) - 3)
-        start_x = int(((self.__total_cols) / 2) - 4)
-        cells_42: list[tuple[int, int]] = list()
-
-        for y in range(start_y, start_y + 3):
-            cells_42.append((start_x, y))
-        for x in range(start_x + 1, start_x + 3):
-            cells_42.append((x, start_y + 2))
-        for y in range(start_y + 3, start_y + 5):
-            cells_42.append((start_x + 2, y))
-        for x in range(start_x + 4, start_x + 7):
-            cells_42.append((x, start_y))
-        for y in range(start_y + 1, start_y + 3):
-            cells_42.append((start_x + 6, y))
-        for x in range(start_x + 4, start_x + 7):
-            cells_42.append((x, start_y + 2))
-        for y in range(start_y + 3, start_y + 5):
-            cells_42.append((start_x + 4, y))
-        for y in range(start_y + 3, start_y + 5):
-            cells_42.append((start_x + 4, y))
-        for x in range(start_x + 4, start_x + 7):
-            cells_42.append((x, start_y + 4))
-        return cells_42
-
-
 
     def mount(self) -> None:
         self.__maze_wrapper.mount()
