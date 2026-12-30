@@ -145,3 +145,6 @@ class Cell:
     def is_42_cell(self) -> bool:
         return self.__is_cell_42
 
+    def __str__(self) -> None:
+        print(self.__col, self.__row)
+

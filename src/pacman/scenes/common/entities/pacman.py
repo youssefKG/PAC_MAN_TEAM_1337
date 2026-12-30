@@ -39,6 +39,8 @@ class Pacman(LivingEntity):
         self.__maze = maze
         self.__speed = speed
         self.__pacman_right: FrameImage = self.__new_pacman("src/assests/frames/pacman.png")
+        self.__position: Vector2 = self.__pacman_right.position
+        self.__index: int = 0
         self.__pacman_down: FrameImage = self.__new_pacman("src/assests/frames/pacman_down.png")
         self.__pacman_left: FrameImage = self.__new_pacman("src/assests/frames/pacman_left.png", reverse=True)
         self.__pacman_up: FrameImage = self.__new_pacman("src/assests/frames/pacman_up.png")
@@ -128,16 +130,28 @@ class Pacman(LivingEntity):
 
 
     def __new_pacman(self, path: str, reverse: bool = False) -> FrameImage:
-        return self._engine.new_image(
-            image_type=ImageType.FRAME_IMAGE,
-            width=self._size,
-            height=self._size,
-            path=path,
-            time_per_frame=0.15,
-            position=self._position,
-            frames=8,
-            reverse=reverse,
-        ).set_parent(self._parent).create()
+        if self.__index != 0:
+            return self._engine.new_image(
+                image_type=ImageType.FRAME_IMAGE,
+                width=self._size,
+                height=self._size,
+                path=path,
+                time_per_frame=0.15,
+                position=self._position,
+                frames=8,
+                reverse=reverse,
+            ).set_parent(self._parent).create()
+        else:
+            return self._engine.new_image(
+                image_type=ImageType.FRAME_IMAGE,
+                width=self._size,
+                height=self._size,
+                path=path,
+                time_per_frame=0.15,
+                position=self._position,
+                frames=8,
+                reverse=reverse,
+            ).set_parent(self._parent).create()
 
     def __change_pacman_direction(self, direction: Direction) -> None:
         target: FrameImage
