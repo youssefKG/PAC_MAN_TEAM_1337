@@ -6,6 +6,7 @@ from threading import Lock
 
 class Key(Enum):
     SPACE           = 32
+    SLASH           = 47
     B               = 66
     C               = 67
     E               = 69

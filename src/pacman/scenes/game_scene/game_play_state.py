@@ -10,6 +10,7 @@ class GamePlayState(Enum):
     VICTORY = auto()
     DEFEAT  = auto()
     INPUT = auto()
+    CHEAT = auto()
 
 
 class CheatModeState(Enum):

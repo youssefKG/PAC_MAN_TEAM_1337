@@ -1,3 +1,4 @@
+import math
 from typing import override
 from abc import ABC, abstractmethod
 
@@ -104,6 +105,45 @@ class Ghost(LivingEntity, ABC):
     def position_on_maze(self) -> tuple[int, int]:
         return int(self._ghost.position.x - self._maze.position.x), int(self._ghost.position.y - self._maze.position.y)
 
+
+    def _get_available_cells(self, cell: Cell) -> list[Cell]:
+        available_cells: list[Cell] = []
+
+        if not cell.north and cell.row > 0:
+            north_cell: Cell = self._maze.cells[cell.row - 1][cell.col]
+            available_cells.append(north_cell)
+
+        if not cell.east and cell.col < self._maze.total_cols - 1:
+            east_cell: Cell = self._maze.cells[cell.row][cell.col + 1]
+            available_cells.append(east_cell)
+
+        if not cell.south and cell.row < self._maze.total_rows - 1:
+            south_cell: Cell = self._maze.cells[cell.row + 1][cell.col]
+            available_cells.append(south_cell)
+
+        if not cell.west and cell.col > 0:
+            west_cell: Cell = self._maze.cells[cell.row][cell.col - 1]
+            available_cells.append(west_cell)
+
+        return available_cells
+
+
+    def _get_forward_neighbors(self, ghost_cell: Cell) -> list[Cell]:
+        neighboring_cells = self._get_available_cells(ghost_cell)
+        if len(neighboring_cells) <= 1 or self._direction is None:
+            return neighboring_cells
+
+        return [
+            cell for cell in neighboring_cells
+            if self._directions.get((ghost_cell.row - cell.row, ghost_cell.col - cell.col)) != self._direction
+        ]
+
+    def _choose_normal_cell(self, ghost_cell: Cell, pacman_cell: Cell) -> Cell | None:
+        return min(
+            self._get_forward_neighbors(ghost_cell),
+            key=lambda cell: math.dist((cell.x, cell.y), (pacman_cell.x, pacman_cell.y)),
+            default=None,
+        )
 
     def _get_available_directions(self, row: int, col: int) -> list[Direction]:
         hexa_cell = self._maze.maze_hexa[row][col]

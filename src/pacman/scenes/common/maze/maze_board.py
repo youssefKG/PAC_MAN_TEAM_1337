@@ -359,6 +359,14 @@ class _ScoreCapsule:
         self.__engine: Engine = engine
         self.__maze_wrapper: GridImage = maze_wrapper
         self.__container: GridImage = self.__new_container()
+        self.__label_created = False
+        self.__font_size = max(1, int(min(self.__container.height * .5, self.__container.width * .075)))
+        self.__number = self.__engine.new_image(
+            image_type=ImageType.CONTAINER,
+            width=.4,
+            height=1.,
+            position=(.54, 0.),
+        ).set_parent(self.__container).create()
 
 
     def __new_container(self) -> GridImage:
@@ -380,9 +388,36 @@ class _ScoreCapsule:
 
     def mount(self) -> None:
         self.__container.mount()
+        self.__number.mount()
 
     def unmount(self) -> None:
+        self.__number.unmount()
         self.__container.unmount()
+
+    def update_points(self, points: int) -> None:
+        if not self.__label_created:
+            self.__container.update_text(
+                text=self.__engine.new_text(
+                    text="SCORE",
+                    font_size=self.__font_size,
+                    lettere_spacing=0,
+                    color=RgbColors.WHITE,
+                ).to_center(),
+                position=(.28, .5),
+            )
+            self.__label_created = True
+
+        digits = str(points)
+        self.__number.update_text(
+            text=self.__engine.new_text(
+                text=digits,
+                font_size=min(self.__font_size, max(1, self.__number.width // len(digits))),
+                lettere_spacing=0,
+                color=RgbColors.WHITE,
+            ).center_y(),
+            position=(0., .5),
+        )
+
 
 class MazeBoard:
     """Manages the maze board's HUD components and game state.
@@ -441,6 +476,9 @@ class MazeBoard:
         self.__capsule_time_component.unmount()
         self.__pacgums_capsule.unmount()
         self.__score_capsule.unmount()
+
+    def update_points(self, points: int) -> None:
+        self.__score_capsule.update_points(points)
 
     def update_total_score(self, new_total_score: int) -> None:
         """Update the maximum available score.

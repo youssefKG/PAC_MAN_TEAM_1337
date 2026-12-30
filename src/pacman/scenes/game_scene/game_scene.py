@@ -13,16 +13,30 @@ from src.pacman.game_state import GameState, GameStateManager, HIGH_SCORES_PATH
 from src.pacman.validation_models import PlayerScoreModel, PlayerScoreRootModel
 from src.pacman.config_parser import Config
 from src.mazegenerator import MazeGenerator
-from src.pacman.scenes.common import MazeBoard, MazeBoardState, Pacgum, PacgumType, SuperPacgum, PacgumFactory, Pacman, Pinky, Blinky, Direction, Clyde, Inky
+from src.pacman.scenes.common import (
+    MazeBoard,
+    MazeBoardState,
+    Pacgum,
+    PacgumType,
+    SuperPacgum,
+    PacgumFactory,
+    Pacman,
+    Pinky,
+    Blinky,
+    Direction,
+    Clyde,
+    Inky,
+    Timer
+)
+
 from .maze_game import MazeGame, TOTAL_ROWS, TOTAL_COLS
-# from .timer import Timer
 from .game_play_state import GamePlayState
 from .start_overlay import StartOverlay
 from .paused_overlay import PausedOverlay
 from .defeat_overlay import DefeatOverlay
 from .victory_overlay import VictoryOverlay
 from .input_overlay import InputOverlay
-from .time import AnimationTimer
+from .cheat_overlay import CheatOverlay
 from src.pacman.scenes.common.entities import GhostState
 from src.pacman.scenes.common.entities import PacmanState
 
@@ -46,7 +60,6 @@ class GameScene(BaseScene):
         self.__game_state_manager: GameStateManager = game_state_manager
         self.__scene_container: PixelImage = self.__new_scene_container()
 
-        #MazeBoard
         self.__maze_generator: MazeGenerator = MazeGenerator(size=(TOTAL_COLS, TOTAL_ROWS))
         self.__maze_game: MazeGame = MazeGame(
             engine=self._engine,
@@ -66,6 +79,9 @@ class GameScene(BaseScene):
         self.__super_pacgums: list[SuperPacgum] = self.__new_super_pacgums()
         self.__pacgums: list[Pacgum | None] = self.__new_pacgums()
         self.__score: int = 0
+        self.__pacgum_multiplier = 1
+        self.__super_pacgum_multiplier = 1
+        self.__ghost_multiplier = 1
         
         self.__pacman: Pacman = self.__new_pacman()
         self.__blinky: Blinky = self.__new_blinky()
@@ -78,18 +94,19 @@ class GameScene(BaseScene):
             self.__inky,
             self.__clyde,
         )
-        self.__respawn_animation: AnimationTimer = AnimationTimer(
-            engine=self._engine,
-            parent=self.__maze_game.maze_img,
-        )
 
-        #---------------- start panel --------------------------------------- 
+        self.__timer: Timer = Timer(engine=engine, parent=self.__maze_game.maze_img)
         self.__start_overlay: StartOverlay = StartOverlay(engine=self._engine, parent=self.__scene_container)
-        #----------------- pause game -----------------------
         self.__paused_overlay: PausedOverlay = PausedOverlay(engine=self._engine, parent=self.__maze_game.maze_img)
         self.__defeat_overlay: DefeatOverlay = DefeatOverlay(engine=self._engine, parent=self.__maze_game.maze_img)
         self.__victory_overlay: VictoryOverlay = VictoryOverlay(engine=self._engine, parent=self.__maze_game.maze_img)
         self.__input_overlay: InputOverlay = InputOverlay(engine=self._engine, parent=self.__maze_game.maze_img)
+
+        self.__cheat_overlay = CheatOverlay(engine=engine, parent=self.__scene_container)
+        self.__cheat_command = ""
+        self.__permanent_chasing = False
+        self.__previous_state = GamePlayState.RUNNING
+        self.__cheat_started_at = 0.
 
         self.__blink_started_at: float | None = None
         self.__has_submitted_high_score: bool = False
@@ -102,12 +119,11 @@ class GameScene(BaseScene):
         self.__is_updated_start_text: bool = True
 
     
-        self.__pacman_respawn_start_time: float | None = None
+        self.__respawn_remaining: float | None = None
         self.__running_start_time: float | None = None
         self.__respawn_ghost_start_times: dict[Blinky | Pinky | Inky | Clyde, float] = {}
         self.__respawn_inky_start_time: float | None = None
 
-        self.__chasing_start_time: float | None = None
 
     def __new_super_pacgums(self) -> list[SuperPacgum]:
         super_pacgums: list[SuperPacgum] = list()
@@ -168,6 +184,7 @@ class GameScene(BaseScene):
         self.__scene_container.mount()
         self.__maze_game.mount()
         self.__maze_board.mount()
+        self.__maze_board.update_points(self.__score)
         self.__show_super_pacgums()
         self.__show_pacgums()
         self.__pacman.mount()
@@ -186,10 +203,13 @@ class GameScene(BaseScene):
         super().unmount()
         self.__start_overlay.unmount()
         self.__paused_overlay.unmount()
-        self.__respawn_animation.unmount()
+        if self.__respawn_remaining is not None and self.__respawn_remaining > 0:
+            self.__timer.unmount()
+        self.__respawn_remaining = None
         self.__victory_overlay.unmount()
         self.__defeat_overlay.unmount()
         self.__input_overlay.unmount()
+        self.__cheat_overlay.unmount()
         for ghost in self.__moving_ghosts:
             ghost.unmount()
         self.__pacman.unmount()
@@ -206,30 +226,17 @@ class GameScene(BaseScene):
     def update(self) -> None:
         if self.__start_time is None:
             self.__start_time = time.time()
-
         match self.__state:
+            case GamePlayState.CHEAT:
+                return
             case GamePlayState.START:
                 self.__update_in_start_state()
             case GamePlayState.RUNNING:
-                if self.__running_start_time is None:
-                    self.__running_start_time = time.time()
-                if time.time() >= self.__running_start_time + 3:
-                    for ghost in self.__moving_ghosts:
-                        if ghost.state == GhostState.RANDOM:
-                            ghost.change_state(GhostState.NORMAL)
-
+                
                 self.__update_in_running_state()
             case GamePlayState.CHASING:
-                if self.__chasing_start_time is None:
-                    self.__chasing_start_time = time.time()
-                if time.time() >= self.__chasing_start_time + self.CHASING_PER_SECOND:
-                    self.__state = GamePlayState.RUNNING
-                    self.__pacman.change_state(PacmanState.NORMAL)
-                    for ghost in self.__moving_ghosts:
-                        if ghost not in self.__respawn_ghost_start_times:
-                            ghost.change_state(GhostState.NORMAL)
-                    self.__chasing_start_time = None
-                    return
+                if not self.__permanent_chasing and not self.__super_pacgum_active():
+                    self.__enter_running()
                 self.__update_in_running_state()
             case GamePlayState.PACMAN_RESPAWN:
                 self.__update_in_pacman_respawn_state()
@@ -245,31 +252,30 @@ class GameScene(BaseScene):
                 ...
 
     def __update_in_pacman_respawn_state(self) -> None:
-        if self.__pacman_respawn_start_time is None:
-            self.__respawn_animation.mount()
+        if self.__respawn_remaining is None:
+            self.__timer.mount()
+            self.__respawn_remaining = self.RESPAWN_PER_SECOND
             self.__config.player.lives -= 1
 
             for ghost in self.__moving_ghosts:
                 if ghost not in self.__respawn_ghost_start_times:
                     ghost.change_state(GhostState.RANDOM)
             self.__pacman.update()
-            self.__pacman_respawn_start_time = time.time()
-
-        self.__respawn_animation.update()
+        elif self.__respawn_remaining > 0:
+            self.__respawn_remaining -= self._engine.delta_time
+            if self.__respawn_remaining <= 1e-9:
+                self.__respawn_remaining = 0.
+                self.__timer.unmount()
 
         for ghost in self.__moving_ghosts:
             ghost.update()
 
-        if (
-            time.time() >= self.__pacman_respawn_start_time + self.RESPAWN_PER_SECOND
-            and all(
-                not self.__pacman.is_collide(ghost)
-                for ghost in self.__moving_ghosts
-                if ghost not in self.__respawn_ghost_start_times
-            )
+        if self.__respawn_remaining == 0 and all(
+            not self.__pacman.is_collide(ghost)
+            for ghost in self.__moving_ghosts
+            if ghost not in self.__respawn_ghost_start_times
         ):
-            self.__respawn_animation.unmount()
-            self.__pacman_respawn_start_time = None
+            self.__respawn_remaining = None
             self.__running_start_time = None
             self.__state = GamePlayState.RUNNING
             self.__pacman.change_state(PacmanState.NORMAL)
@@ -280,8 +286,7 @@ class GameScene(BaseScene):
     def __update_in_start_state(self) -> None:
         if self.__start_overlay_start_time is None:
             self.__start_overlay_start_time = time.time()
-    
-        
+
         is_odd_time = (time.time() - self.__start_overlay_start_time) % 2
 
         if is_odd_time <= 1. and not self.__is_updated_start_text:
@@ -292,17 +297,32 @@ class GameScene(BaseScene):
             self.__start_overlay.update_text("")
             self.__is_updated_start_text = False
 
+    def __super_pacgum_active(self) -> bool:
+        start = self.__eaten_super_pacgum_start_time
+        return start is not None and time.time() < start + self.CHASING_PER_SECOND
+
+    def __enter_chasing(self) -> None:
+        self.__pacman.change_state(PacmanState.EATEN_SUPER_PACGUM)
+        for ghost in self.__moving_ghosts:
+            if ghost not in self.__respawn_ghost_start_times:
+                ghost.change_state(GhostState.FRIGHTENED)
+        self.__state = GamePlayState.CHASING
+
+    def __enter_running(self) -> None:
+        self.__pacman.change_state(PacmanState.RUNNING)
+        for ghost in self.__moving_ghosts:
+            if ghost not in self.__respawn_ghost_start_times:
+                ghost.change_state(GhostState.NORMAL)
+        self.__eaten_super_pacgum_start_time = None
+        self.__state = GamePlayState.RUNNING
+
     def __check_pacman_collision_with_super_pacgum(self) -> None:
         for idx, super_gum in enumerate(self.__super_pacgums.copy()):
-            # TODO: make the ghost run away from pacman
             if super_gum is not None and self.__pacman.is_collide(super_gum):
                 super_gum.delete()
-                self.__pacman.change_state(PacmanState.EATEN_SUPER_PACGUM)
-                for ghost in self.__moving_ghosts:
-                    if ghost not in self.__respawn_ghost_start_times:
-                        ghost.change_state(GhostState.FRIGHTENED)
-                self.__chasing_start_time = None
-                self.__state = GamePlayState.CHASING
+                self.__add_points(self.__config.score.points_per_super_pacgum * self.__super_pacgum_multiplier)
+                self.__eaten_super_pacgum_start_time = time.time()
+                self.__enter_chasing()
                 del self.__super_pacgums[idx]
 
     def __check_pacman_collision_with_ghosts(self) -> None:
@@ -317,9 +337,10 @@ class GameScene(BaseScene):
                 for ghost in self.__moving_ghosts:
                     if ghost not in self.__respawn_ghost_start_times:
                         ghost.change_state(GhostState.PACMAN_RESPAWN)
-                        self.__maze_board.pop_heart()
+                self.__maze_board.pop_heart()
             elif self.__state == GamePlayState.CHASING:
                 for ghost in collided_ghosts:
+                    self.__add_points(self.__config.score.points_per_ghost * self.__ghost_multiplier)
                     ghost.change_state(GhostState.RESPAWN)
                     _ = self.__respawn_ghost_start_times.setdefault(ghost, time.time())
 
@@ -328,33 +349,10 @@ class GameScene(BaseScene):
                     ghost.change_state(GhostState.RANDOM)
             
             elif self.__state == GamePlayState.PACMAN_RESPAWN:
-                self.__blinky.change_state(GhostState.RANDOM)
+                for ghost in self.__moving_ghosts:
+                    if ghost not in self.__respawn_ghost_start_times:
+                        self.__blinky.change_state(GhostState.RANDOM)
                 
-            # elif self.__state == GamePlayState.CHASING:
-            #     self.__blinky.change_state(GhostState.RESPAWN)
-            #
-
-        # if self.__pacman.is_collide(self.__blinky):
-        #      if self.__pacman.state == PacmanState.EATEN_SUPER_PACGUM:
-        #         #pacman eaten superpacgum collision change state ghost to respawn from start cell
-        #         pass
-        #     else:
-        #         pass
-        #
-        # if self.__pacman.is_collide(self.__inky):
-        #      if self.__pacman.state == PacmanState.EATEN_SUPER_PACGUM:
-        #         #pacman eaten superpacgum collision change state ghost to respawn from start cell
-        #         pass
-        #     else:
-        #         pass
-        #
-        # if self.__pacman.is_collide(self.__clyde):
-        #      if self.__pacman.state == PacmanState.EATEN_SUPER_PACGUM:
-        #         #pacman eaten superpacgum collision change state ghost to respawn from start cell
-        #         pass
-        #     else:
-        #         pass
-        #
     def __update_in_running_state(self) -> None:
         if self.__running_start_time is None:
             self.__running_start_time = time.time()
@@ -392,8 +390,8 @@ class GameScene(BaseScene):
         if self.__start_time:
             is_odd_time = (time.time() - self.__start_time) % 2
         else:
-            is_odd_time = (time.time() - time.time()) % 2
-            ... # not enter to else only for basedpyright
+            is_odd_time = (0) % 2
+            ...
 
         if int(is_odd_time) < 1. and not self.__paused_overlay.is_updated_text:
             self.__paused_overlay.update_text("Press enter to continue...")
@@ -438,7 +436,11 @@ class GameScene(BaseScene):
         if pacgum is not None and self.__pacman.is_collide(pacgum):
             pacgum.delete()
             self.__pacgums[pacgum_idx] = None
-            self.__score += self.__config.score.points_per_pacgum
+            self.__add_points(self.__config.score.points_per_pacgum * self.__pacgum_multiplier)
+
+    def __add_points(self, points: int) -> None:
+        self.__score += points
+        self.__maze_board.update_points(self.__score)
 
     @override
     def render(self) -> None:
@@ -451,8 +453,8 @@ class GameScene(BaseScene):
 
         for ghost in self.__moving_ghosts:
             ghost.render()
-        if self.__state == GamePlayState.PACMAN_RESPAWN:
-            self.__respawn_animation.render()
+        if self.__respawn_remaining is not None and self.__respawn_remaining > 0:
+            self.__timer.render()
 
     def __new_scene_container(self) -> PixelImage:
         window_width, window_height = self._engine.window_dimension
@@ -524,15 +526,79 @@ class GameScene(BaseScene):
             pacman=self.__pacman
         )
 
+    def __open_cheat(self) -> None:
+        if self.__state not in (GamePlayState.RUNNING, GamePlayState.CHASING):
+            return
+        self.__previous_state = self.__state
+        self.__cheat_started_at = time.time()
+        self.__state = GamePlayState.CHEAT
+        self.__cheat_overlay.mount()
+
+    def __close_cheat(self) -> None:
+
+        elapsed = time.time() - self.__cheat_started_at
+        if self.__eaten_super_pacgum_start_time is not None:
+            self.__eaten_super_pacgum_start_time += elapsed
+        for ghost in self.__respawn_ghost_start_times:
+            self.__respawn_ghost_start_times[ghost] += elapsed
+        for ghost in self.__moving_ghosts:
+            if ghost not in self.__respawn_ghost_start_times:
+                self.__respawn_ghost_start_time = None
+
+        self.__cheat_overlay.unmount()
+        self.__state = self.__previous_state
+
+    def __submit_cheat(self) -> None:
+        command = " ".join(self.__cheat_overlay.command.split()).lower()
+        match command:
+            case "/rm ghosts":
+                for ghost in self.__moving_ghosts:
+                    ghost.unmount()
+                self.__moving_ghosts = ()
+                self.__respawn_ghost_start_times.clear()
+            case "/enable chasing":
+                self.__permanent_chasing = True
+                self.__close_cheat()
+                self.__enter_chasing()
+                return
+            case "/disable chasing":
+                self.__permanent_chasing = False
+                self.__close_cheat()
+                if not self.__super_pacgum_active():
+                    self.__enter_running()
+                return
+            case "/pacgum multiplier":
+                self.__pacgum_multiplier = 100
+            case "/superpacgum multiplier":
+                self.__super_pacgum_multiplier = 2
+            case "/ghost multiplier":
+                self.__ghost_multiplier = 100
+            case "/all multiplier":
+                self.__pacgum_multiplier = 2
+                self.__super_pacgum_multiplier = 2
+                self.__ghost_multiplier = 2
+            case "/speed multiplier":
+                self.__pacman.double_speed()
+            case _:
+                self.__cheat_overlay.show_error()
+                return
+        self.__cheat_command = command
+        self.__close_cheat()
+
     def __on_key_pressed(self, pressed_key: Key) -> None:
         match pressed_key:
             case Key.ESC:
-                self.__return_to_menu()
+                if self.__state == GamePlayState.CHEAT:
+                    self.__close_cheat()
+                else:
+                    self.__return_to_menu()
             case _:
                 pass
 
     def __start_game_play(self) -> None:
-        if self.__state == GamePlayState.DEFEAT and self.__is_game_over_waiting_for_enter:
+        if self.__state == GamePlayState.CHEAT:
+            self.__submit_cheat()
+        elif self.__state == GamePlayState.DEFEAT and self.__is_game_over_waiting_for_enter:
             self.__return_to_menu()
         elif self.__state == GamePlayState.START:
             self.__start_overlay.unmount()
@@ -542,13 +608,14 @@ class GameScene(BaseScene):
 
         elif self.__state in (GamePlayState.RUNNING, GamePlayState.CHASING):
             self.__curent_time = time.time() - self.__start_time
+            self.__previous_state = self.__state
             self.__paused_overlay.mount()
        
             self.__state = GamePlayState.PAUSED
 
         elif self.__state == GamePlayState.PAUSED:
             self.__paused_overlay.unmount()
-            self.__state = GamePlayState.RUNNING
+            self.__state = self.__previous_state
         elif self.__state == GamePlayState.INPUT:
             if not self.__save_player_high_score():
                 return
@@ -609,6 +676,7 @@ class GameScene(BaseScene):
 
     def __set_events_to_events_container(self) -> None:
         self._events_container.add_event(key=Key.ESC, callback=lambda: self.__on_key_pressed(Key.ESC))
+        self._events_container.add_event(key=Key.SLASH, callback=self.__open_cheat)
         alphabetic_keys = (
             (Key.A, "A"), (Key.B, "B"), (Key.C, "C"), (Key.D, "D"),
             (Key.E, "E"), (Key.F, "F"), (Key.G, "G"), (Key.H, "H"),
@@ -632,15 +700,20 @@ class GameScene(BaseScene):
             callback=self.__on_backspace_pressed
         )
 
-        # **************************** PACMAN MOVEMENT START ******************************************
-        self._events_container.add_event(key=Key.UP, callback=lambda: self.__pacman.change_direction(Direction.UP))
-        self._events_container.add_event(key=Key.LEFT, callback=lambda: self.__pacman.change_direction(Direction.LEFT))
-        self._events_container.add_event(key=Key.DOWN, callback=lambda: self.__pacman.change_direction(Direction.DOWN))
-        self._events_container.add_event(key=Key.RIGHT, callback=lambda: self.__pacman.change_direction(Direction.RIGHT))
+        self._events_container.add_event(key=Key.UP, callback=lambda: self.__on_arrow_key(Direction.UP))
+        self._events_container.add_event(key=Key.LEFT, callback=lambda: self.__on_arrow_key(Direction.LEFT))
+        self._events_container.add_event(key=Key.DOWN, callback=lambda: self.__on_arrow_key(Direction.DOWN))
+        self._events_container.add_event(key=Key.RIGHT, callback=lambda: self.__on_arrow_key(Direction.RIGHT))
         self._events_container.add_event(key=Key.ENTER, callback=lambda: self.__start_game_play())
-        # **************************** PACMAN MOVEMENT END ******************************************
+
+    def __on_arrow_key(self, direction: Direction) -> None:
+        if self.__state != GamePlayState.CHEAT:
+            self.__pacman.change_direction(direction)
 
     def __on_character_key(self, character: str) -> None:
+        if self.__state == GamePlayState.CHEAT:
+            self.__cheat_overlay.add_character(character)
+            return
         if self.__state == GamePlayState.INPUT:
             if self.__has_submitted_high_score:
                 return
@@ -661,6 +734,9 @@ class GameScene(BaseScene):
             self._engine.close_window()
 
     def __on_backspace_pressed(self) -> None:
+        if self.__state == GamePlayState.CHEAT:
+            self.__cheat_overlay.backspace()
+            return
         if self.__state == GamePlayState.INPUT and not self.__has_submitted_high_score:
             self.__input_overlay.remove_last_name_character()
 

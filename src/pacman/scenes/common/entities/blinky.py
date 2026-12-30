@@ -97,7 +97,6 @@ class Blinky(Ghost):
             ghost_cell.x + self._maze.cell_border_size,
             ghost_cell.y + self._maze.cell_border_size,
         )
-        # Allow for fractional coordinates in the instructions scene.
         at_cell_center = math.dist((ghost_x, ghost_y), cell_center) <= 0.000001
         if at_cell_center:
             ghost_x, ghost_y = cell_center
@@ -107,30 +106,18 @@ class Blinky(Ghost):
 
         return ghost_x, ghost_y, ghost_cell, at_cell_center
 
-    def __get_forward_neighbors(self, ghost_cell: Cell) -> list[Cell]:
-        neighboring_cells = self._get_available_cells(ghost_cell)
-        if len(neighboring_cells) <= 1 or self._direction is None:
-            return neighboring_cells
-
-        return [
-            cell for cell in neighboring_cells
-            if self.__direction_to_cell(cell, ghost_cell) != self._direction
-        ]
-
     def __choose_normal_direction(self, ghost_cell: Cell, pacman_cell: Cell) -> None:
-        neighboring_cells = self.__get_forward_neighbors(ghost_cell)
-        target = min(neighboring_cells, key=lambda cell: self.__distance_between_cells(cell, pacman_cell), default=None)
+        target = self._choose_normal_cell(ghost_cell, pacman_cell)
         self.__set_target_cell(ghost_cell, target)
 
     def __choose_frightened_direction(self, ghost_cell: Cell, pacman_cell: Cell) -> None:
-        # Frightened Blinky can reverse immediately.
         neighboring_cells = self._get_available_cells(ghost_cell)
         target = max(neighboring_cells, key=lambda cell: self.__distance_between_cells(cell, pacman_cell),
                      default=self.__current_cell)
         self.__set_target_cell(ghost_cell, target)
 
     def __choose_random_direction(self, ghost_cell: Cell) -> None:
-        neighboring_cells = self.__get_forward_neighbors(ghost_cell)
+        neighboring_cells = self._get_forward_neighbors(ghost_cell)
         target = random.choice(neighboring_cells) if neighboring_cells else None
         self.__set_target_cell(ghost_cell, target)
 
@@ -210,33 +197,6 @@ class Blinky(Ghost):
                 self._killed_ghost.position.x += step
             case None:
                 ...
-
-   
-    def _get_available_cells(self, cell: Cell) -> list[Cell]:
-        available_cells: list[Cell] = []
-
-        #NORTH
-        if not cell.north and cell.row > 0:
-            north_cell: Cell = self._maze.cells[cell.row - 1][cell.col]
-            available_cells.append(north_cell)
-        
-        #EAST
-        if not cell.east and cell.col < self._maze.total_cols - 1:
-            east_cell: Cell = self._maze.cells[cell.row][cell.col + 1]
-            available_cells.append(east_cell)
-
-        #SOUTH
-        if not cell.south and cell.row < self._maze.total_rows - 1:
-            south_cell: Cell = self._maze.cells[cell.row + 1][cell.col]
-            available_cells.append(south_cell)
-
-        #WEST
-        if not cell.west and cell.col > 0:
-            west_cell: Cell = self._maze.cells[cell.row][cell.col - 1]
-            available_cells.append(west_cell)
-
-        return available_cells
-
 
     def __get_cell_from_position(self, x: float, y: float) -> Cell:
         center_x = x + self._size / 2

@@ -38,6 +38,7 @@ class Pacman(LivingEntity):
         )
         self.__maze = maze
         self.__speed = speed
+        self.__speed_multiplier = 1
         self.__pacman_right: FrameImage = self.__new_pacman("src/assests/frames/pacman.png")
         self.__pacman_down: FrameImage = self.__new_pacman("src/assests/frames/pacman_down.png")
         self.__pacman_left: FrameImage = self.__new_pacman("src/assests/frames/pacman_left.png", reverse=True)
@@ -50,13 +51,18 @@ class Pacman(LivingEntity):
         self.__can_eat_ghosts: bool = False
 
 
+    def double_speed(self) -> None:
+        self.__speed_multiplier = 2
+
     @override
     def update(self) -> None:
-        pacman_x, pacman_y = self.position_on_maze()
-        cell: Cell = self.__get_current_cell(pacman_x, pacman_y)
-        self.__try_change_direction(pacman_x, pacman_y, cell)
-        speed: float = self.__maze.cell_size * .01
-        self.__advance(speed, pacman_x, pacman_y, cell)
+        step = self.__maze.cell_size * .01
+        # Keep the usual turn and wall checks on each step at double speed.
+        for _ in range(self.__speed_multiplier):
+            pacman_x, pacman_y = self.position_on_maze()
+            cell = self.__get_current_cell(pacman_x, pacman_y)
+            self.__try_change_direction(pacman_x, pacman_y, cell)
+            self.__advance(step, pacman_x, pacman_y, cell)
 
     def render(self) -> None:
         self._pacman.render()
