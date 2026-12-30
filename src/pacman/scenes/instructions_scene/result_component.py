@@ -200,7 +200,6 @@ class ResultComponent:
                 status=self.__status
         )
         self.__active_button: ResultButtonType = ResultButtonType.RESTART
-        self.__restart_button.toggle_background()
 
     def __new_container(self) -> Container:
         background: Container = self.__engine.new_image(
@@ -240,6 +239,7 @@ class ResultComponent:
         return self.__status
 
     def mount(self) -> None:
+        self.__restart_button.toggle_background()
         self.__container.mount()
         self.__background.mount()
         self.__restart_button.mount()

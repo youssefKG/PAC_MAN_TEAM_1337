@@ -92,7 +92,6 @@ class Blinky(Ghost):
         ghost_x = self._current_ghost.position.x - self._maze.position.x
         ghost_y = self._current_ghost.position.y - self._maze.position.y
         ghost_cell = self.__get_cell_from_position(ghost_x, ghost_y)
-
         cell_center = (
             ghost_cell.x + self._maze.cell_border_size,
             ghost_cell.y + self._maze.cell_border_size,

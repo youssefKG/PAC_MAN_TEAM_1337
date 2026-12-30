@@ -2,7 +2,7 @@ from typing import override
 import math
 from enum import Enum, auto
 
-from src.core import Engine, FrameImage, ImageType, PixelImage, PngImage, Vector2, Container
+from src.core import Engine, FrameImage, ImageType, PixelImage, PngImage, Vector2
 
 from src.pacman.scenes.common.maze import Cell, Maze
 
@@ -39,6 +39,8 @@ class Pacman(LivingEntity):
         self.__maze = maze
         self.__speed = speed
         self.__speed_multiplier = 1
+        self.__index: int = 0
+
         self.__pacman_right: FrameImage = self.__new_pacman("src/assests/frames/pacman.png")
         self.__pacman_down: FrameImage = self.__new_pacman("src/assests/frames/pacman_down.png")
         self.__pacman_left: FrameImage = self.__new_pacman("src/assests/frames/pacman_left.png", reverse=True)
@@ -85,6 +87,23 @@ class Pacman(LivingEntity):
                 self.__change_pacman_direction(self.__direction)
 
 
+    def __advances_pacmans(self, step: float) -> None:
+        match self.__direction:
+            case Direction.LEFT:
+                for pacman in (self.__pacman_left, self.__pacman_right, self.__pacman_up, self.__pacman_down):
+                    pacman.position.x -= step
+            case Direction.RIGHT:
+                for pacman in (self.__pacman_left, self.__pacman_right, self.__pacman_up, self.__pacman_down):
+                    pacman.position.x += step
+            case Direction.UP:
+                for pacman in (self.__pacman_left, self.__pacman_right, self.__pacman_up, self.__pacman_down):
+                    pacman.position.y -= step
+            case Direction.DOWN:
+                for pacman in (self.__pacman_left, self.__pacman_right, self.__pacman_up, self.__pacman_down):
+                    pacman.position.y += step
+            case _:
+                pass
+
     def __advance( self, step: float, x: int, y: int, cell: Cell) -> None:
         match self.__direction:
             case Direction.UP:
@@ -92,26 +111,25 @@ class Pacman(LivingEntity):
                     north_wall_y = cell.y + self.__maze.cell_border_size
                     distance_to_wall = y - north_wall_y
                     step = min(step, abs(distance_to_wall))
-                self._pacman.position.y -= step
+                self.__advances_pacmans(step)
             case Direction.DOWN:
                 if cell.south or (self.__next_direction and self.__next_direction != Direction.DOWN and not self.__is_wall(cell, self.__next_direction)):
                     south_border_y = cell.y + self.__maze.cell_border_size + self.__maze.cell_content_size
                     distance_to_wall = south_border_y - (y + self._size)
                     step = min(step, abs(distance_to_wall))
-                self._pacman.position.y += step
+                self.__advances_pacmans(step)
             case Direction.LEFT:
                 if cell.west or (self.__next_direction and self.__next_direction != Direction.LEFT and not self.__is_wall(cell, self.__next_direction)):
                     west_wall_x: int = cell.x + self.__maze.cell_border_size
                     distance_to_wall = x - west_wall_x
                     step = min(step, abs(distance_to_wall))
-
-                self._pacman.position.x -= step
+                self.__advances_pacmans(step)
             case Direction.RIGHT:
                 if cell.east or (self.__next_direction and self.__next_direction != Direction.RIGHT and not self.__is_wall(cell, self.__next_direction)):
                     right_border_x = cell.x + self.__maze.cell_border_size + self._size
                     distance_to_wall = right_border_x - (x + self._size)
                     step = min(step, abs(distance_to_wall))
-                self._pacman.position.x += step
+                self.__advances_pacmans(step)
             case None:
                 ...
 
@@ -134,16 +152,30 @@ class Pacman(LivingEntity):
 
 
     def __new_pacman(self, path: str, reverse: bool = False) -> FrameImage:
-        return self._engine.new_image(
-            image_type=ImageType.FRAME_IMAGE,
-            width=self._size,
-            height=self._size,
-            path=path,
-            time_per_frame=0.15,
-            position=self._position,
-            frames=8,
-            reverse=reverse,
-        ).set_parent(self._parent).create()
+        if self.__index == 0:
+            return self._engine.new_image(
+                image_type=ImageType.FRAME_IMAGE,
+                width=self._size,
+                height=self._size,
+                path=path,
+                time_per_frame=0.15,
+                position=self._position,
+                frames=8,
+                reverse=reverse,
+            ).set_parent(self._parent).create()
+        else:
+            temp_pacman: FrameImage = self._engine.new_image(
+                image_type=ImageType.FRAME_IMAGE,
+                width=self._size,
+                height=self._size,
+                path=path,
+                time_per_frame=0.15,
+                position=self._position,
+                frames=8,
+                reverse=reverse,
+            ).set_parent(self._parent).create()
+            temp_pacman.position = self.__pacman_right.position
+            return temp_pacman
 
     def __change_pacman_direction(self, direction: Direction) -> None:
         target: FrameImage
