@@ -68,7 +68,7 @@ class Inky(Ghost):
             case GhostState.NORMAL:
                 self._switch_ghost_image(self._ghost)
                 if at_cell_center:
-                    self.__choose_normal_direction(ghost_cell, self.__get_pacman_cell(self._pacman))
+                    self.__choose_random_direction(ghost_cell)
             case GhostState.FRIGHTENED:
                 self._switch_ghost_image(self._killed_ghost)
                 if at_cell_center:
@@ -121,6 +121,10 @@ class Inky(Ghost):
 
     def __choose_random_direction(self, ghost_cell: Cell) -> None:
         neighboring_cells = self._get_forward_neighbors(ghost_cell)
+        print([(cell.row, cell.col) for cell in neighboring_cells])
+        random.shuffle(neighboring_cells)
+        print([(cell.row, cell.col) for cell in neighboring_cells])
+
         target = random.choice(neighboring_cells) if neighboring_cells else None
         self.__set_target_cell(ghost_cell, target)
 

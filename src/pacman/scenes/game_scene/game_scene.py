@@ -232,11 +232,14 @@ class GameScene(BaseScene):
             case GamePlayState.START:
                 self.__update_in_start_state()
             case GamePlayState.RUNNING:
-                
+                if self.__permanent_chasing and self.__super_pacgum_active():
+                    self.__enter_chasing()
+                    return
                 self.__update_in_running_state()
             case GamePlayState.CHASING:
                 if not self.__permanent_chasing and not self.__super_pacgum_active():
                     self.__enter_running()
+                    return
                 self.__update_in_running_state()
             case GamePlayState.PACMAN_RESPAWN:
                 self.__update_in_pacman_respawn_state()
@@ -535,15 +538,12 @@ class GameScene(BaseScene):
         self.__cheat_overlay.mount()
 
     def __close_cheat(self) -> None:
-
         elapsed = time.time() - self.__cheat_started_at
         if self.__eaten_super_pacgum_start_time is not None:
             self.__eaten_super_pacgum_start_time += elapsed
+
         for ghost in self.__respawn_ghost_start_times:
             self.__respawn_ghost_start_times[ghost] += elapsed
-        for ghost in self.__moving_ghosts:
-            if ghost not in self.__respawn_ghost_start_times:
-                self.__respawn_ghost_start_time = None
 
         self.__cheat_overlay.unmount()
         self.__state = self.__previous_state
@@ -583,7 +583,6 @@ class GameScene(BaseScene):
                 self.__cheat_overlay.show_error()
                 return
         self.__cheat_command = command
-        self.__close_cheat()
 
     def __on_key_pressed(self, pressed_key: Key) -> None:
         match pressed_key:
@@ -610,7 +609,6 @@ class GameScene(BaseScene):
             self.__curent_time = time.time() - self.__start_time
             self.__previous_state = self.__state
             self.__paused_overlay.mount()
-       
             self.__state = GamePlayState.PAUSED
 
         elif self.__state == GamePlayState.PAUSED:
@@ -622,7 +620,7 @@ class GameScene(BaseScene):
             self.__return_to_menu()
 
     def __return_to_menu(self) -> None:
-        """Reset gameplay before handing control back to the menu."""
+        """Reset gameplay before handling control back to the menu."""
         self.unmount()
         engine = self._engine
         game_state_manager = self.__game_state_manager

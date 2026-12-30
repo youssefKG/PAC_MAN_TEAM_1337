@@ -68,7 +68,7 @@ class Clyde(Ghost):
             case GhostState.NORMAL:
                 self._switch_ghost_image(self._ghost)
                 if at_cell_center:
-                    self.__choose_normal_direction(ghost_cell, self.__get_pacman_cell(self._pacman))
+                    self.__choose_random_direction(ghost_cell)
             case GhostState.FRIGHTENED:
                 self._switch_ghost_image(self._killed_ghost)
                 if at_cell_center:
