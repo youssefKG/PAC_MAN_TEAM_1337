@@ -1,3 +1,4 @@
+from typing import override
 from enum import Enum
 from src.core import PixelImage, RgbColors
 
@@ -145,6 +146,8 @@ class Cell:
     def is_42_cell(self) -> bool:
         return self.__is_cell_42
 
-    def __str__(self) -> None:
-        print(self.__col, self.__row)
+    @override
+    def __str__(self) -> str:
+        return f"{self.__col}, {self.__row}"
+
 

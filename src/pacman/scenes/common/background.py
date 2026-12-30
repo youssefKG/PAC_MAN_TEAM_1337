@@ -1,7 +1,7 @@
 from src.core import Engine, ImageType, PngImage, Vector2, RgbColors
 import random
 
-TOTAL_SPIRITS = 20
+TOTAL_SPIRITS = 30
 TOTAL_CLAUDS = 30
 CLAUD_STEP = .15
 
