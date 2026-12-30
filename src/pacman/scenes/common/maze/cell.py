@@ -150,4 +150,5 @@ class Cell:
     def __str__(self) -> str:
         return f"{self.__col}, {self.__row}"
 
-
+    def is_equal(self, cell: "Cell") -> bool:
+        return self.__col == cell.col and self.__row == cell.row

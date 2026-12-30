@@ -16,5 +16,5 @@ __all__ = [
     "GridImage",
     "PngImage",
     "BaseImage",
-    "Container"
+    "Container",
 ]

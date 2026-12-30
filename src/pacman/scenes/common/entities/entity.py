@@ -25,9 +25,9 @@ class Entity(ABC):
         ...
 
     def is_collide(self, entity: 'Entity') -> bool:
-        x: int = int(self.position().x)
-        y: int = int(self.position().y)
-        entity_x, entity_y = int(entity.position().x), int(entity.position().y)
+        x: float = self.position().x
+        y: float = self.position().y
+        entity_x, entity_y = entity.position().x, entity.position().y
         if math.dist((x, y), (entity_x, entity_y)) < self._size / 2:
             return True
         return False

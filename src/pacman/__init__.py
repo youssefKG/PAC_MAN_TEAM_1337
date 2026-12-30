@@ -20,6 +20,7 @@ class Pacman:
            title="PACMAN",
            monitor_size=True,
         )
+
         self.__game_state_manager: GameStateManager = GameStateManager()
         self.__scene_manager: SceneManager = SceneManager(
             engine=self.__engine,
@@ -27,8 +28,9 @@ class Pacman:
             config=config
         )
 
-
     def run(self) -> None:
         self.__engine.game_loop(update=self.__scene_manager.update, render=self.__scene_manager.render)
 
+
 __all__ = ["Pacman"]
+

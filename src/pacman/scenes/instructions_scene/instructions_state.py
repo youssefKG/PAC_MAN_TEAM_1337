@@ -27,7 +27,7 @@ class TutorialState(Enum):
 @dataclass(frozen=False, slots=True)
 class InstructionsState:
     eaten_gums_counter: int = 0
-    tutorial_step: TutorialStep = TutorialStep.GAME_PLAY
+    tutorial_step: TutorialStep = TutorialStep.MOVEMENT
     tutorial_state: TutorialState = TutorialState.INACTIVE
     pressed_keys: list[tuple[Key, Key]] = field(default_factory= list)
     is_maze_generated: bool = False

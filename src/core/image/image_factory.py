@@ -12,15 +12,17 @@ _DEFAULT_IMAGE_WIDTH = 100
 
 _DEFAULT_IMAGE_HEIGHT = 100
 
+
 class ImageFactory:
     def __init__(self, renderer: RendererType) -> None:
         self.__renderer: RendererType = renderer
 
-    def __call__(self,
-            image_type: ImageType=ImageType.PIXEL_IMAGE,
-            width: int | float=_DEFAULT_IMAGE_WIDTH,
+    def __call__(
+            self,
+            image_type: ImageType = ImageType.PIXEL_IMAGE,
+            width: int | float = _DEFAULT_IMAGE_WIDTH,
             height: int | float = _DEFAULT_IMAGE_HEIGHT,
-            frames: int=1,
+            frames: int = 1,
             path: str = "",
             time_per_frame: float = 0.,
             row: int = 1,
@@ -29,9 +31,8 @@ class ImageFactory:
             total_rows: int = 1,
             position: tuple[int | float, int | float] | None = None,
             reverse: bool = False,
-            z_index: int | None=None
        ) -> FrameImage | GridImage | PngImage | PixelImage | Container:
-        match image_type: 
+        match image_type:
             case ImageType.FRAME_IMAGE:
                 return FrameImage(
                         renderer=self.__renderer,
@@ -43,7 +44,6 @@ class ImageFactory:
                         time_per_frame=time_per_frame,
                         position=position,
                         reverse=reverse,
-                        z_index=z_index
                     )
             case ImageType.PIXEL_IMAGE:
                 return PixelImage(
@@ -52,7 +52,6 @@ class ImageFactory:
                         height=height,
                         image_type=image_type,
                         position=position,
-                        z_index=z_index
                     )
             case ImageType.GRID_IMAGE:
                 return GridImage(
@@ -66,7 +65,6 @@ class ImageFactory:
                         total_cols=total_cols,
                         path=path,
                         position=position,
-                        z_index=z_index
                     )
             case ImageType.PNG_IMAGE:
                 return PngImage(
@@ -76,7 +74,6 @@ class ImageFactory:
                         image_type=image_type,
                         path=path,
                         position=position,
-                        z_index=z_index
                     )
             case ImageType.CONTAINER:
                 return Container(
@@ -85,5 +82,4 @@ class ImageFactory:
                         height=height,
                         image_type=image_type,
                         position=position,
-                        z_index=z_index
                     )

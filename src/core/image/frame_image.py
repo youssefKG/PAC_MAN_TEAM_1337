@@ -7,17 +7,17 @@ from src.mlx.libmlx import (
     image_to_window,
     hide_image,
     display_image,
-    set_instance_depth,
-    delete_image
+    delete_image,
 )
 import time
 from .base import BaseImage, ImageType
+
 
 @final
 class FrameImage(BaseImage):
     def __init__(
         self,
-        /, 
+        /,
         *,
         renderer: RendererType,
         width: int | float,
@@ -26,9 +26,8 @@ class FrameImage(BaseImage):
         path: str,
         time_per_frame: float,
         position: tuple[int | float, int | float] | None,
-        frames:  int = 1,
-        reverse: bool=False,
-        z_index: int | None=None
+        frames: int = 1,
+        reverse: bool = False,
     ) -> None:
         super().__init__(
             renderer=renderer,
@@ -36,18 +35,16 @@ class FrameImage(BaseImage):
             height=height,
             image_type=image_type,
             position=position,
-            z_index=z_index
         )
         self._path: str = path
         self.__total_frames: int = frames
         self.__frames_image: list[Image]
         self.__start_time: float = time.time()
-        self.__last_update: float = 0.
+        self.__last_update: float = 0.0
         self.__current_frame_idx: int = 0
         self.__time_per_frame: float = time_per_frame
         self.__has_been_on_screen: bool = False
         self.__reverse: bool = reverse
-
 
     @override
     def create(self) -> Self:
@@ -56,7 +53,7 @@ class FrameImage(BaseImage):
             path=self._path,
             frames=self.__total_frames,
             width=self._width,
-            height=self._height
+            height=self._height,
         )
         if self.__reverse:
             self.__frames_image.reverse()
@@ -66,7 +63,7 @@ class FrameImage(BaseImage):
                 self._renderer,
                 frame_image,
                 int(self._position.y),
-                int(self._position.x)
+                int(self._position.x),
             )
         return self
 
@@ -82,7 +79,6 @@ class FrameImage(BaseImage):
     def unmount(self) -> None:
         hide_image(self.__frames_image[self.__current_frame_idx])
 
-
     @property
     def __get_current_image(self) -> Image:
         return self.__frames_image[self.__current_frame_idx]
@@ -94,12 +90,22 @@ class FrameImage(BaseImage):
         self.__start_time = current_time
         if self.__last_update >= self.__time_per_frame:
             hide_image(self.__frames_image[self.__current_frame_idx])
-            display_image(self.__frames_image[(self.__current_frame_idx + 1) % self.__total_frames])
-            self.__current_frame_idx = (self.__current_frame_idx + 1) % self.__total_frames
-            self.__last_update = 0.
+            display_image(
+                self.__frames_image[
+                    (self.__current_frame_idx + 1) % self.__total_frames
+                ]
+            )
+            self.__current_frame_idx = (
+                self.__current_frame_idx + 1
+            ) % self.__total_frames
+            self.__last_update = 0.0
         self.__last_update += elapsed_time
-        self.__frames_image[self.__current_frame_idx].contents.instances[0].x = int(self._position.x)
-        self.__frames_image[self.__current_frame_idx].contents.instances[0].y = int(self._position.y)
+        self.__frames_image[self.__current_frame_idx].contents.instances[
+            0
+        ].x = int(self._position.x)
+        self.__frames_image[self.__current_frame_idx].contents.instances[
+            0
+        ].y = int(self._position.y)
 
     @override
     def delete(self) -> None:

@@ -24,8 +24,15 @@ class SceneManager:
             engine=self.__engine,
             game_state_manager=self.__game_state_manager
         )
-        self.__menu_scene: MenuScene = MenuScene(self.__engine, self.__game_state_manager)
-        self.__game_scene: GameScene = GameScene(self.__engine, self.__game_state_manager, config)
+        self.__menu_scene: MenuScene = MenuScene(
+            self.__engine,
+            self.__game_state_manager
+        )
+        self.__game_scene: GameScene = GameScene(
+            self.__engine,
+            self.__game_state_manager,
+            config
+        )
         self.__insructions_scene: InstructionsScene = InstructionsScene(
             engine=self.__engine,
             game_state_manager=self.__game_state_manager
@@ -56,12 +63,10 @@ class SceneManager:
                 self.__high_scores_scene.render()
             case GameState.INSTRUCTIONS:
                 self.__insructions_scene.render()
-                ...
             case GameState.QUIT:
                 self.__engine.close_window()
             case GameState.PLAY:
                 self.__game_scene.render()
-                ...
 
     def __update_scene(self, scene: BaseScene) -> None:
         if not scene.is_visible:

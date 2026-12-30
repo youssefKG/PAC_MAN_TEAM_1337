@@ -28,3 +28,8 @@ python3 example.py
 
 # Example Output
 ![Example Output](../../docs/assets/python.png)
+
+(x1, y1) (x2, y2)
+
+
+distance = racine((x1 - x2)**2 + (y2 - y1)**2)
