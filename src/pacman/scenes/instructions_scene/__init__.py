@@ -86,6 +86,7 @@ class InstructionsScene(BaseScene):
 
     @override
     def update(self) -> None:
+        self.__instructions_maze.update()
         if self.__state.tutorial_state == TutorialState.INACTIVE:
             return
         match self.__state.tutorial_step:
@@ -154,7 +155,8 @@ class InstructionsScene(BaseScene):
                 delta_time = self._engine.delta_time
                 if self.__state.respawn_time_counter + delta_time <= self.__state.time_to_respawn:
                     self.__state.respawn_time_counter += delta_time
-                    self.__blinky.update()
+                    if not self.__instructions_maze.is_shaking():
+                        self.__blinky.update()
                 else:
                     self.__state.respawn_time_counter = .0
                     x, y = self.__col_row_to_x_y_on_maze(PACMAN_START_COL, PACMAN_START_ROW)
@@ -226,7 +228,7 @@ class InstructionsScene(BaseScene):
                         self.__pacman.render()
                     case _:
                         ...
-        print(self.__state.eaten_gums_counter, self.__state.total_pacgums)
+        self.__instructions_maze.render()
         # ********************************** UPDATE END ***********************************
 
     @override
@@ -438,6 +440,7 @@ class InstructionsScene(BaseScene):
                     self.__state.consumed_hearts += 1
                     if self.__state.consumed_hearts < self.__state.total_hearts:
                         self.__state.tutorial_step = TutorialStep.PLAYER_RESPAWN
+                        self.__instructions_maze.shake()
                     else:
                         self.__state.tutorial_step = TutorialStep.DEFEAT
                     self.__maze_board.pop_heart()

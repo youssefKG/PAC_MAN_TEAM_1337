@@ -231,19 +231,64 @@ class _PacgumCapsule:
         self.__pacgums_background: PixelImage = self.__new_score_background()
         self.__total_pacgums_part: Container = self.__new_total_pacgums_part()
         self.__eaten_pacgums_part: Container = self.__new_eaten_pacgums_part()
+        self.__banner_wrapper: GridImage = self.__new_banner()
+        self.__text_container: PixelImage = self.__new_text_container()
+        
 
+    def __new_banner(self) -> GridImage:
+        return self.__engine.new_image(
+                image_type=ImageType.GRID_IMAGE,
+                width=.6,
+                height=.8,
+                col=1,
+                row=1,
+                total_cols=5,
+                total_rows=4,
+                path="src/assests/menu/green_menu.png",
+                position=(.5, -.76)
+            ).set_parent(self.__container).center_x().create()
+    
+    def __new_text_container(self) -> PixelImage:
+        text: str = "PACGUMS"
+        text_container: PixelImage = self.__engine.new_image(
+                image_type=ImageType.PIXEL_IMAGE,
+                width=.8,
+                height=.8,
+                position=(.5, .5),
+        ).set_parent(self.__banner_wrapper).to_center().create()
+        text_container.set_background_color(RgbColors.GREEN)
+        text_container.add_text(
+            text=self.__engine.new_text(
+                text="PACGUMS",
+                color=RgbColors.WHITE,
+                font_size=int(text_container.height) * .4,
+                lettere_spacing=0
+            ).to_center(),
+            position=(.5, .5)
+        )
+        return text_container
 
     def mount(self) -> None:
-        self.__container.mount()
-        self.__pacgums_background.mount()
-        self.__total_pacgums_part.mount()
-        self.__eaten_pacgums_part.mount()
+        for component in (
+            self.__container,
+            self.__pacgums_background,
+            self.__eaten_pacgums_part,
+            self.__total_pacgums_part,
+            self.__banner_wrapper,
+            self.__text_container
+        ):
+            component.mount()
 
     def unmount(self) -> None:
-        self.__container.unmount()
-        self.__pacgums_background.unmount()
-        self.__total_pacgums_part.unmount()
-        self.__eaten_pacgums_part.unmount()
+        for component in (
+            self.__container,
+            self.__pacgums_background,
+            self.__eaten_pacgums_part,
+            self.__total_pacgums_part,
+            self.__banner_wrapper,
+            self.__container
+        ):
+            component.unmount()
 
     def __new_eaten_pacgums_part(self) -> Container:
         eaten_pacgums_part: Container = self.__engine.new_image(
