@@ -1,0 +1,1989 @@
+66ebec9 | 2026-12-31 | youssef taoussi | make the maze shake when the ghost collide with pacman
+ :w                                                 | 448 ---------------------
+ src/pacman/scenes/common/maze/maze.py              |  15 +
+ src/pacman/scenes/common/maze/maze_board.py        |  61 ++-
+ src/pacman/scenes/instructions_scene/__init__.py   |   7 +-
+ .../scenes/instructions_scene/instructions_maze.py |  25 +-
+ 5 files changed, 96 insertions(+), 460 deletions(-)
+
+3fdc47a | 2026-12-31 | youssef taoussi | fix pacgums
+ :w                                                 | 448 +++++++++++++++++++++
+ src/pacman/scenes/instructions_scene/__init__.py   | 130 ++++--
+ .../scenes/instructions_scene/instructions_maze.py |  30 +-
+ .../instructions_scene/instructions_state.py       |  18 +-
+ src/pacman/scenes/instructions_scene/my_blinky.py  |   7 +-
+ src/pacman/scenes/instructions_scene/todo.py       |  24 +-
+ 6 files changed, 583 insertions(+), 74 deletions(-)
+
+6af7303 | 2026-12-30 | youssef taoussi | remove my_blinky from common
+ src/README.md                                      |   7 +-
+ src/core/engine/__init__.py                        | 247 +++++-----
+ src/core/event/__init__.py                         |  80 ++--
+ src/core/image/__init__.py                         |   2 +-
+ src/core/image/base.py                             |  87 ++--
+ src/core/image/container_image.py                  |  26 +-
+ src/core/image/frame_image.py                      |  40 +-
+ src/core/image/grid_image.py                       |   9 +-
+ src/core/image/image_factory.py                    |  18 +-
+ src/core/image/pixel_image.py                      |  42 +-
+ src/core/image/png_image.py                        |  24 +-
+ src/mlx/libmlx.py                                  | 526 ++++++++++++---------
+ src/pacman/__init__.py                             |   4 +-
+ src/pacman/scenes/common/entities/entity.py        |   6 +-
+ src/pacman/scenes/common/entities/pacgum.py        |  10 +-
+ src/pacman/scenes/common/entities/pacman.py        | 120 ++---
+ src/pacman/scenes/common/maze/cell.py              |   3 +-
+ src/pacman/scenes/instructions_scene/__init__.py   |  12 +-
+ .../scenes/instructions_scene/instructions_maze.py |   8 +-
+ .../instructions_scene/instructions_state.py       |   2 +-
+ .../entities => instructions_scene}/my_blinky.py   | 160 ++++---
+ src/pacman/scenes/scene_manager/__init__.py        |  13 +-
+ 22 files changed, 797 insertions(+), 649 deletions(-)
+
+f20a0b5 | 2026-12-30 | youssef taoussi | trying fixing the bug
+ src/pacman/scenes/common/background.py             |   2 +-
+ src/pacman/scenes/common/entities/my_blinky.py     | 102 ++++++++++-----------
+ src/pacman/scenes/common/entities/pacman.py        |  37 ++++++--
+ src/pacman/scenes/common/maze/cell.py              |   7 +-
+ .../scenes/instructions_scene/instructions_maze.py |   4 +-
+ 5 files changed, 85 insertions(+), 67 deletions(-)
+
+57669ed | 2026-12-30 | youssef taoussi | fix bugs in my blinky
+ src/pacman/scenes/common/entities/my_blinky.py     | 76 +++++++++++++++++-----
+ src/pacman/scenes/common/entities/pacman.py        | 34 +++++++---
+ src/pacman/scenes/common/maze/cell.py              |  3 +
+ src/pacman/scenes/instructions_scene/__init__.py   | 14 ++--
+ .../instructions_scene/instructions_state.py       |  4 +-
+ .../scenes/instructions_scene/result_component.py  |  2 +-
+ 6 files changed, 95 insertions(+), 38 deletions(-)
+
+448d5dc | 2026-12-29 | youssef taoussi | working on my blinky ghost
+ src/__main__.py                                    |   1 -
+ src/pacman/scenes/common/entities/blinky.py        |   2 -
+ src/pacman/scenes/common/entities/my_blinky.py     | 251 +++++++--------------
+ src/pacman/scenes/common/maze/cell.py              |  13 +-
+ src/pacman/scenes/common/maze/maze.py              |  38 +---
+ src/pacman/scenes/common/maze/maze_board.py        |   3 -
+ src/pacman/scenes/game_scene/maze_game.py          |   4 +-
+ .../scenes/instructions_scene/instructions_maze.py |   4 +-
+ 8 files changed, 102 insertions(+), 214 deletions(-)
+
+8c28858 | 2026-12-29 | youssef taoussi | add the ghost but need some polishing
+ :w                                                 | 65 ----------------------
+ src/pacman/scenes/instructions_scene/__init__.py   | 14 +++--
+ .../instructions_scene/instructions_state.py       |  2 +-
+ 3 files changed, 10 insertions(+), 71 deletions(-)
+
+f6953d9 | 2026-12-29 | hicham-darw | update blinky for instructions_scene
+ src/pacman/scenes/common/entities/blinky.py | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+7e522fa | 2026-12-29 | hicham-darw | update mounting and unmount and remove display and hide each object mount and unmout itself updated version
+ high_scores.json                                |  40 +--
+ src/pacman/scenes/common/entities/blinky.py     |  13 +-
+ src/pacman/scenes/common/entities/clyde.py      |   5 +-
+ src/pacman/scenes/common/entities/ghost.py      |  60 +----
+ src/pacman/scenes/common/entities/inky.py       |   5 +-
+ src/pacman/scenes/common/entities/pinky.py      |  10 +-
+ src/pacman/scenes/game_scene/defeat_overlay.py  | 324 +++++++++---------------
+ src/pacman/scenes/game_scene/game_scene.py      | 192 +++++++-------
+ src/pacman/scenes/game_scene/input_overlay.py   |  45 ++--
+ src/pacman/scenes/game_scene/maze_game.py       |  12 +-
+ src/pacman/scenes/game_scene/paused_overlay.py  |  24 +-
+ src/pacman/scenes/game_scene/start_overlay.py   |  15 +-
+ src/pacman/scenes/game_scene/time.py            |  78 +++---
+ src/pacman/scenes/game_scene/victory_overlay.py | 271 ++++++++------------
+ src/pacman/scenes/scene_manager/__init__.py     |   6 +-
+ 15 files changed, 466 insertions(+), 634 deletions(-)
+
+d12a5c8 | 2026-12-28 | hicham-darw | Merge branch 'container' of github.com:youssefKG/PAC_MAN_TEAM_1337 into game_scene
+9e7d999 | 2026-12-28 | youssef taoussi | WIP on container: 66eff7e add clauds and remove them
+dc6e74e | 2026-12-28 | youssef taoussi | index on container: 66eff7e add clauds and remove them
+c66da78 | 2026-12-28 | youssef taoussi | reduce the memory usage from 400MB to 247MB
+ :w                                                 | 191 ++++++---------------
+ src/core/engine/__init__.py                        |   2 +-
+ src/mlx/libmlx.py                                  |   1 +
+ src/pacman/__init__.py                             |   2 -
+ src/pacman/scenes/common/background.py             |  70 ++++----
+ src/pacman/scenes/common/components/timer.py       |   8 +-
+ src/pacman/scenes/common/entities/blinky.py        |   2 +-
+ src/pacman/scenes/common/entities/pacman.py        |  43 +----
+ src/pacman/scenes/common/maze/maze.py              |   2 +-
+ src/pacman/scenes/high_scores_scene/__init__.py    |  25 ++-
+ .../scenes/high_scores_scene/leader_board_table.py |  11 +-
+ .../players_leaderboard_table_header.py            |   3 +
+ src/pacman/scenes/instructions_scene/__init__.py   |   4 +-
+ .../scenes/instructions_scene/instructions_maze.py |   1 -
+ src/pacman/scenes/menu_scene/menu.py               |  12 ++
+ src/pacman/scenes/menu_scene/menu_scene.py         |  34 ++--
+ 16 files changed, 155 insertions(+), 256 deletions(-)
+
+210ce73 | 2026-12-28 | hicham-darw | merge with instructions_scene
+66eff7e | 2026-12-28 | youssef taoussi | add clauds and remove them
+ :w                                                 | 152 +++++++++++++++++++++
+ src/assests/Clouds_01.png                          | Bin 0 -> 4611 bytes
+ src/assests/Clouds_02.png                          | Bin 0 -> 3086 bytes
+ src/assests/Clouds_03.png                          | Bin 0 -> 2195 bytes
+ src/assests/Clouds_04.png                          | Bin 0 -> 1510 bytes
+ src/assests/Clouds_05.png                          | Bin 0 -> 4046 bytes
+ src/assests/Clouds_06.png                          | Bin 0 -> 2973 bytes
+ src/assests/Clouds_07.png                          | Bin 0 -> 2207 bytes
+ src/assests/Clouds_08.png                          | Bin 0 -> 1479 bytes
+ src/assests/backgrounds/Shadow.png                 | Bin 0 -> 995 bytes
+ src/assests/backgrounds/Water Background color.png | Bin 0 -> 222 bytes
+ src/assests/frames/Dust_02.png                     | Bin 0 -> 4814 bytes
+ src/assests/frames/dust.png                        | Bin 0 -> 2244 bytes
+ src/assests/frames/water_foam.png                  | Bin 0 -> 10835 bytes
+ src/assests/frames/water_splash.png                | Bin 0 -> 7852 bytes
+ src/core/engine/__init__.py                        |   2 +-
+ src/pacman/scenes/common/background.py             |  95 ++++++++++---
+ src/pacman/scenes/common/entities/blinky.py        |   2 +-
+ src/pacman/scenes/common/entities/pacman.py        |  40 ++++++
+ src/pacman/scenes/instructions_scene/__init__.py   |  42 +++---
+ .../scenes/instructions_scene/instructions_maze.py |   4 +-
+ .../instructions_scene/instructions_state.py       |   2 +-
+ src/pacman/scenes/settings_scene/__init__.py       |  17 ---
+ 23 files changed, 293 insertions(+), 63 deletions(-)
+
+b447917 | 2026-12-27 | hicham-darw | add ghost and pacman
+f1b1d11 | 2026-12-27 | hicham-darw | add overlays of game and some changes  ghosts and time
+ high_scores.json                                   |  18 +-
+ src/pacman/scenes/common/entities/blinky.py        | 142 +++----
+ src/pacman/scenes/common/entities/clyde.py         |  78 ++--
+ src/pacman/scenes/common/entities/inky.py          |  70 ++--
+ src/pacman/scenes/common/entities/pinky.py         | 407 ++++++++++-----------
+ .../{lose_panel.py => defeat_overlay.py}           |   2 +-
+ ...ontainer_panel.py => game_container_overlay.py} |  12 +-
+ src/pacman/scenes/game_scene/game_scene.py         | 201 +++++-----
+ .../{input_panel.py => input_overlay.py}           |   2 +-
+ .../{pause_panel.py => paused_overlay.py}          |   2 +-
+ .../{start_panel.py => start_overlay.py}           |   2 +-
+ src/pacman/scenes/game_scene/time.py               |  72 ++++
+ src/pacman/scenes/game_scene/timer.py              |  71 ----
+ .../{win_panel.py => victory_overlay.py}           |   2 +-
+ 14 files changed, 521 insertions(+), 560 deletions(-)
+
+f93d494 | 2026-12-27 | youssef taoussi | fix the result component mounting
+ src/core/image/container_image.py                  |  5 ++
+ src/pacman/__init__.py                             |  2 +-
+ src/pacman/scenes/common/entities/my_blinky.py     | 63 ++++++++++++++++------
+ src/pacman/scenes/instructions_scene/__init__.py   |  6 ++-
+ src/pacman/scenes/instructions_scene/guide.py      |  3 --
+ .../scenes/instructions_scene/instructions_maze.py |  5 +-
+ .../instructions_scene/instructions_state.py       |  2 +-
+ .../scenes/instructions_scene/result_component.py  | 52 +++++++++++++-----
+ 8 files changed, 101 insertions(+), 37 deletions(-)
+
+04f41e7 | 2026-12-27 | youssef taoussi | working on custom blinky
+ src/pacman/scenes/common/entities/my_blinky.py | 201 +++++++++++++++++++++++++
+ 1 file changed, 201 insertions(+)
+
+8a2475d | 2026-12-27 | youssef taoussi | working on result component
+ src/mlx/libmlx.py                                  |  1 -
+ src/pacman/scenes/common/background.py             |  4 ++-
+ src/pacman/scenes/instructions_scene/__init__.py   |  4 ++-
+ .../scenes/instructions_scene/instructions_maze.py |  4 +--
+ .../scenes/instructions_scene/result_component.py  | 39 ++++++++++++++++------
+ 5 files changed, 37 insertions(+), 15 deletions(-)
+
+1395d8f | 2026-12-26 | youssef taoussi | reduce the memory usage from 283mb to 229mb with container image
+ src/core/image/base.py            | 25 +++++++------------------
+ src/core/image/container_image.py |  5 +++++
+ src/core/image/frame_image.py     | 22 ++++++++++------------
+ src/core/image/grid_image.py      |  2 +-
+ src/core/image/image_factory.py   |  2 --
+ src/core/image/pixel_image.py     |  2 +-
+ src/core/image/png_image.py       |  2 +-
+ 7 files changed, 25 insertions(+), 35 deletions(-)
+
+003dd39 | 2026-12-26 | youssef taoussi | keey merging new approach in instructions scene
+ src/assests/frames/inky.png                        | Bin 615 -> 616 bytes
+ src/core/engine/__init__.py                        |  15 +++-
+ src/core/image/base.py                             |   6 +-
+ src/core/image/container_image.py                  |   2 +
+ src/core/image/frame_image.py                      |  13 ++--
+ src/core/image/grid_image.py                       |   2 +
+ src/core/image/image_factory.py                    |  12 ++-
+ src/core/image/pixel_image.py                      |   4 +
+ src/core/image/png_image.py                        |   4 +-
+ src/mlx/libmlx.py                                  |   6 ++
+ src/pacman/scenes/common/entities/pacgum.py        |  40 ++++------
+ src/pacman/scenes/common/entities/pacman.py        |   8 ++
+ src/pacman/scenes/common/maze/maze.py              |   2 +
+ src/pacman/scenes/common/maze/maze_board.py        |  79 +++++++++++++++----
+ src/pacman/scenes/game_scene/game_scene.py         |   6 --
+ src/pacman/scenes/instructions_scene/__init__.py   |  85 ++++++++++++---------
+ src/pacman/scenes/instructions_scene/guide.py      |  16 ++--
+ .../scenes/instructions_scene/instructions_maze.py |   6 +-
+ .../instructions_scene/instructions_state.py       |   2 +-
+ .../scenes/instructions_scene/result_component.py  |   3 +-
+ src/pacman/scenes/scene_manager/__init__.py        |  13 ++--
+ 21 files changed, 204 insertions(+), 120 deletions(-)
+
+8c4441c | 2026-12-26 | youssef taoussi | Move from image tree mounting to individual image mounting for better control and clarity over what appears on screen.
+ src/core/__init__.py                               |  5 +-
+ src/core/engine/__init__.py                        | 45 +++++--------
+ src/core/image/__init__.py                         |  2 +
+ src/core/image/base.py                             | 49 +++-----------
+ src/core/image/container_image.py                  | 47 +++++++++++++
+ src/core/image/frame_image.py                      | 36 +++-------
+ src/core/image/grid_image.py                       |  9 +--
+ src/core/image/image_factory.py                    | 77 ++++++++++++----------
+ src/core/image/pixel_image.py                      |  2 -
+ src/core/image/png_image.py                        | 28 +++-----
+ src/pacman/scenes/common/background.py             |  1 +
+ src/pacman/scenes/common/components/timer.py       | 11 ++--
+ src/pacman/scenes/common/maze/maze.py              | 16 ++++-
+ src/pacman/scenes/common/maze/maze_board.py        |  9 ++-
+ src/pacman/scenes/high_scores_scene/__init__.py    | 12 ++--
+ .../scenes/high_scores_scene/leader_board_table.py | 43 +++++++++---
+ .../scenes/high_scores_scene/player_score_row.py   | 26 +++++---
+ .../players_leaderboard_table_header.py            |  7 ++
+ .../scenes/instructions_scene/instructions_maze.py | 15 ++++-
+ src/pacman/scenes/menu_scene/menu.py               | 63 +++++++++++++-----
+ src/pacman/scenes/menu_scene/menu_scene.py         | 19 +++---
+ src/pacman/scenes/scene_manager/__init__.py        | 22 ++++---
+ 22 files changed, 308 insertions(+), 236 deletions(-)
+
+a747996 | 2026-12-26 | youssef taoussi | get ghost last updated(ghost state) and looking for bug that cause the guide why he does not display initial text
+ src/core/image/frame_image.py                      |  4 +-
+ src/pacman/scenes/common/__init__.py               |  6 +-
+ src/pacman/scenes/common/entities/__init__.py      |  2 -
+ src/pacman/scenes/common/entities/blinky.py        |  3 -
+ src/pacman/scenes/instructions_scene/__init__.py   | 89 ++++++++++++++--------
+ src/pacman/scenes/instructions_scene/guide.py      | 12 +--
+ .../scenes/instructions_scene/instructions_maze.py |  4 +-
+ .../instructions_scene/instructions_state.py       |  6 +-
+ 8 files changed, 73 insertions(+), 53 deletions(-)
+
+622e412 | 2026-12-25 | youssef taoussi | Merge branch 'game_scene' into instructions_scene
+6643196 | 2026-12-25 | youssef taoussi | move the timer from the instructions scene to the common and remove the score in maze board to eaten gums
+ src/core/engine/__init__.py                        |   2 +-
+ src/pacman/scenes/common/__init__.py               |   5 +-
+ src/pacman/scenes/common/components/__init__.py    |   3 +
+ .../components}/timer.py                           |   0
+ src/pacman/scenes/common/entities/pacman.py        |   7 -
+ src/pacman/scenes/common/maze/maze_board.py        | 156 +++++++++++---------
+ src/pacman/scenes/instructions_scene/__init__.py   | 162 ++++++++++-----------
+ src/pacman/scenes/instructions_scene/guide.py      |  21 +--
+ .../scenes/instructions_scene/instructions_maze.py |   4 +-
+ .../instructions_scene/instructions_state.py       |   6 +-
+ .../scenes/instructions_scene/result_component.py  |   6 +-
+ src/pacman/scenes/instructions_scene/test.py       |  50 -------
+ src/pacman/scenes/scene_manager/__init__.py        |   6 +-
+ 13 files changed, 197 insertions(+), 231 deletions(-)
+
+cb48efd | 2026-12-25 | hicham-darw | add pacman with his own state and change it out of his class
+ high_scores.json                            |  8 ++++----
+ src/pacman/scenes/common/entities/ghost.py  |  8 ++++++++
+ src/pacman/scenes/common/entities/pacman.py | 16 ++++++++++++++++
+ 3 files changed, 28 insertions(+), 4 deletions(-)
+
+71c0e8c | 2026-12-25 | hicham-darw | add pacman.py
+ src/pacman/scenes/common/entities/pacman.py | 184 ++++++++++++++++++++++++++++
+ 1 file changed, 184 insertions(+)
+
+e6482da | 2026-12-25 | hicham-darw | ghosts working well NOW CLyde and inky mouve randomly in Normal and blinky use blinky and change his state <<for target pacman in instructions>>
+ high_scores.json                            |  28 +++----
+ src/pacman/scenes/common/entities/blinky.py |  25 ++++--
+ src/pacman/scenes/common/entities/clyde.py  | 118 ++++++++++++++++++++++------
+ src/pacman/scenes/common/entities/ghost.py  |   1 +
+ src/pacman/scenes/common/entities/inky.py   | 118 ++++++++++++++++++++++------
+ src/pacman/scenes/game_scene/game_scene.py  |  95 +++++++++++++++-------
+ 6 files changed, 284 insertions(+), 101 deletions(-)
+
+9f4bfa5 | 2026-12-24 | youssef taoussi | Merge branch 'instructions_scene' of github.com:youssefKG/PAC_MAN_TEAM_1337 into instructions_scene
+27bb606 | 2026-12-24 | youssef taoussi | polishing the code and working on updating leaderboard
+ :W                                                 | 402 ---------------------
+ :w                                                 | 396 --------------------
+ Makefile                                           |  44 +++
+ src/assests/BigCoinTransparent.png                 | Bin 349 -> 0 bytes
+ src/assests/badges/badges.png                      | Bin 40998 -> 0 bytes
+ src/assests/frames/coin.png                        | Bin 924 -> 0 bytes
+ src/assests/frames/pacman_down.png                 | Bin 0 -> 591 bytes
+ src/assests/frames/slime.png                       | Bin 981 -> 0 bytes
+ src/assests/heart.png                              | Bin 1017 -> 0 bytes
+ src/core/engine/__init__.py                        |   7 +-
+ src/pacman/scenes/common/entities/pacman.py        |  23 +-
+ src/pacman/scenes/high_scores_scene/__init__.py    |  11 +-
+ .../scenes/high_scores_scene/leader_board_table.py |  85 +++--
+ .../scenes/high_scores_scene/player_score_row.py   |   6 +-
+ src/pacman/scenes/instructions_scene/__init__.py   |   3 +-
+ .../scenes/instructions_scene/instructions_maze.py |   4 +-
+ src/pacman/scenes/scene_manager/__init__.py        |   8 +-
+ 17 files changed, 126 insertions(+), 863 deletions(-)
+
+0e5984e | 2026-12-24 | youssef taoussi | polishing the code and working on updating leaderboard
+ :W                                                 | 402 ---------------------
+ :w                                                 | 396 --------------------
+ Makefile                                           |  44 +++
+ src/assests/BigCoinTransparent.png                 | Bin 349 -> 0 bytes
+ src/assests/badges/badges.png                      | Bin 40998 -> 0 bytes
+ src/assests/frames/coin.png                        | Bin 924 -> 0 bytes
+ src/assests/frames/pacman_down.png                 | Bin 0 -> 591 bytes
+ src/assests/frames/slime.png                       | Bin 981 -> 0 bytes
+ src/assests/heart.png                              | Bin 1017 -> 0 bytes
+ src/core/engine/__init__.py                        |   7 +-
+ src/pacman/scenes/common/entities/pacman.py        |  23 +-
+ src/pacman/scenes/high_scores_scene/__init__.py    |  11 +-
+ .../scenes/high_scores_scene/leader_board_table.py |  85 +++--
+ .../scenes/high_scores_scene/player_score_row.py   |   6 +-
+ src/pacman/scenes/instructions_scene/__init__.py   |   3 +-
+ .../scenes/instructions_scene/instructions_maze.py |   4 +-
+ 16 files changed, 123 insertions(+), 858 deletions(-)
+
+2857037 | 2026-12-24 | youssef taoussi | add time in maze board and working in super pacgum logic
+ :W                                                 | 402 +++++++++++++++++++++
+ src/pacman/scenes/common/maze/maze_board.py        |  25 +-
+ src/pacman/scenes/instructions_scene/__init__.py   |  50 +--
+ .../scenes/instructions_scene/instructions_maze.py |   4 +-
+ .../instructions_scene/instructions_state.py       |   3 +-
+ 5 files changed, 452 insertions(+), 32 deletions(-)
+
+f336de5 | 2026-12-24 | hicham-darw | fix respawn and frightened and NORMAL mouvement for ghost still paused
+ src/pacman/scenes/common/entities/blinky.py | 45 +++++++----------------------
+ src/pacman/scenes/game_scene/game_scene.py  | 20 +++++++------
+ 2 files changed, 22 insertions(+), 43 deletions(-)
+
+8bbd008 | 2026-12-24 | hicham-darw | add state for game blinky and pacman working well
+ src/pacman/scenes/common/entities/blinky.py     |  60 +++------
+ src/pacman/scenes/game_scene/game_play_state.py |  12 +-
+ src/pacman/scenes/game_scene/game_scene.py      | 156 ++++++++++++++++--------
+ src/pacman/scenes/game_scene/maze_game.py       |   4 +-
+ 4 files changed, 135 insertions(+), 97 deletions(-)
+
+9835bff | 2026-12-24 | youssef taoussi | working on the time in maze board' git add
+ :w                                                 | 396 +++++++++++++++++++++
+ src/core/engine/__init__.py                        |   1 -
+ src/pacman/scenes/common/maze/maze_board.py        |  15 +-
+ src/pacman/scenes/instructions_scene/__init__.py   |  39 +-
+ src/pacman/scenes/instructions_scene/guide.py      |   9 +-
+ .../scenes/instructions_scene/instructions_maze.py |   4 +-
+ .../instructions_scene/instructions_state.py       |   4 +-
+ .../scenes/instructions_scene/result_component.py  |  16 +-
+ src/pacman/scenes/instructions_scene/test.py       |  50 +++
+ 9 files changed, 501 insertions(+), 33 deletions(-)
+
+6d61dc1 | 2026-12-23 | hicham-darw | working on ghost state and pacman state for game_scene
+ .gitignore                                  |   3 +
+ src/pacman/scenes/common/entities/blinky.py | 166 ++++++++++++++---------
+ src/pacman/scenes/common/entities/ghost.py  |   8 +-
+ src/pacman/scenes/common/entities/pacman.py | 201 ----------------------------
+ src/pacman/scenes/game_scene/game_scene.py  |  71 +++-------
+ 5 files changed, 132 insertions(+), 317 deletions(-)
+
+e331363 | 2026-12-23 | youssef taoussi | add the reset to the instructions scene
+ src/core/engine/__init__.py                        |   1 +
+ src/pacman/scenes/common/entities/blinky.py        |   3 +
+ src/pacman/scenes/common/entities/pacgum.py        |  14 +++
+ src/pacman/scenes/common/entities/pacman.py        |  14 ++-
+ src/pacman/scenes/common/maze/maze_board.py        |  15 +--
+ src/pacman/scenes/instructions_scene/__init__.py   | 131 +++++++++------------
+ src/pacman/scenes/instructions_scene/guide.py      |  10 +-
+ .../instructions_scene/instructions_state.py       |   4 +-
+ .../scenes/instructions_scene/result_component.py  |  12 +-
+ 9 files changed, 104 insertions(+), 100 deletions(-)
+
+2d7c0e9 | 2026-12-23 | hicham-darw | add GhostState and Pacman State working ont it for prevent conflict in part pacman don't pull this version only for switching devices :)
+ src/pacman/scenes/common/entities/__init__.py |   9 +-
+ src/pacman/scenes/common/entities/ghost.py    |  19 +++-
+ src/pacman/scenes/common/entities/pacman.py   |  17 ++++
+ src/pacman/scenes/game_scene/game_scene.py    | 141 ++++++++++++++++++++++++--
+ 4 files changed, 174 insertions(+), 12 deletions(-)
+
+af78b90 | 2026-12-22 | youssef taoussi | add the result component but not plished yet
+ changes/maze.py                                    | 219 ---------------------
+ playground/HINT.md                                 |  18 --
+ playground/scene_graph.py                          |  36 ----
+ .../dialogue/{dialogue.png => dialogue_green.png}  | Bin
+ src/assests/dialogue/dialogue_red.png              | Bin 0 -> 8949 bytes
+ .../{dialogue_old.png => dialogue_white.png}       | Bin
+ src/assests/frames/pacman_up.png                   | Bin 0 -> 615 bytes
+ src/core/image/base.py                             |  17 --
+ src/core/rgb_colors/__init__.py                    |   2 +-
+ src/pacman/__init__.py                             |   2 +-
+ src/pacman/scenes/common/background.py             |   2 +-
+ src/pacman/scenes/common/entities/pacman.py        |   9 +-
+ src/pacman/scenes/instructions_scene/__init__.py   |  90 ++++-----
+ src/pacman/scenes/instructions_scene/guide.py      |   6 +-
+ .../instructions_scene/instructions_state.py       |   7 +-
+ .../scenes/instructions_scene/result_component.py  | 136 ++++++++-----
+ src/pacman/scenes/instructions_scene/todo.py       |   8 +-
+ 17 files changed, 152 insertions(+), 400 deletions(-)
+
+2d5ce96 | 2026-12-22 | hicham-darw | add panels for input lose win in logic game not builded yet but build states compenent for each state worked well '
+ high_scores.json                                   | 108 ++++------
+ src/core/engine/__init__.py                        |   6 +
+ src/core/event/__init__.py                         |  20 ++
+ src/pacman/scenes/common/entities/blinky.py        |  20 +-
+ src/pacman/scenes/game_scene/game_play_state.py    |   2 +
+ src/pacman/scenes/game_scene/game_scene.py         | 200 +++++++++++++++---
+ src/pacman/scenes/game_scene/input_panel.py        | 162 +++++++++++++++
+ src/pacman/scenes/game_scene/lose_panel.py         | 225 +++++++++++++++++++++
+ src/pacman/scenes/game_scene/maze_game.py          |   4 +-
+ src/pacman/scenes/game_scene/win_panel.py          | 194 ++++++++++++++++++
+ .../scenes/high_scores_scene/leader_board_table.py |   2 +-
+ src/pacman/validation_models/__init__.py           |   5 +-
+ 12 files changed, 842 insertions(+), 106 deletions(-)
+
+86cddd3 | 2026-12-21 | youssef taoussi | still work on vicotry component
+ :w                                                 |  411 --
+ src/core/text/characteres_bit_map.txt              | 3992 --------------------
+ src/pacman/scenes/common/background.py             |    2 +-
+ src/pacman/scenes/instructions_scene/__init__.py   |   14 +-
+ .../scenes/instructions_scene/result_component.py  |  105 +-
+ src/pacman/scenes/scene_manager/__init__.py        |    7 +-
+ 6 files changed, 96 insertions(+), 4435 deletions(-)
+
+2bc5fe1 | 2026-12-21 | youssef taoussi | add ghost and still some broblem in it need to be fix
+ :w                                               |  411 +++
+ src/core/text/characteres_bit_map.txt            | 3992 ++++++++++++++++++++++
+ src/pacman/__init__.py                           |    1 -
+ src/pacman/scenes/instructions_scene/__init__.py |   61 +-
+ 4 files changed, 4425 insertions(+), 40 deletions(-)
+
+baf3a05 | 2026-12-21 | hicham-darw | fix ghosts and moves correctly now pinky follow shortest path also with surrounding cells can get out from neighbors cells blinky follow shortest path as well fix issue if pacman eaten ghost in bwteen two cell  can work by this version now!
+ src/pacman/scenes/common/entities/blinky.py     | 122 +++++-------------
+ src/pacman/scenes/common/entities/pinky.py      | 163 +++++++++++++++---------
+ src/pacman/scenes/game_scene/game_play_state.py |   1 +
+ src/pacman/scenes/game_scene/game_scene.py      |   8 +-
+ src/pacman/scenes/game_scene/maze_game.py       |   4 +-
+ 5 files changed, 142 insertions(+), 156 deletions(-)
+
+4750b43 | 2026-12-20 | hicham-darw | fix blinky with clean mouvement a small issue
+5618553 | 2026-12-20 | hicham-darw | fix some issues in blinky ghost not finished yet
+ src/pacman/__init__.py                      |   9 +-
+ src/pacman/config_parser/models/__init__.py |   7 -
+ src/pacman/scenes/common/entities/blinky.py | 235 ++++++++++++++++------------
+ src/pacman/scenes/common/entities/pacman.py |   6 +
+ 4 files changed, 143 insertions(+), 114 deletions(-)
+
+0983280 | 2026-12-20 | hicham-darw | add config to gamescene for dynamic input from user
+ config.json                                 | 34 ++++++++++
+ src/pacman/__init__.py                      | 11 +++-
+ src/pacman/config_parser/ConfigModel.py     | 67 --------------------
+ src/pacman/config_parser/ConfigParser.py    | 62 ------------------
+ src/pacman/config_parser/FSMParser.py       | 12 ----
+ src/pacman/config_parser/__init__.py        |  5 ++
+ src/pacman/config_parser/config.json        |  3 -
+ src/pacman/config_parser/config_parser.py   | 12 ++--
+ src/pacman/config_parser/file.txt           |  0
+ src/pacman/config_parser/models/__init__.py | 11 +---
+ src/pacman/scenes/common/entities/blinky.py | 13 +++-
+ src/pacman/scenes/game_scene/game_scene.py  | 98 ++++++++++++-----------------
+ src/pacman/scenes/game_scene/maze_game.py   |  4 +-
+ src/pacman/scenes/game_scene/pause_panel.py | 21 ++-----
+ src/pacman/scenes/game_scene/start_panel.py | 17 ++---
+ src/pacman/scenes/scene_manager/__init__.py |  8 ++-
+ 16 files changed, 129 insertions(+), 249 deletions(-)
+
+bc637f1 | 2026-12-20 | youssef taoussi | work on result buttons
+ src/assests/dialogue/dialogue.png                  | Bin 5802 -> 8949 bytes
+ src/assests/dialogue/dialogue_2.png                | Bin 0 -> 212369 bytes
+ src/assests/dialogue/dialogue_old.png              | Bin 0 -> 5802 bytes
+ src/pacman/scenes/instructions_scene/__init__.py   | 170 +++++++++++----------
+ src/pacman/scenes/instructions_scene/guide.py      |  42 +++--
+ .../instructions_scene/instructions_state.py       |   2 +-
+ .../scenes/instructions_scene/result_component.py  | 125 +++++++++++++++
+ .../scenes/instructions_scene/victory_component.py |  56 -------
+ src/pacman/scenes/menu_scene/menu.py               |   2 +-
+ 9 files changed, 233 insertions(+), 164 deletions(-)
+
+0b49dfe | 2026-12-20 | hicham-darw | `Merge branch 'instructions_scene' of github.com:youssefKG/PAC_MAN_TEAM_1337 into game_scene
+4bb38aa | 2026-12-19 | hicham-darw | add as finished start panel and pause panel working well with GamePlayState and add enter hook to pause or play the game
+ src/pacman/scenes/common/entities/blinky.py      |   9 +-
+ src/pacman/scenes/game_scene/game_scene.py       | 173 +++++++++--------------
+ src/pacman/scenes/game_scene/maze_game.py        |   4 +-
+ src/pacman/scenes/game_scene/pause_panel.py      |  78 ++++++++++
+ src/pacman/scenes/game_scene/start_panel.py      | 103 ++++++++++----
+ src/pacman/scenes/instructions_scene/__init__.py |   2 +-
+ 6 files changed, 225 insertions(+), 144 deletions(-)
+
+7cab718 | 2026-12-19 | youssef taoussi | Merge branch 'game_scene' of github.com:youssefKG/PAC_MAN_TEAM_1337 into instructions_scene
+80ee6a8 | 2026-12-19 | youssef taoussi | work on victory component
+ src/assests/Coin.png                               | Bin 322 -> 0 bytes
+ src/assests/CoinTransparent.png                    | Bin 309 -> 0 bytes
+ src/assests/codex_images/blinky.png                | Bin 386 -> 0 bytes
+ src/assests/codex_images/blinky_8frames.png        | Bin 328 -> 0 bytes
+ src/assests/codex_images/clyde.png                 | Bin 381 -> 0 bytes
+ src/assests/codex_images/clyde_8frames.png         | Bin 333 -> 0 bytes
+ src/assests/codex_images/inky_8frames.png          | Bin 324 -> 0 bytes
+ src/assests/codex_images/pacman_8frames.png        | Bin 269 -> 0 bytes
+ src/assests/codex_images/pinky_8frames.png         | Bin 329 -> 0 bytes
+ src/assests/container_panel.png                    | Bin 459776 -> 0 bytes
+ src/assests/counter_wrapper.png                    | Bin 216075 -> 0 bytes
+ src/assests/{ => frames}/BigCoin.png               | Bin
+ src/assests/frames/fire_work.png                   | Bin 0 -> 287766 bytes
+ src/assests/gold.png                               | Bin 3897 -> 0 bytes
+ src/assests/grid/badges.png                        | Bin 0 -> 40998 bytes
+ src/assests/grid/green_menu.png                    | Bin 0 -> 43545 bytes
+ src/assests/light_gum.png                          | Bin 322 -> 0 bytes
+ src/assests/normal_gum.png                         | Bin 309 -> 0 bytes
+ src/assests/sample1.png                            | Bin 607336 -> 0 bytes
+ src/assests/sample2.png                            | Bin 649002 -> 0 bytes
+ src/assests/sandclock_V_1_1/1.png                  | Bin 6108 -> 0 bytes
+ src/assests/sandclock_V_1_1/2.png                  | Bin 6104 -> 0 bytes
+ src/assests/sandclock_V_1_1/3.png                  | Bin 6136 -> 0 bytes
+ src/assests/sandclock_V_1_1/4.png                  | Bin 6089 -> 0 bytes
+ src/assests/sandclock_V_1_1/5.png                  | Bin 6064 -> 0 bytes
+ src/core/image/frame_image.py                      |   5 ++
+ src/pacman/scenes/common/background.py             |   2 +-
+ src/pacman/scenes/common/entities/pacgum.py        |   2 +-
+ src/pacman/scenes/common/entities/pacman.py        |   2 +-
+ src/pacman/scenes/instructions_scene/__init__.py   |  70 +++++++++++++++++----
+ src/pacman/scenes/instructions_scene/guide.py      |   3 -
+ .../instructions_scene/instructions_state.py       |   3 +-
+ src/pacman/scenes/instructions_scene/timer.py      |  44 +++++++++++++
+ src/pacman/scenes/instructions_scene/todo.py       |   2 +-
+ .../scenes/instructions_scene/victory_component.py |  56 +++++++++++++++++
+ src/pacman/scenes/scene_manager/__init__.py        |   2 -
+ 36 files changed, 169 insertions(+), 22 deletions(-)
+
+c16cb6a | 2026-12-19 | hicham-darw | add enter button for game scene pause and start work finely
+ src/assests/start_button1.jpg               | Bin 0 -> 21542 bytes
+ src/assests/start_button1.png               | Bin 0 -> 212369 bytes
+ src/assests/start_wrapper.png               | Bin 0 -> 81246 bytes
+ src/pacman/scenes/common/entities/blinky.py | 106 ++++++++++++---
+ src/pacman/scenes/common/entities/clyde.py  |  11 +-
+ src/pacman/scenes/common/entities/ghost.py  |  21 ++-
+ src/pacman/scenes/common/entities/inky.py   |  11 +-
+ src/pacman/scenes/common/entities/pinky.py  |  23 ++--
+ src/pacman/scenes/game_scene/game_scene.py  | 204 ++++++++++++++++++++++------
+ src/pacman/scenes/game_scene/start_panel.py |  27 ++++
+ 10 files changed, 316 insertions(+), 87 deletions(-)
+
+fb92eba | 2026-12-19 | youssef taoussi | Merge branch 'game_scene' into instructions_scene
+623a047 | 2026-12-19 | youssef taoussi | .
+32c4e0a | 2026-12-18 | youssef taoussi | working on tutorial step in instructions state
+ src/core/engine/__init__.py                        |  10 +-
+ src/core/image/base.py                             |   2 +-
+ src/core/image/frame_image.py                      |   7 ++
+ src/pacman/scenes/common/entities/__init__.py      |   4 -
+ src/pacman/scenes/common/entities/coin.py          |  42 --------
+ src/pacman/scenes/common/entities/heart.py         |  43 --------
+ src/pacman/scenes/common/entities/pacgum.py        |  13 +++
+ src/pacman/scenes/common/entities/pacman.py        |   9 ++
+ src/pacman/scenes/common/entities/super_pacgum.py  |  36 -------
+ src/pacman/scenes/common/maze/maze_board.py        |   7 +-
+ src/pacman/scenes/instructions_scene/__init__.py   | 113 ++++++++++++++++-----
+ src/pacman/scenes/instructions_scene/guide.py      |  30 +++---
+ .../instructions_scene/instructions_state.py       |  10 +-
+ src/pacman/scenes/instructions_scene/todo.py       |  12 +++
+ 14 files changed, 162 insertions(+), 176 deletions(-)
+
+9c113a2 | 2026-12-18 | youssef taoussi | working on tutorial step in instructions state
+ src/core/engine/__init__.py                        |  10 +-
+ src/core/image/base.py                             |   2 +-
+ src/core/image/frame_image.py                      |   7 ++
+ src/pacman/scenes/common/entities/__init__.py      |   4 -
+ src/pacman/scenes/common/entities/coin.py          |  42 --------
+ src/pacman/scenes/common/entities/heart.py         |  43 --------
+ src/pacman/scenes/common/entities/pacgum.py        |  13 +++
+ src/pacman/scenes/common/entities/pacman.py        |   9 ++
+ src/pacman/scenes/common/entities/super_pacgum.py  |  36 -------
+ src/pacman/scenes/common/maze/maze_board.py        |   7 +-
+ src/pacman/scenes/instructions_scene/__init__.py   | 114 ++++++++++++++++-----
+ src/pacman/scenes/instructions_scene/guide.py      |  30 +++---
+ .../instructions_scene/instructions_state.py       |  10 +-
+ src/pacman/scenes/instructions_scene/todo.py       |  12 +++
+ 14 files changed, 163 insertions(+), 176 deletions(-)
+
+4e36889 | 2026-12-18 | hicham-darw | Merge branch 'instructions_scene' of github.com:youssefKG/PAC_MAN_TEAM_1337 into game_scene
+ff54f3d | 2026-12-18 | hicham-darw | fixed ghost mouvement in maze game everything well
+ src/pacman/scenes/common/__init__.py        |   8 +-
+ src/pacman/scenes/common/entities/blinky.py | 181 +++++++++--------
+ src/pacman/scenes/common/entities/clyde.py  | 163 ++++++++++------
+ src/pacman/scenes/common/entities/inky.py   | 166 +++++++++++-----
+ src/pacman/scenes/common/entities/pinky.py  | 293 ++++++++++++++++++----------
+ src/pacman/scenes/game_scene/game_scene.py  | 127 +++++-------
+ src/pacman/scenes/game_scene/maze_game.py   |   4 +-
+ 7 files changed, 572 insertions(+), 370 deletions(-)
+
+bcd52ff | 2026-12-18 | youssef taoussi | working on super pacgums and waiting for hicham to complete ghost
+ src/assests/{gum.png => frames/super_pacgum.png}   | Bin
+ src/core/image/pixel_image.py                      |   1 -
+ src/pacman/scenes/common/entities/pacgum.py        |  10 +-
+ src/pacman/scenes/common/maze/maze.py              |  52 +++----
+ src/pacman/scenes/instructions_scene/__init__.py   | 164 ++++++++++-----------
+ .../scenes/instructions_scene/instructions_maze.py |   4 +-
+ .../instructions_scene/instructions_state.py       |   7 +-
+ 7 files changed, 114 insertions(+), 124 deletions(-)
+
+8099774 | 2026-12-17 | hicham-darw | fixx path for ghost blinky move with some issues should fix them
+ src/pacman/scenes/common/entities/blinky.py | 155 +++++++++-------------------
+ src/pacman/scenes/common/entities/ghost.py  |   8 --
+ src/pacman/scenes/game_scene/game_scene.py  |  25 +++--
+ src/pacman/scenes/game_scene/maze_game.py   |   4 +-
+ 4 files changed, 61 insertions(+), 131 deletions(-)
+
+8652261 | 2026-12-17 | hicham-darw | Merge branch 'instructions_scene' of github.com:youssefKG/PAC_MAN_TEAM_1337
+ada46da | 2026-12-17 | youssef taoussi | working on pacgums
+ src/core/__init__.py                               |   3 +-
+ src/pacman/scenes/common/__init__.py               |  14 +-
+ src/pacman/scenes/common/background.py             |   2 +-
+ src/pacman/scenes/common/entities/__init__.py      |   8 +-
+ src/pacman/scenes/common/entities/entity.py        |  10 +-
+ src/pacman/scenes/common/entities/pacgum.py        | 150 ++++++++++++++++++++-
+ src/pacman/scenes/common/entities/pacman.py        |  29 ++--
+ src/pacman/scenes/common/maze/maze.py              |   1 -
+ .../players_leaderboard_table_header.py            |   1 -
+ src/pacman/scenes/instructions_scene/__init__.py   |  86 +++++++-----
+ src/pacman/scenes/instructions_scene/guide.py      |  22 ++-
+ .../instructions_scene/instructions_state.py       |  17 +--
+ 12 files changed, 265 insertions(+), 78 deletions(-)
+
+838f1b3 | 2026-12-17 | hicham-darw | blinky work with shortest path but still issues is running shortest path more times
+ src/pacman/scenes/common/entities/blinky.py | 97 +++++++++++++++++++----------
+ src/pacman/scenes/common/entities/pinky.py  |  2 +-
+ src/pacman/scenes/game_scene/game_scene.py  |  2 +-
+ 3 files changed, 65 insertions(+), 36 deletions(-)
+
+e9cd726 | 2026-12-16 | youssef taoussi | fix the conflict in game_scene
+c99fdde | 2026-12-16 | youssef taoussi | merge with game scene to get last update of ghosts
+ src/core/engine/__init__.py                                | 1 -
+ src/core/image/frame_image.py                              | 5 ++---
+ src/pacman/scenes/common/entities/pacman.py                | 2 +-
+ src/pacman/scenes/game_scene/game_scene.py                 | 2 --
+ src/pacman/scenes/instructions_scene/__init__.py           | 3 ++-
+ src/pacman/scenes/instructions_scene/instructions_maze.py  | 6 +++---
+ src/pacman/scenes/instructions_scene/instructions_state.py | 1 -
+ 7 files changed, 8 insertions(+), 12 deletions(-)
+
+ddb9400 | 2026-12-16 | hicham-darw | fix moving blinky in maze with new game looop of youssefKG blinky moved now
+ src/pacman/scenes/common/__init__.py            |   4 +-
+ src/pacman/scenes/common/entities/blinky.py     | 131 ++++++++++--
+ src/pacman/scenes/common/entities/ghost.py      |   4 +-
+ src/pacman/scenes/game_scene/game_play_state.py |  18 ++
+ src/pacman/scenes/game_scene/game_scene.py      | 264 ++++++++++++++----------
+ src/pacman/scenes/game_scene/maze_game.py       | 208 ++++++-------------
+ src/pacman/scenes/scene_manager/__init__.py     |  10 +-
+ 7 files changed, 365 insertions(+), 274 deletions(-)
+
+5c64aa7 | 2026-12-15 | hicham-darw | Merge branch 'instructions_scene' of github.com:youssefKG/PAC_MAN_TEAM_1337 into game_scene
+e8b4716 | 2026-12-15 | youssef taoussi | fix the pacman movement and game engine for new game loop that is good for handling collision
+ src/core/engine/__init__.py                        |  24 +++-
+ src/core/image/base.py                             |  36 +++--
+ src/core/image/frame_image.py                      |  31 +++--
+ src/pacman/__init__.py                             |  11 +-
+ src/pacman/game_state/__init__.py                  |   2 -
+ src/pacman/scenes/base.py                          |  10 +-
+ src/pacman/scenes/common/background.py             |  15 ++-
+ src/pacman/scenes/common/entities/living_entity.py |   2 +-
+ src/pacman/scenes/common/entities/pacman.py        |  28 ++--
+ src/pacman/scenes/common/maze/maze_board.py        |  45 ++++---
+ src/pacman/scenes/high_scores_scene/__init__.py    |   6 +-
+ src/pacman/scenes/instructions_scene/__init__.py   | 148 +++++++--------------
+ src/pacman/scenes/instructions_scene/guide.py      |   8 +-
+ .../scenes/instructions_scene/instructions_maze.py |   8 +-
+ .../instructions_scene/instructions_state.py       |   5 +
+ src/pacman/scenes/menu_scene/menu.py               |  10 +-
+ src/pacman/scenes/menu_scene/menu_scene.py         |  16 ++-
+ src/pacman/scenes/scene_manager/__init__.py        |  41 ++++--
+ 18 files changed, 218 insertions(+), 228 deletions(-)
+
+ccf6e17 | 2026-12-15 | hicham-darw | blinky and pinky work well with shortest path and pinky target future cell pacman waiting latest version youssefKG
+ src/pacman/scenes/common/entities/blinky.py | 72 ++++++++++++++++++-----------
+ src/pacman/scenes/common/entities/clyde.py  |  6 ++-
+ src/pacman/scenes/common/entities/ghost.py  |  4 ++
+ src/pacman/scenes/common/entities/inky.py   |  6 ++-
+ src/pacman/scenes/common/entities/pinky.py  | 53 +++++++++++++++------
+ src/pacman/scenes/game_scene/game_scene.py  | 29 ++++++------
+ 6 files changed, 111 insertions(+), 59 deletions(-)
+
+a96b25a | 2026-12-14 | hicham-darw | add start and stop function for ghost continue in game_scene
+ src/pacman/scenes/common/entities/pinky.py |  6 +++++
+ src/pacman/scenes/game_scene/game_scene.py | 36 ++++++++++++++++++++----------
+ src/pacman/scenes/game_scene/timer.py      |  1 +
+ 3 files changed, 31 insertions(+), 12 deletions(-)
+
+2c49354 | 2026-12-14 | youssef taoussi | trying to fix movement
+ src/pacman/scenes/common/entities/pacman.py        | 83 +++++++++-------------
+ src/pacman/scenes/common/maze/maze_board.py        | 12 ++--
+ src/pacman/scenes/instructions_scene/__init__.py   | 47 +++++++-----
+ .../scenes/instructions_scene/instructions_maze.py |  8 +--
+ 4 files changed, 71 insertions(+), 79 deletions(-)
+
+b3a9391 | 2026-12-14 | hicham-darw | Merge branch 'maze' of github.com:youssefKG/PAC_MAN_TEAM_1337 into config-parser
+dbe5cac | 2026-12-14 | hicham-darw | add logging to config-parser and basic config in main project
+ src/__main__.py                                 |  14 +-
+ src/pacman/config_parser/config_parser.py       |  95 ++++++++++++++
+ src/pacman/config_parser/file.txt               |   0
+ src/pacman/config_parser/fsm_parser.py          |   9 ++
+ src/pacman/config_parser/highscores.json        |   0
+ src/pacman/config_parser/json_parser.py         | 165 ++++++++++++++++++++++++
+ src/pacman/config_parser/models/__init__.py     |  21 +++
+ src/pacman/config_parser/models/base_model.py   |  10 ++
+ src/pacman/config_parser/models/config_model.py | 108 ++++++++++++++++
+ src/pacman/config_parser/models/game_model.py   | 122 ++++++++++++++++++
+ src/pacman/config_parser/models/ghost_model.py  |  88 +++++++++++++
+ src/pacman/config_parser/models/level_model.py  |  93 +++++++++++++
+ src/pacman/config_parser/models/maze_model.py   | 111 ++++++++++++++++
+ src/pacman/config_parser/models/player_model.py | 132 +++++++++++++++++++
+ src/pacman/config_parser/models/score_model.py  |  89 +++++++++++++
+ 15 files changed, 1056 insertions(+), 1 deletion(-)
+
+91a152f | 2026-12-13 | youssef taoussi | fix the pacman movement
+ README.md                                          |   4 +
+ src/pacman/__init__.py                             |   2 +-
+ src/pacman/scenes/common/entities/pacman.py        | 290 ++++++++++-----------
+ src/pacman/scenes/instructions_scene/__init__.py   |  27 +-
+ .../scenes/instructions_scene/instructions_maze.py |   4 +-
+ 5 files changed, 162 insertions(+), 165 deletions(-)
+
+870bed7 | 2026-12-13 | youssef taoussi | working on pacman movement
+ :W                                               | 422 -----------------------
+ :w                                               | 195 -----------
+ src/pacman/__init__.py                           |   6 +-
+ src/pacman/scenes/common/entities/pacman.py      |  61 +++-
+ src/pacman/scenes/instructions_scene/__init__.py |   2 +-
+ 5 files changed, 48 insertions(+), 638 deletions(-)
+
+09829be | 2026-12-12 | youssef taoussi | start debugging of performace issue and the lag when it come from
+ :W                                                 | 422 +++++++++++++++++++++
+ :w                                                 | 195 ++++++++++
+ src/__main__.py                                    |   5 +-
+ src/core/engine/__init__.py                        |   2 +-
+ src/core/image/base.py                             |  18 +-
+ src/core/image/frame_image.py                      |   1 +
+ src/core/image/image_factory.py                    |   1 -
+ src/core/image/png_image.py                        |   9 -
+ src/pacman/__init__.py                             |   6 +-
+ src/pacman/scenes/common/background.py             |   1 -
+ src/pacman/scenes/common/entities/pacman.py        |   3 +-
+ src/pacman/scenes/common/entities/pinky.py         |   2 +-
+ src/pacman/scenes/common/maze/maze.py              |   2 +-
+ src/pacman/scenes/common/maze/maze_board.py        |  40 +-
+ src/pacman/scenes/instructions_scene/__init__.py   | 129 ++++---
+ src/pacman/scenes/instructions_scene/guide.py      |   2 +-
+ .../scenes/instructions_scene/instructions_maze.py |   8 +-
+ src/pacman/scenes/menu_scene/menu.py               |   2 +-
+ 18 files changed, 740 insertions(+), 108 deletions(-)
+
+2f77605 | 2026-12-11 | youssef taoussi | clean the code and add the ghost that chase pacman but is not completed
+ src/pacman/scenes/instructions_scene/__init__.py | 96 +++++++++++++++---------
+ 1 file changed, 59 insertions(+), 37 deletions(-)
+
+ed4045a | 2026-12-10 | youssef taoussi | adding pinkkyghost
+ src/pacman/scenes/common/__init__.py               |  6 ++---
+ .../scenes/game_scene/game_container_panel.py      |  1 -
+ src/pacman/scenes/instructions_scene/__init__.py   | 28 +++++++++++++++++++++-
+ 3 files changed, 30 insertions(+), 5 deletions(-)
+
+905b8ce | 2026-12-10 | youssef taoussi | Merge branch 'config-parser' into maze
+7378db5 | 2026-12-10 | youssef taoussi | move the mazeboard to common so we can use it both in instructions and game
+ src/pacman/scenes/common/__init__.py                                | 6 ++++--
+ src/pacman/scenes/common/maze/__init__.py                           | 3 ++-
+ src/pacman/scenes/{instructions_scene => common/maze}/maze_board.py | 2 +-
+ src/pacman/scenes/instructions_scene/__init__.py                    | 3 +--
+ 4 files changed, 8 insertions(+), 6 deletions(-)
+
+f359261 | 2026-12-10 | youssef taoussi | Merge branch 'maze' into game_scene
+1816e8a | 2026-12-10 | youssef taoussi | change nothing
+ src/assests/frames/blue.png                               | Bin 858 -> 0 bytes
+ src/pacman/scenes/common/maze/cell.py                     |   8 ++++++++
+ src/pacman/scenes/instructions_scene/instructions_maze.py |   1 +
+ .../scenes/instructions_scene/instructions_state.py       |   2 +-
+ 4 files changed, 10 insertions(+), 1 deletion(-)
+
+c32643f | 2026-12-10 | youssef taoussi | Merge branch 'maze' into config-parser
+989a7cd | 2026-12-10 | youssef taoussi | fix somme bugs in engine and add functionality to image like (display_all, display, hide_all, hide) for hide_all is used and when you wanna hide image and their childrens and when you call mount for scene the image and their childrens is not displayed for the screen and fore hide the image only hide the image and do not hide their childrens the same behaviour applied to display and display all
+ src/core/image/base.py                             |  18 ++-
+ src/core/image/frame_image.py                      |  32 +++--
+ src/core/text/__init__.py                          |  17 ++-
+ src/pacman/scenes/common/background.py             |   1 -
+ src/pacman/scenes/common/entities/pacman.py        |   4 +
+ src/pacman/scenes/instructions_scene/__init__.py   |  62 ++++++---
+ src/pacman/scenes/instructions_scene/guide.py      |   5 +-
+ .../instructions_scene/instructions_state.py       |   2 +-
+ src/pacman/scenes/instructions_scene/maze_board.py | 151 +++++++++++++++++----
+ 9 files changed, 227 insertions(+), 65 deletions(-)
+
+24b3c35 | 2026-12-10 | youssef taoussi | add the score for maze board
+ src/assests/frames/pixil-frame-0.png               | Bin 670 -> 0 bytes
+ src/assests/frames/scattered_heart.png             | Bin 0 -> 711 bytes
+ src/pacman/scenes/instructions_scene/__init__.py   |  38 +++-
+ src/pacman/scenes/instructions_scene/guide.py      |   2 +-
+ .../instructions_scene/instructions_state.py       |   8 +-
+ src/pacman/scenes/instructions_scene/maze_board.py | 213 +++++++++++++++++----
+ src/pacman/scenes/menu_scene/menu.py               |   2 +-
+ 7 files changed, 214 insertions(+), 49 deletions(-)
+
+28794ac | 2026-12-08 | youssef taoussi | add the maze board that is adaptable to any maze
+ README.md                                          |   3 +
+ src/assests/frames/pixil-frame-0.png               | Bin 0 -> 670 bytes
+ src/assests/frames/sandclock.png                   | Bin 0 -> 22311 bytes
+ src/assests/pixil-frame-0.png                      | Bin 0 -> 670 bytes
+ src/core/event/__init__.py                         |   7 -
+ src/core/image/image_factory.py                    |   1 -
+ src/pacman/scenes/common/entities/pacman.py        |  16 +-
+ src/pacman/scenes/common/maze/maze.py              |  13 +-
+ src/pacman/scenes/instructions_scene/__init__.py   |  86 +++++----
+ src/pacman/scenes/instructions_scene/game_board.py |  63 -------
+ .../scenes/instructions_scene/instructions_maze.py |  12 +-
+ src/pacman/scenes/instructions_scene/maze_board.py | 197 +++++++++++++++++++++
+ 12 files changed, 274 insertions(+), 124 deletions(-)
+
+c219af0 | 2026-12-07 | youssef taoussi | working on gmae board
+ src/mlx/libmlx.py                                  | 22 ++++++--
+ src/pacman/__init__.py                             |  6 ++-
+ src/pacman/scenes/instructions_scene/__init__.py   | 44 +++++++--------
+ src/pacman/scenes/instructions_scene/game_board.py | 63 ++++++++++++++++++++++
+ src/pacman/scenes/instructions_scene/guide.py      |  1 -
+ .../scenes/instructions_scene/instructions_maze.py |  2 +-
+ src/pacman/scenes/menu_scene/menu.py               |  1 -
+ test.py                                            | 31 +++++++++++
+ 8 files changed, 135 insertions(+), 35 deletions(-)
+
+56dd9b2 | 2026-12-06 | youssef taoussi | add super pacgum assests
+ src/assests/cherries.png | Bin 0 -> 1113 bytes
+ src/assests/heart.png    | Bin 0 -> 1017 bytes
+ 2 files changed, 0 insertions(+), 0 deletions(-)
+
+c00b90b | 2026-12-06 | youssef taoussi | add the guide inside the maze
+ src/assests/sample1.png                            | Bin 0 -> 607336 bytes
+ src/assests/sample2.png                            | Bin 0 -> 649002 bytes
+ src/core/engine/__init__.py                        |   1 -
+ src/pacman/scenes/common/entities/pacgum.py        |   6 --
+ src/pacman/scenes/common/entities/pacman.py        |  18 ++---
+ src/pacman/scenes/common/entities/super_pacgum.py  |  36 ++++++++++
+ src/pacman/scenes/common/maze/maze.py              |  10 ++-
+ src/pacman/scenes/instructions_scene/__init__.py   |  75 ++++++++++-----------
+ src/pacman/scenes/instructions_scene/guide.py      |  69 ++++++++++++-------
+ .../scenes/instructions_scene/instructions_maze.py |  12 ++--
+ .../instructions_scene/instructions_state.py       |   2 +-
+ src/pacman/scenes/menu_scene/menu.py               |   2 +-
+ 12 files changed, 144 insertions(+), 87 deletions(-)
+
+861cadc | 2026-12-06 | youssef taoussi | fix the datarace
+ src/core/engine/__init__.py                      | 18 +++++--
+ src/core/event/__init__.py                       |  7 ++-
+ src/pacman/scenes/instructions_scene/__init__.py | 64 +++++++++++-------------
+ src/pacman/scenes/instructions_scene/guide.py    |  6 +--
+ 4 files changed, 50 insertions(+), 45 deletions(-)
+
+0111aad | 2026-12-06 | hicham-darw | Merge branch 'maze' of github.com:youssefKG/PAC_MAN_TEAM_1337 into game_scene
+9b5d3aa | 2026-12-06 | hicham-darw | fixing ghost walking on maze each one with his own algo still 2 ghosts move randomly and add panel container and time to game_scene
+ src/assests/container_panel.png                    | Bin 0 -> 459776 bytes
+ src/assests/counter_wrapper.png                    | Bin 0 -> 216075 bytes
+ src/pacman/scenes/common/entities/__init__.py      |  10 +-
+ src/pacman/scenes/common/entities/blinky.py        | 168 ++++++++++++++-------
+ src/pacman/scenes/common/entities/clyde.py         | 158 +++++++------------
+ src/pacman/scenes/common/entities/ghost.py         |  54 +++++--
+ src/pacman/scenes/common/entities/inky.py          | 101 +++++++------
+ src/pacman/scenes/common/entities/living_entity.py |  13 +-
+ src/pacman/scenes/common/entities/pinky.py         |  53 ++-----
+ src/pacman/scenes/game_scene/coins.py              |  39 -----
+ .../scenes/game_scene/game_container_panel.py      | 162 ++++++--------------
+ src/pacman/scenes/game_scene/game_scene.py         | 110 +++++++-------
+ src/pacman/scenes/game_scene/heart.py              |  39 -----
+ src/pacman/scenes/game_scene/timer.py              |  70 +++++++++
+ src/pacman/scenes/scene_manager/__init__.py        |   8 +-
+ 15 files changed, 466 insertions(+), 519 deletions(-)
+
+90b2f7d | 2026-12-05 | youssef taoussi | find out about data race in between mlx loop hook thread and mlx_key_hook thread i will lock for some solution in engine that will handle this problem
+ src/core/engine/__init__.py                        |  2 +-
+ src/pacman/scenes/common/entities/pacman.py        | 46 +++++++++++++---------
+ src/pacman/scenes/instructions_scene/__init__.py   | 44 ++++++---------------
+ .../scenes/instructions_scene/instructions_maze.py |  6 +--
+ .../instructions_scene/instructions_state.py       |  4 +-
+ 5 files changed, 47 insertions(+), 55 deletions(-)
+
+f90702b | 2026-12-05 | youssef taoussi | not change just for cluster
+ src/pacman/scenes/instructions_scene/__init__.py   | 73 +++++++++-------------
+ src/pacman/scenes/instructions_scene/guide.py      |  3 -
+ .../scenes/instructions_scene/instructions_maze.py |  8 ++-
+ .../instructions_scene/instructions_state.py       |  2 +-
+ 4 files changed, 36 insertions(+), 50 deletions(-)
+
+952a779 | 2026-12-05 | youssef taoussi | create finite state machine for instructions scene more specific tutorial step and tutorial state
+ README.md                                          |    2 +
+ src/core/event/__init__.py                         |    2 +-
+ src/core/image/base.py                             |    4 +
+ src/core/text/characteres_bit_map.py               | 4384 +++++++++++++++++---
+ src/pacman/scenes/common/background.py             |    4 +-
+ src/pacman/scenes/common/entities/pacgum.py        |    6 +
+ src/pacman/scenes/common/entities/pacman.py        |   21 +-
+ src/pacman/scenes/common/maze/maze.py              |    3 +-
+ .../scenes/high_scores_scene/leader_board_table.py |    2 +-
+ .../scenes/high_scores_scene/player_score_row.py   |    6 +-
+ src/pacman/scenes/instructions_scene/__init__.py   |  235 +-
+ src/pacman/scenes/instructions_scene/guide.py      |   60 +-
+ .../scenes/instructions_scene/instructions_maze.py |   63 +
+ .../instructions_scene/instructions_state.py       |   35 +
+ src/pacman/scenes/menu_scene/menu.py               |    4 +-
+ 15 files changed, 4201 insertions(+), 630 deletions(-)
+
+8f2612b | 2026-12-04 | hicham-darw | fix ghost with latest movement for living entity still working on ghost and living entites...
+ src/pacman/scenes/common/entities/__init__.py      |  30 +---
+ src/pacman/scenes/common/entities/coin.py          |  42 +++++
+ src/pacman/scenes/common/entities/ghost.py         |  87 +++++-----
+ src/pacman/scenes/common/entities/heart.py         |  43 +++++
+ src/pacman/scenes/common/entities/living_entity.py |   7 +-
+ src/pacman/scenes/common/entities/pinky.py         | 175 ++++++++++++---------
+ src/pacman/scenes/game_scene/game_scene.py         | 162 ++++++++++---------
+ 7 files changed, 318 insertions(+), 228 deletions(-)
+
+c1dea5f | 2026-12-04 | youssef taoussi | merge with game scene
+776f725 | 2026-12-03 | youssef taoussi | fix the pacman movement but still have small issue in big velocity
+ src/assests/animated_spinners/00.png             | Bin 27474 -> 0 bytes
+ src/assests/animated_spinners/01.png             | Bin 47294 -> 0 bytes
+ src/assests/animated_spinners/spinner_01.png     | Bin 4803 -> 0 bytes
+ src/assests/animated_spinners/spinner_2.png      | Bin 4855 -> 0 bytes
+ src/assests/animated_spinners/spinner_3.png      | Bin 4335 -> 0 bytes
+ src/pacman/scenes/instructions_scene/__init__.py |  68 +++++++++-----
+ src/pacman/scenes/instructions_scene/ghosts.py   |   2 +-
+ src/pacman/scenes/instructions_scene/maze.py     |  63 +++++++------
+ src/pacman/scenes/instructions_scene/pacman.py   | 112 ++++++++++-------------
+ src/pacman/scenes/menu_scene/menu_scene.py       |  18 ++--
+ 10 files changed, 137 insertions(+), 126 deletions(-)
+
+15999f8 | 2026-12-03 | hicham-darw | add maze pacman blinky and pinky for check gameplay performance
+ src/pacman/scenes/common/entities/blinky.py |  2 +-
+ src/pacman/scenes/game_scene/game_scene.py  | 52 +++++++----------------------
+ 2 files changed, 13 insertions(+), 41 deletions(-)
+
+f610b6b | 2026-12-03 | hicham-darw | create panel HUD and add heart coin images to panel with text
+ src/pacman/scenes/common/entities/blinky.py        |   2 +-
+ src/pacman/scenes/common/entities/clyde.py         | 113 ++++++++++++----
+ src/pacman/scenes/common/entities/ghost.py         |   4 +-
+ src/pacman/scenes/common/entities/pinky.py         |  14 +-
+ src/pacman/scenes/game_scene/coins.py              |   2 +-
+ .../scenes/game_scene/game_container_panel.py      | 142 +++++++++++++++++++++
+ src/pacman/scenes/game_scene/game_scene.py         |  61 ++++++---
+ src/pacman/scenes/game_scene/maze_game.py          |   9 --
+ 8 files changed, 285 insertions(+), 62 deletions(-)
+
+50553aa | 2026-12-03 | youssef taoussi | good
+ src/pacman/scenes/instructions_scene/__init__.py |  4 ++--
+ src/pacman/scenes/instructions_scene/pacman.py   | 13 +++++++++----
+ 2 files changed, 11 insertions(+), 6 deletions(-)
+
+e37b4e7 | 2026-12-02 | youssef taoussi | fix the lag of frame images for pacman when he change direction by set the time passed in frame image to time per frame
+ src/core/engine/__init__.py                      | 20 +++---
+ src/core/image/frame_image.py                    |  8 ++-
+ src/core/image/image_factory.py                  |  7 ++-
+ src/core/vector2/__init__.py                     |  1 +
+ src/pacman/scenes/instructions_scene/__init__.py |  4 +-
+ src/pacman/scenes/instructions_scene/ghosts.py   |  4 +-
+ src/pacman/scenes/instructions_scene/maze.py     |  4 +-
+ src/pacman/scenes/instructions_scene/pacgum.py   |  2 +-
+ src/pacman/scenes/instructions_scene/pacman.py   | 80 +++++++++++++-----------
+ 9 files changed, 77 insertions(+), 53 deletions(-)
+
+3dad5da | 2026-12-02 | youssef taoussi | refactore the code and create cell as seperate object to prevent static value from calculation on each frame
+ src/pacman/scenes/common/background.py             |  30 ++--
+ .../scenes/high_scores_scene/leader_board_table.py |   2 +-
+ .../scenes/high_scores_scene/player_score_row.py   |   6 +-
+ .../players_leaderboard_table_header.py            |   6 +-
+ src/pacman/scenes/instructions_scene/__init__.py   |   5 +-
+ src/pacman/scenes/instructions_scene/cell.py       | 130 +++++++++++++++++
+ src/pacman/scenes/instructions_scene/entities.py   |   1 -
+ src/pacman/scenes/instructions_scene/maze.py       | 155 +++++++--------------
+ src/pacman/scenes/instructions_scene/pacman.py     |  94 ++++++-------
+ src/pacman/scenes/menu_scene/menu.py               |   3 +-
+ src/pacman/scenes/scene_manager/__init__.py        |   2 +-
+ 11 files changed, 254 insertions(+), 180 deletions(-)
+
+b1e5ec8 | 2026-12-01 | hicham-darw | ghost pinky follow pacman as well with shortest path
+ src/pacman/scenes/common/entities/ghost.py         |  2 +
+ src/pacman/scenes/common/entities/living_entity.py |  4 +-
+ src/pacman/scenes/common/entities/pacman.py        | 11 ++-
+ src/pacman/scenes/common/entities/pinky.py         | 91 +++++-----------------
+ src/pacman/scenes/game_scene/game_scene.py         | 12 +--
+ 5 files changed, 35 insertions(+), 85 deletions(-)
+
+8b98af1 | 2026-12-01 | youssef taoussi | add pacman changing direction but still has laggs
+ :w                                               |  47 ------
+ src/assests/frames/pacman_left.png               | Bin 0 -> 651 bytes
+ src/core/engine/__init__.py                      |   2 +-
+ src/core/image/base.py                           |  14 +-
+ src/core/image/frame_image.py                    |   6 +-
+ src/core/text/__init__.py                        |   1 +
+ src/pacman/scenes/common/background.py           |  28 ++--
+ src/pacman/scenes/instructions_scene/__init__.py | 192 ++++++++++-------------
+ src/pacman/scenes/instructions_scene/guide.py    |  11 ++
+ src/pacman/scenes/instructions_scene/pacman.py   | 138 ++++------------
+ 10 files changed, 154 insertions(+), 285 deletions(-)
+
+555b5d9 | 2026-11-30 | youssef taoussi | working on particles
+ :w                                               |  47 +++++++++++++++++++++++
+ src/assests/Dot.png                              | Bin 0 -> 1168 bytes
+ src/core/engine/__init__.py                      |   2 +-
+ src/pacman/scenes/instructions_scene/__init__.py |  32 +++++++++++++--
+ src/pacman/scenes/instructions_scene/entities.py |  24 ++++++------
+ src/pacman/scenes/instructions_scene/maze.py     |  13 ++-----
+ src/pacman/scenes/instructions_scene/pacgum.py   |  18 ++++-----
+ src/pacman/scenes/instructions_scene/pacman.py   |   8 ++--
+ 8 files changed, 103 insertions(+), 41 deletions(-)
+
+f27d4cd | 2026-11-30 | hicham-darw | pinky ghost can used now implement bfm still issues in ghost rendering bfs take a time ghost freezed
+ src/enums/__init__.py                       |   2 +-
+ src/pacman/scenes/common/entities/blinky.py |  10 ++-
+ src/pacman/scenes/common/entities/ghost.py  |   2 +-
+ src/pacman/scenes/common/entities/pacman.py |   8 ++
+ src/pacman/scenes/common/entities/pinky.py  | 135 ++++++++++++++++++++++++----
+ src/pacman/scenes/game_scene/game_scene.py  |   6 +-
+ 6 files changed, 138 insertions(+), 25 deletions(-)
+
+eecf3e3 | 2026-11-30 | hicham-darw | work on find pacman and target it with bfs not finished yetgit add .! :)
+ src/pacman/__init__.py                      |   6 +-
+ src/pacman/scenes/common/entities/blinky.py |  76 ++++++++++++++++++-
+ src/pacman/scenes/common/entities/clyde.py  |  76 ++++++++++++++++++-
+ src/pacman/scenes/common/entities/ghost.py  |  89 +++++++++++++++++++++-
+ src/pacman/scenes/common/entities/inky.py   |  76 ++++++++++++++++++-
+ src/pacman/scenes/common/entities/pacman.py |   2 +-
+ src/pacman/scenes/common/entities/pinky.py  | 112 +++++++---------------------
+ src/pacman/scenes/game_scene/coins.py       |   2 +-
+ src/pacman/scenes/game_scene/game_scene.py  |  15 +++-
+ 9 files changed, 354 insertions(+), 100 deletions(-)
+
+9741b79 | 2026-11-29 | hicham-darw | merge conflict in Pinky class fix it now
+9120fdc | 2026-11-29 | hicham-darw | build a package entities for entities pacman with multi level inheritance for each entity has specific feature and inherit features
+ src/enums/__init__.py                              |  20 ++++
+ src/pacman/scenes/common/__init__.py               |  16 +--
+ src/pacman/scenes/common/entities/__init__.py      |  31 ++++++
+ src/pacman/scenes/common/entities/blinky.py        |  26 +++++
+ src/pacman/scenes/common/entities/clyde.py         |  26 +++++
+ src/pacman/scenes/common/{ => entities}/entity.py  |  11 --
+ src/pacman/scenes/common/entities/ghost.py         |  27 +++++
+ src/pacman/scenes/common/entities/inky.py          |  26 +++++
+ src/pacman/scenes/common/entities/living_entity.py |  36 +++++++
+ src/pacman/scenes/common/{ => entities}/pacman.py  |  84 +++++++--------
+ .../scenes/common/{ghosts.py => entities/pinky.py} | 116 +++------------------
+ src/pacman/scenes/game_scene/game_scene.py         |   3 +-
+ src/pacman/scenes/scene_manager/__init__.py        |   6 +-
+ 13 files changed, 260 insertions(+), 168 deletions(-)
+
+6d02c4e | 2026-11-29 | youssef taoussi | working on particles
+ :w                                               |  29 ------
+ src/core/engine/__init__.py                      |   3 +-
+ src/core/image/base.py                           |   1 +
+ src/core/image/pixel_image.py                    |   5 +
+ src/pacman/scenes/common/background.py           |   2 +-
+ src/pacman/scenes/common/pacman.py               |   2 +-
+ src/pacman/scenes/instructions_scene/__init__.py |  10 +-
+ src/pacman/scenes/instructions_scene/entities.py |   1 +
+ src/pacman/scenes/instructions_scene/maze.py     |   8 +-
+ src/pacman/scenes/instructions_scene/pacgum.py   |   4 +-
+ src/pacman/scenes/instructions_scene/pacman.py   | 118 ++++++++++++++++++++++-
+ src/pacman/scenes/scene_manager/__init__.py      |   2 +-
+ 12 files changed, 136 insertions(+), 49 deletions(-)
+
+ff8e33e | 2026-11-29 | hicham-darw | fix conflict import changes see previous commit (ghost mouvement)
+ src/pacman/scenes/common/ghosts.py | 14 +++-----------
+ 1 file changed, 3 insertions(+), 11 deletions(-)
+
+b70d44f | 2026-11-28 | hicham-darw | add mouvement ghost choose random open neghbor cell to move ghost without go back to preious cell last_decision save to do nothing if ghost still in current cell
+ src/pacman/scenes/common/ghosts.py         | 135 +++++++++++++++++++++++++++++
+ src/pacman/scenes/common/pacman.py         |   3 +
+ src/pacman/scenes/game_scene/game_scene.py |   4 +-
+ 3 files changed, 140 insertions(+), 2 deletions(-)
+
+2389158 | 2026-11-28 | youssef taoussi | add pacmgums and collision with entities but still have bug
+ :w                                                 | 233 ++-------------------
+ ;                                                  | 209 ------------------
+ src/core/image/base.py                             |   6 +
+ src/core/image/frame_image.py                      |  11 +-
+ src/pacman/__init__.py                             |  10 +-
+ src/pacman/scenes/instructions_scene/__init__.py   |  21 +-
+ src/pacman/scenes/instructions_scene/entities.py   |  22 +-
+ src/pacman/scenes/instructions_scene/ghosts.py     |  26 ++-
+ .../{super_pacgum.py => pacgum.py}                 |  10 +-
+ src/pacman/scenes/instructions_scene/pacman.py     |   7 +-
+ 10 files changed, 103 insertions(+), 452 deletions(-)
+
+ea11b3c | 2026-11-28 | youssef taoussi | .
+0864f82 | 2026-11-28 | hicham-darw | add coins frame image
+ src/pacman/scenes/common/ghosts.py          | 109 ++++++++++++++++++++++++++--
+ src/pacman/scenes/common/pacman.py          |  16 ++--
+ src/pacman/scenes/scene_manager/__init__.py |   6 +-
+ 3 files changed, 115 insertions(+), 16 deletions(-)
+
+d4081d7 | 2026-11-28 | hicham-darw | merge with new pacman fix collision with walls
+815d7ef | 2026-11-27 | youssef taoussi | .
+ src/pacman/scenes/instructions_scene/__init__.py | 20 ++++++++++----------
+ 1 file changed, 10 insertions(+), 10 deletions(-)
+
+f08dcde | 2026-11-27 | youssef taoussi | workiing on instructions
+ .../{Gold Stone 4_Highlight.png => gold.png}       | Bin
+ src/assests/nourdine.png                           | Bin 41870 -> 0 bytes
+ src/pacman/__init__.py                             |   6 +-
+ src/pacman/scenes/instructions_scene/__init__.py   |  99 +++++++++++++++------
+ src/pacman/scenes/instructions_scene/ghosts.py     |   4 +-
+ src/pacman/scenes/instructions_scene/maze.py       |  24 +++--
+ src/pacman/scenes/instructions_scene/pacman.py     |  32 +++----
+ .../scenes/instructions_scene/super_pacgum.py      |  39 ++++++++
+ src/pacman/scenes/menu_scene/menu.py               |   2 +-
+ src/pacman/scenes/menu_scene/menu_scene.py         |   2 +
+ 10 files changed, 146 insertions(+), 62 deletions(-)
+
+c84b3dc | 2026-11-27 | hicham-darw | add icons heart and coin in game scene and some assests
+ src/assests/codex_images/blinky.png         | Bin 0 -> 386 bytes
+ src/assests/codex_images/blinky_8frames.png | Bin 0 -> 328 bytes
+ src/assests/codex_images/clyde.png          | Bin 0 -> 381 bytes
+ src/assests/codex_images/clyde_8frames.png  | Bin 0 -> 333 bytes
+ src/assests/codex_images/inky_8frames.png   | Bin 0 -> 324 bytes
+ src/assests/codex_images/pacman_8frames.png | Bin 0 -> 269 bytes
+ src/assests/codex_images/pinky_8frames.png  | Bin 0 -> 329 bytes
+ src/assests/frames/coin.png                 | Bin 0 -> 924 bytes
+ src/assests/frames/heart.png                | Bin 0 -> 507 bytes
+ src/assests/sandclock_V_1_1/GIF.gif         | Bin 8355 -> 0 bytes
+ src/pacman/__init__.py                      |   6 +-
+ src/pacman/scenes/common/__init__.py        |   4 +-
+ src/pacman/scenes/common/entity.py          |  14 ++-
+ src/pacman/scenes/common/ghosts.py          |   3 +-
+ src/pacman/scenes/common/maze.py            |  27 +++--
+ src/pacman/scenes/common/pacman.py          | 155 ++++++++++++++--------------
+ src/pacman/scenes/game_scene/coins.py       |  39 +++++++
+ src/pacman/scenes/game_scene/game_scene.py  | 154 +++++++++++++++++++++++----
+ src/pacman/scenes/game_scene/heart.py       |  39 +++++++
+ 19 files changed, 319 insertions(+), 122 deletions(-)
+
+cc3ff76 | 2026-11-26 | hicham-darw | Merge branch 'maze' of github.com:youssefKG/PAC_MAN_TEAM_1337 into config-parser
+0f9b057 | 2026-11-26 | youssef taoussi | add the pacman collisions with walls but need to make distance and speed dynamic depend on the maze size
+ pacman.temp                                      | 129 --------------------
+ src/core/image/base.py                           |   4 +
+ src/core/image/frame_image.py                    |   1 -
+ src/pacman/__init__.py                           |   4 +-
+ src/pacman/scenes/common/background.py           |   2 +-
+ src/pacman/scenes/instructions_scene/__init__.py |  14 +--
+ src/pacman/scenes/instructions_scene/entities.py |   4 +-
+ src/pacman/scenes/instructions_scene/maze.py     |  24 ++--
+ src/pacman/scenes/instructions_scene/pacman.py   | 145 ++++++++++++-----------
+ 9 files changed, 105 insertions(+), 222 deletions(-)
+
+269aad6 | 2026-11-26 | hicham-darw | put entities to common folder (ytaoussi) work on his folder
+ src/pacman/scenes/common/__init__.py       |  17 ++-
+ src/pacman/scenes/common/entity.py         |  23 +++
+ src/pacman/scenes/common/ghosts.py         | 116 +++++++++++++++
+ src/pacman/scenes/common/maze.py           | 217 +++++++++++++++++++++++++++++
+ src/pacman/scenes/common/pacman.py         | 140 +++++++++++++++++++
+ src/pacman/scenes/game_scene/coins.py      |   0
+ src/pacman/scenes/game_scene/game_scene.py |   5 +-
+ src/pacman/scenes/game_scene/maze_game.py  | 166 ++++++++++++++++++++++
+ 8 files changed, 679 insertions(+), 5 deletions(-)
+
+9b5ae00 | 2026-11-26 | youssef taoussi | add with hel-hamo pacman collision with walls but still have somme bugs and it lagging
+ pacman.temp                                        | 129 ++++++++++++++++++++
+ pyproject.toml                                     |   1 +
+ src/__main__.py                                    |   5 +-
+ src/assests/frames/{red_ghost.png => blinky.png}   | Bin
+ src/assests/frames/blue.png                        | Bin 0 -> 858 bytes
+ src/assests/frames/{dark_orange.png => clyde.png}  | Bin
+ src/assests/frames/{blue_ghost.png => inky.png}    | Bin
+ src/assests/frames/{orange_ghost.png => pinky.png} | Bin
+ src/assests/frames/slime.png                       | Bin 0 -> 981 bytes
+ src/core/engine/__init__.py                        |   1 +
+ src/core/event/__init__.py                         |   5 +
+ src/core/image/image_factory.py                    |   4 +-
+ src/core/vector2/__init__.py                       |  11 +-
+ src/mlx/libmlx.py                                  |   1 -
+ src/pacman/__init__.py                             |   3 +
+ src/pacman/scenes/common/background.py             |   2 +-
+ .../scenes/high_scores_scene/player_score_row.py   |   4 +-
+ src/pacman/scenes/instructions_scene/__init__.py   | 127 +++++++++++++++-----
+ src/pacman/scenes/instructions_scene/entities.py   | 102 +++-------------
+ src/pacman/scenes/instructions_scene/ghosts.py     | 115 ++++++++++++++++++
+ src/pacman/scenes/instructions_scene/guide.py      |  19 +--
+ src/pacman/scenes/instructions_scene/maze.py       |  64 +++++++---
+ src/pacman/scenes/instructions_scene/pacman.py     | 133 +++++++++++++++++++++
+ src/pacman/scenes/menu_scene/menu.py               |   1 -
+ src/pacman/scenes/menu_scene/menu_scene.py         |  15 ++-
+ src/pacman/scenes/scene_manager/__init__.py        |   4 +-
+ uv.lock                                            |  63 ++++++++++
+ 27 files changed, 637 insertions(+), 172 deletions(-)
+
+f030444 | 2026-11-23 | youssef taoussi | fix the maze borders by hisham hel-hamo
+ src/core/engine/__init__.py                      |   1 -
+ src/pacman/scenes/instructions_scene/__init__.py |   4 +-
+ src/pacman/scenes/instructions_scene/entities.py |  20 ++--
+ src/pacman/scenes/instructions_scene/maze.py     | 132 +++++++++++++----------
+ src/pacman/scenes/scene_manager/__init__.py      |   4 +-
+ 5 files changed, 91 insertions(+), 70 deletions(-)
+
+ea26257 | 2026-11-23 | youssef taoussi | modify the engine for creating new image you can use it without cast
+ src/core/engine/__init__.py                        | 91 ++++++++++++++++++--
+ src/core/image/grid_image.py                       |  3 +-
+ src/core/image/image_factory.py                    |  2 +-
+ src/pacman/scenes/common/background.py             | 59 ++++++-------
+ src/pacman/scenes/high_scores_scene/__init__.py    | 19 ++---
+ .../scenes/high_scores_scene/leader_board_table.py | 71 ++++++----------
+ .../scenes/high_scores_scene/player_score_row.py   | 19 ++---
+ .../players_leaderboard_table_header.py            |  3 +-
+ src/pacman/scenes/instructions_scene/__init__.py   | 35 +++-----
+ src/pacman/scenes/instructions_scene/entities.py   | 99 ++++++++++++++++++++++
+ src/pacman/scenes/instructions_scene/guide.py      | 35 ++------
+ src/pacman/scenes/instructions_scene/maze.py       | 61 +++++--------
+ src/pacman/scenes/menu_scene/menu.py               | 74 ++++++++--------
+ src/pacman/scenes/menu_scene/menu_scene.py         | 10 +--
+ 14 files changed, 328 insertions(+), 253 deletions(-)
+
+2f706c9 | 2026-11-23 | youssef taoussi | Merge branch 'config-parser' of github.com:youssefKG/PAC_MAN_TEAM_1337 into maze
+fa0142d | 2026-11-23 | hicham-darw | add changes maze game center maze and put inside it pacman
+ changes/maze.py                            | 219 +++++++++++++++++++++++++++++
+ src/pacman/scenes/game_scene/__init__.py   |   4 +-
+ src/pacman/scenes/game_scene/game_scene.py |  65 ++++++++-
+ 3 files changed, 282 insertions(+), 6 deletions(-)
+
+268be81 | 2026-11-22 | youssef taoussi | make the text supper new line. instructions scene in progress
+ :w                                                 |  82 ---------------------
+ src/assests/dialogue/dialogue.png                  | Bin 0 -> 5802 bytes
+ src/core/engine/__init__.py                        |  16 ++--
+ src/core/image/base.py                             |   3 -
+ src/core/image/pixel_image.py                      |  11 ++-
+ src/core/text/__init__.py                          |  68 +++++++++--------
+ src/pacman/game_state/__init__.py                  |   2 -
+ .../scenes/high_scores_scene/player_score_row.py   |   1 +
+ src/pacman/scenes/instructions_scene/__init__.py   |  23 +++++-
+ src/pacman/scenes/instructions_scene/guide.py      |  63 ++++++++++++++--
+ src/pacman/scenes/instructions_scene/maze.py       |  62 +++++++++-------
+ 11 files changed, 165 insertions(+), 166 deletions(-)
+
+dcd8c6f | 2026-11-22 | hicham-darw | Merge branch 'maze' of github.com:youssefKG/PAC_MAN_TEAM_1337 into config-parser
+47b1262 | 2026-11-22 | youssef taoussi | Merge branch 'config-parser' into maze
+123dd9c | 2026-11-22 | youssef taoussi | delete unsed assests
+ src/assests/backgrounds/background1.png | Bin 9536 -> 0 bytes
+ src/assests/backgrounds/background3.png | Bin 22048 -> 0 bytes
+ src/assests/backgrounds/screen_big.png  | Bin 97632 -> 0 bytes
+ 3 files changed, 0 insertions(+), 0 deletions(-)
+
+0f1ba0f | 2026-11-22 | youssef taoussi | Merge branch 'config-parser' of github.com:youssefKG/PAC_MAN_TEAM_1337 into config-parser
+aa7754c | 2026-11-22 | youssef taoussi | working on maze
+ :w                                                 |    82 +
+ src/assests/01.png                                 |   Bin 48094 -> 0 bytes
+ src/assests/02.png                                 |   Bin 47397 -> 0 bytes
+ src/assests/03.png                                 |   Bin 45363 -> 0 bytes
+ src/assests/04.png                                 |   Bin 46239 -> 0 bytes
+ src/assests/05.png                                 |   Bin 47199 -> 0 bytes
+ src/assests/06.png                                 |   Bin 49162 -> 0 bytes
+ src/assests/07.png                                 |   Bin 40524 -> 0 bytes
+ src/assests/08.png                                 |   Bin 44321 -> 0 bytes
+ src/assests/09.png                                 |   Bin 48881 -> 0 bytes
+ src/assests/10.png                                 |   Bin 45866 -> 0 bytes
+ src/assests/11.png                                 |   Bin 48091 -> 0 bytes
+ src/assests/12.png                                 |   Bin 39657 -> 0 bytes
+ src/assests/13.png                                 |   Bin 48290 -> 0 bytes
+ src/assests/14.png                                 |   Bin 46451 -> 0 bytes
+ src/assests/15.png                                 |   Bin 47015 -> 0 bytes
+ src/assests/16.png                                 |   Bin 50305 -> 0 bytes
+ src/assests/17.png                                 |   Bin 46933 -> 0 bytes
+ src/assests/18.png                                 |   Bin 44632 -> 0 bytes
+ src/assests/Ram.png                                |   Bin 7791 -> 0 bytes
+ src/assests/Tileset.png                            |   Bin 1444 -> 0 bytes
+ src/assests/banner.png                             |   Bin 0 -> 31695 bytes
+ src/assests/banners.rar                            |   Bin 839451 -> 0 bytes
+ src/assests/cloud5.png                             |   Bin 3873 -> 0 bytes
+ src/assests/grass.png                              |   Bin 40184 -> 0 bytes
+ src/assests/idle.png                               |   Bin 0 -> 990 bytes
+ src/assests/mapPack_vector.svg                     | 16060 -------------------
+ src/assests/menu/02 Border 01.png                  |   Bin 41987 -> 0 bytes
+ src/assests/menu/03 Border 01.png                  |   Bin 43140 -> 0 bytes
+ src/assests/menu/05 Border 01.png                  |   Bin 45170 -> 0 bytes
+ src/assests/menu/06 Border 01.png                  |   Bin 42347 -> 0 bytes
+ src/assests/menu/07 Border 01.png                  |   Bin 39106 -> 0 bytes
+ src/assests/menu/08 Border 01.png                  |   Bin 39209 -> 0 bytes
+ src/assests/menu/09 Border 01.png                  |   Bin 39512 -> 0 bytes
+ src/assests/menu/10 Border 01.png                  |   Bin 40004 -> 0 bytes
+ src/assests/menu/12 Border 01.png                  |   Bin 40752 -> 0 bytes
+ src/assests/menu/13 Border 01.png                  |   Bin 32874 -> 0 bytes
+ src/assests/menu/14 Border 01.png                  |   Bin 39909 -> 0 bytes
+ src/assests/menu/15 Border 01.png                  |   Bin 39215 -> 0 bytes
+ src/assests/menu/16 Border 01.png                  |   Bin 34761 -> 0 bytes
+ src/assests/menu/nourdine.png                      |   Bin 41870 -> 0 bytes
+ src/assests/menu/orange_border.png                 |   Bin 40373 -> 0 bytes
+ src/assests/normal_pacman.png                      |   Bin 237214 -> 0 bytes
+ src/assests/pacman.aseprite                        |   Bin 328172 -> 0 bytes
+ src/core/event/__init__.py                         |     1 -
+ src/core/image/pixel_image.py                      |     7 +-
+ src/core/rgb_colors/__init__.py                    |     4 +-
+ src/core/text/__init__.py                          |    16 +-
+ src/mlx/libmlx.py                                  |     4 +
+ src/pacman/__init__.py                             |     2 +-
+ src/pacman/scenes/common/__init__.py               |     3 +-
+ src/pacman/scenes/common/background.py             |    14 +-
+ src/pacman/scenes/common/cell.py                   |    20 -
+ src/pacman/scenes/common/maze.py                   |   105 -
+ .../scenes/high_scores_scene/leader_board_table.py |    16 +-
+ src/pacman/scenes/instructions_scene/__init__.py   |    29 +-
+ src/pacman/scenes/instructions_scene/guide.py      |    50 +
+ src/pacman/scenes/instructions_scene/maze.py       |   124 +-
+ src/pacman/scenes/menu_scene/menu.py               |     6 +-
+ src/pacman/scenes/scene_manager/__init__.py        |     4 +-
+ 60 files changed, 262 insertions(+), 16285 deletions(-)
+
+695f764 | 2026-11-22 | youssef taoussi | draw the maze
+ ;                                                |  92 ---------------------
+ src/core/rgb_colors/__init__.py                  |   4 +-
+ src/pacman/__init__.py                           |   7 +-
+ src/pacman/scenes/instructions_scene/__init__.py |   7 +-
+ src/pacman/scenes/instructions_scene/maze.py     | 101 +++++++++++++++++------
+ 5 files changed, 84 insertions(+), 127 deletions(-)
+
+fc3bce9 | 2026-11-22 | hicham-darw | add config model and validate data
+ src/pacman/config_parser/ConfigModel.py  | 67 ++++++++++++++++++++++++++++++++
+ src/pacman/config_parser/ConfigParser.py | 47 +++++++++-------------
+ src/pacman/config_parser/config.json     |  7 +---
+ 3 files changed, 88 insertions(+), 33 deletions(-)
+
+856344d | 2026-11-22 | hicham-darw | configKeys and start building builder for config maybe
+ src/pacman/config_parser/ConfigParser.py | 30 +++++++++++++++++++++++-------
+ src/pacman/config_parser/JSONParser.py   |  6 ++++--
+ src/pacman/config_parser/config.json     |  1 -
+ 3 files changed, 27 insertions(+), 10 deletions(-)
+
+6d10302 | 2026-11-21 | hicham-darw | parse json object well in working...
+ .../config_parser/{Parser.py => ConfigParser.py}   | 30 ++++------
+ src/pacman/config_parser/FSMParser.py              |  2 +
+ src/pacman/config_parser/JSONParser.py             | 70 +++++++++++++++-------
+ src/pacman/config_parser/__init__.py               |  5 --
+ src/pacman/config_parser/config.json               |  7 +++
+ 5 files changed, 69 insertions(+), 45 deletions(-)
+
+44dd104 | 2026-11-21 | youssef taoussi | start generating the maze
+ ;                                                  |  92 ++++++++++++++++++
+ src/core/engine/__init__.py                        |   9 ++
+ src/core/image/base.py                             |   7 --
+ src/mlx/libmlx.py                                  |   6 +-
+ src/pacman/__init__.py                             |   2 -
+ src/pacman/scenes/common/cell.py                   |   2 -
+ src/pacman/scenes/common/maze.py                   |  12 +--
+ .../scenes/high_scores_scene/leader_board_table.py |   2 -
+ src/pacman/scenes/instructions_scene/__init__.py   |   8 +-
+ src/pacman/scenes/instructions_scene/maze.py       | 108 +++++++++++++++++++++
+ src/pacman/scenes/menu_scene/menu_scene.py         |   2 +-
+ src/pacman/scenes/scene_manager/__init__.py        |   1 -
+ 12 files changed, 221 insertions(+), 30 deletions(-)
+
+859678c | 2026-11-21 | hicham-darw | clean config file json for extract config
+ src/pacman/config_parser/FSMParser.py     |  10 ++++
+ src/pacman/config_parser/JSONParser.py    |  78 ++++++++++++++++++++++++++++++
+ src/pacman/config_parser/Parser.py        |  61 +++++++++++++++++++++++
+ src/pacman/config_parser/__init__.py      |   6 ++-
+ src/pacman/config_parser/config_parser.py |  18 -------
+ subject/en.subject.pdf                    | Bin 0 -> 1416437 bytes
+ 6 files changed, 153 insertions(+), 20 deletions(-)
+
+48faa7d | 2026-11-17 | youssefKG | add mazegenerator and components wrapper for maze ui
+ high_scores.json                                   |  30 +++
+ mazegenerator-2.1.0-py3-none-any.whl               | Bin 5150 -> 0 bytes
+ pyproject.toml                                     |   2 +
+ src/assests/{ghosts => frames}/blue_ghost.png      | Bin
+ src/assests/{ghosts => frames}/dark_orange.png     | Bin
+ src/assests/{ghosts => frames}/greenGhost.png      | Bin
+ src/assests/{ghosts => frames}/orange_ghost.png    | Bin
+ .../{ghosts/PacMan.png => frames/pacman.png}       | Bin
+ src/assests/{ghosts => frames}/red_ghost.png       | Bin
+ src/core/engine/__init__.py                        |   1 -
+ src/core/event/__init__.py                         |   1 +
+ src/core/image/base.py                             |   2 +-
+ src/core/image/frame_image.py                      |  43 ++--
+ src/core/image/pixel_image.py                      |   6 +-
+ src/core/rgb_colors/__init__.py                    |   2 +-
+ src/core/vector2/__init__.py                       |   1 -
+ src/mazegenerator/__init__.py                      |   3 +
+ src/mazegenerator/mazegenerator.py                 | 198 ++++++++++++++
+ src/pacman/__init__.py                             |   6 +-
+ src/pacman/scenes/common/cell.py                   |  22 ++
+ src/pacman/scenes/common/maze.py                   | 101 ++++++--
+ src/pacman/scenes/instructions_scene/__init__.py   |  50 +++-
+ src/pacman/scenes/menu_scene/menu.py               |   6 +-
+ src/pacman/utils/pacman_assets.py                  |   2 +-
+ uv.lock                                            | 286 +++++++++++++++++++++
+ 25 files changed, 698 insertions(+), 64 deletions(-)
+
+26c85cc | 2026-11-17 | youssef taoussi | start adding the instruction scene
+ high_scores_players.json                         |  7 ++++
+ src/pacman/__init__.py                           |  2 +-
+ src/pacman/game_state/__init__.py                |  9 +++--
+ src/pacman/scenes/common/__init__.py             |  3 +-
+ src/pacman/scenes/common/maze.py                 | 46 ++++++++++++++++++++++++
+ src/pacman/scenes/instructions_scene/__init__.py | 26 ++++++++++++--
+ src/pacman/scenes/menu_scene/menu_scene.py       |  2 ++
+ src/pacman/scenes/scene_manager/__init__.py      |  3 ++
+ 8 files changed, 91 insertions(+), 7 deletions(-)
+
+fc69d9b | 2026-11-16 | youssefKG | complete high score leaderboard:
+ high_scores.json                                   |  18 +
+ src/assests/ghosts/hungry_pacman.png               | Bin 191795 -> 0 bytes
+ src/core/engine/__init__.py                        |   2 +-
+ src/core/event/__init__.py                         |   3 +-
+ src/core/image/base.py                             |  28 +-
+ src/core/image/frame_image.py                      |   3 -
+ src/core/image/grid_image.py                       |   3 -
+ src/core/image/image_factory.py                    |   8 +-
+ src/core/image/pixel_image.py                      |   4 -
+ src/core/image/png_image.py                        |   5 +-
+ src/core/rgb_colors/__init__.py                    |   5 +-
+ src/core/text/__init__.py                          |  14 +-
+ src/mlx/libmlx.py                                  |  10 +-
+ src/mlx/mlx.h                                      | 958 +++++++++++++++++++++
+ src/pacman/__init__.py                             |   2 +-
+ src/pacman/game_state/__init__.py                  |   6 +-
+ src/pacman/scenes/common/background.py             |   2 +-
+ src/pacman/scenes/high_scores_scene/__init__.py    |   6 +-
+ .../{leader_board.py => leader_board_table.py}     |  55 +-
+ .../scenes/high_scores_scene/player_score.py       |  89 --
+ .../scenes/high_scores_scene/player_score_row.py   | 157 ++++
+ .../players_leaderboard_table_header.py            |  50 ++
+ src/pacman/scenes/instructions_scene/__init__.py   |  25 +
+ src/pacman/scenes/menu_scene/menu.py               |  79 +-
+ src/pacman/scenes/scene_manager/__init__.py        |  16 +-
+ src/pacman/validation_models/__init__.py           |   4 +-
+ 26 files changed, 1361 insertions(+), 191 deletions(-)
+
+2bf7d7d | 2026-11-14 | youssefKG | add nothing
+ high_scores.json                                    | 20 ++++++++++++++++++++
+ src/core/rgb_colors/__init__.py                     |  4 ++--
+ src/pacman/game_state/__init__.py                   | 19 ++++++++++++++++---
+ src/pacman/scenes/common/background.py              |  2 +-
+ src/pacman/scenes/high_scores_scene/leader_board.py | 11 +----------
+ src/pacman/validation_models/__init__.py            |  2 +-
+ 6 files changed, 41 insertions(+), 17 deletions(-)
+
+b80b3ae | 2026-11-14 | youssefKG | add the player score model
+ :w                                                 | 115 ----------------
+ pyproject.toml                                     |   1 +
+ src/assests/backgrounds/screen_big.png             | Bin 0 -> 97632 bytes
+ src/assests/backgrounds/wood_background.png        | Bin 0 -> 72044 bytes
+ src/core/image/base.py                             |   3 +
+ src/core/image/png_image.py                        |  14 +-
+ src/core/rgb_colors/__init__.py                    |   4 +-
+ src/pacman/__init__.py                             |   4 +-
+ src/pacman/config_parser/__init__.py               |   3 +
+ src/pacman/config_parser/config_parser.py          |  18 +++
+ src/pacman/game_state/__init__.py                  |  34 ++++-
+ src/pacman/scenes/high_scores_scene/__init__.py    | 129 ++----------------
+ .../scenes/high_scores_scene/leader_board.py       |  98 ++++++++++++++
+ .../scenes/high_scores_scene/player_score.py       |  89 ++++++++++++
+ src/pacman/validation_models/__init__.py           |  10 ++
+ uv.lock                                            | 149 ++++++++++++++++++++-
+ 16 files changed, 422 insertions(+), 249 deletions(-)
+
+d1810ed | 2026-11-13 | youssefKG | starting the high score scene
+ :w                                              | 115 ++++++++++++++++
+ src/assests/Gold Stone 4_Highlight.png          | Bin 0 -> 3897 bytes
+ src/assests/{ => backgrounds}/background1.png   | Bin
+ src/assests/{ => backgrounds}/background3.png   | Bin
+ src/assests/badges/badges.png                   | Bin 0 -> 40998 bytes
+ src/assests/{ => ghosts}/PacMan.png             | Bin
+ src/assests/{ => ghosts}/greenGhost.png         | Bin
+ src/assests/{ => ghosts}/hungry_pacman.png      | Bin
+ src/assests/grass.png                           | Bin 0 -> 40184 bytes
+ src/core/image/base.py                          |  26 ++--
+ src/pacman/__init__.py                          |   6 +-
+ src/pacman/scenes/base.py                       |   2 +-
+ src/pacman/scenes/common/background.py          |   5 +-
+ src/pacman/scenes/high_scores_scene/__init__.py | 171 ++++++++++++++++++++++++
+ src/pacman/scenes/menu_scene/menu.py            |  44 +++---
+ src/pacman/scenes/menu_scene/menu_scene.py      |   8 +-
+ src/pacman/scenes/scene_manager/__init__.py     |   7 +-
+ 17 files changed, 345 insertions(+), 39 deletions(-)
+
+7807af7 | 2026-11-13 | Youssef Taoussi | we need somme polishing the code  i add scene manager and state manager and make the code more clean and ready to develop the scene logic separatly
+ :w                                                 | 219 --------------
+ src/core/engine/__init__.py                        |   2 +
+ src/core/event/__init__.py                         |  12 +-
+ src/core/image/base.py                             |  33 +-
+ src/core/image/frame_image.py                      |  19 +-
+ src/core/image/grid_image.py                       |   7 +-
+ src/core/image/image_factory.py                    |  10 +-
+ src/core/image/pixel_image.py                      |  10 +-
+ src/core/image/png_image.py                        |   4 +-
+ src/pacman/__init__.py                             |  17 +-
+ src/pacman/game_state/__init__.py                  |  20 +-
+ src/pacman/scenes/__init__.py                      |   6 +-
+ src/pacman/scenes/base.py                          |  25 +-
+ src/pacman/scenes/common/__init__.py               |   4 +-
+ .../common/{bouncing_spirits.py => background.py}  |  49 ++-
+ src/pacman/scenes/game_scene/__init__.py           |   2 +-
+ src/pacman/scenes/game_scene/game_scene.py         |  69 +----
+ src/pacman/scenes/menu_scene/menu.py               | 331 ++++++++-------------
+ src/pacman/scenes/menu_scene/menu_scene.py         |  80 ++---
+ src/pacman/scenes/menu_scene/metatadata.py         |   0
+ src/pacman/scenes/scene_manager/__init__.py        |  35 +++
+ src/pacman/scenes/settings_scene/__init__.py       |  17 ++
+ 22 files changed, 352 insertions(+), 619 deletions(-)
+
+b51513c | 2026-10-29 | Youssef Taoussi | add the banner and somme refactoring
+ :                                          | 250 -----------------------------
+ :w                                         | 219 +++++++++++++++++++++++++
+ src/assests/01.png                         | Bin 0 -> 48094 bytes
+ src/assests/02.png                         | Bin 0 -> 47397 bytes
+ src/assests/03.png                         | Bin 0 -> 45363 bytes
+ src/assests/04.png                         | Bin 0 -> 46239 bytes
+ src/assests/05.png                         | Bin 0 -> 47199 bytes
+ src/assests/06.png                         | Bin 0 -> 49162 bytes
+ src/assests/07.png                         | Bin 0 -> 40524 bytes
+ src/assests/08.png                         | Bin 0 -> 44321 bytes
+ src/assests/09.png                         | Bin 0 -> 48881 bytes
+ src/assests/10.png                         | Bin 0 -> 45866 bytes
+ src/assests/11.png                         | Bin 0 -> 48091 bytes
+ src/assests/12.png                         | Bin 0 -> 39657 bytes
+ src/assests/13.png                         | Bin 0 -> 48290 bytes
+ src/assests/14.png                         | Bin 0 -> 46451 bytes
+ src/assests/15.png                         | Bin 0 -> 47015 bytes
+ src/assests/16.png                         | Bin 0 -> 50305 bytes
+ src/assests/17.png                         | Bin 0 -> 46933 bytes
+ src/assests/18.png                         | Bin 0 -> 44632 bytes
+ src/assests/Ram.png                        | Bin 0 -> 7791 bytes
+ src/assests/banners.rar                    | Bin 0 -> 839451 bytes
+ src/core/image/base.py                     |  10 +-
+ src/pacman/scenes/menu_scene/menu.py       |  68 ++++----
+ src/pacman/scenes/menu_scene/menu_scene.py |  29 +++-
+ 25 files changed, 284 insertions(+), 292 deletions(-)
+
+ea931da | 2026-10-29 | Youssef Taoussi | a huge portion of tiny 2d is done it need somme refactoring and clean up and we need to have good structure of game loop
+ :                                          | 250 +++++++++++++++++++++++++++++
+ src/core/__init__.py                       |   5 +-
+ src/core/engine/__init__.py                |  11 +-
+ src/core/event/__init__.py                 |  58 ++++---
+ src/core/image/base.py                     |  30 ++--
+ src/mlx/libmlx.py                          |   5 +-
+ src/pacman/__init__.py                     |   7 +-
+ src/pacman/game_state/__init__.py          |  13 +-
+ src/pacman/scenes/base.py                  |   4 +-
+ src/pacman/scenes/menu_scene/menu.py       | 236 +++++++++++++++++----------
+ src/pacman/scenes/menu_scene/menu_scene.py |  19 ++-
+ 11 files changed, 488 insertions(+), 150 deletions(-)
+
+412d93c | 2026-10-29 | Youssef Taoussi | start add ing the event handler but im not sure about the design of it
+ ;                                          | 58 ------------------------------
+ src/core/engine/__init__.py                |  6 +++-
+ src/core/event/__init__.py                 | 46 ++++++++++++++++++++++--
+ src/core/image/base.py                     | 41 ++++++++++++++++-----
+ src/core/image/frame_image.py              | 55 +++++++++++++++++-----------
+ src/core/image/grid_image.py               |  3 ++
+ src/core/image/image_factory.py            |  8 ++++-
+ src/core/image/pixel_image.py              |  3 ++
+ src/core/image/png_image.py                |  4 ++-
+ src/core/text/__init__.py                  | 26 +++++++++++++-
+ src/core/vector2/__init__.py               |  3 --
+ src/mlx/libmlx.py                          | 15 +++++++-
+ src/pacman/scenes/menu_scene/menu.py       | 12 ++++---
+ src/pacman/scenes/menu_scene/menu_scene.py |  9 +++++
+ src/pacman/utils/pacman_assets.py          |  3 +-
+ 15 files changed, 188 insertions(+), 104 deletions(-)
+
+31ab2ca | 2026-10-17 | Youssef Taoussi | separate branch for engine:
+ ;                                             | 58 +++++++++++++++++++++++++++
+ src/core/{event_handler => event}/__init__.py |  2 +-
+ src/core/image/base.py                        | 40 +++++++++++++++---
+ src/core/image/frame_image.py                 | 10 ++---
+ src/core/image/grid_image.py                  | 21 +++-------
+ src/core/image/pixel_image.py                 | 22 ++--------
+ src/core/image/png_image.py                   | 15 ++++---
+ src/mlx/libmlx.py                             | 21 ++++++++--
+ src/pacman/scenes/common/bouncing_spirits.py  |  4 +-
+ src/pacman/scenes/menu_scene/menu_scene.py    |  2 +-
+ 10 files changed, 138 insertions(+), 57 deletions(-)
+
+29fcc2b | 2026-10-17 | Youssef Taoussi | add the image childrens only need to call renderer in image and it will renderer all it 's childrens
+ src/core/image/base.py                     |  7 ++-
+ src/core/image/grid_image.py               |  3 ++
+ src/core/image/pixel_image.py              |  3 ++
+ src/pacman/scenes/menu_scene/menu.py       | 74 ++++++------------------------
+ src/pacman/scenes/menu_scene/menu_scene.py |  1 -
+ 5 files changed, 25 insertions(+), 63 deletions(-)
+
+baa3951 | 2026-10-15 | Youssef Taoussi | complete the question cache and tomorrow will be tested
+ :w                                   | 178 -----------------------------------
+ README.md                            |   2 +
+ src/core/event_handler/__init__.py   |   1 +
+ src/pacman/scenes/menu_scene/menu.py |   4 +-
+ 4 files changed, 5 insertions(+), 180 deletions(-)
+
+5de2e82 | 2026-10-11 | Youssef Taoussi | learning about scene graph and add somme small example in playground that demonstrate the idea
+ :w                                   | 178 +++++++++++++++++++++++++++++++++++
+ playground/scene_graph.py            |  36 +++++++
+ src/core/event_handler/__init__.py   |  10 ++
+ src/core/image/base.py               |   6 ++
+ src/core/image/frame_image.py        |   1 +
+ src/pacman/__init__.py               |   4 +-
+ src/pacman/scenes/menu_scene/menu.py |  14 +--
+ 7 files changed, 239 insertions(+), 10 deletions(-)
+
+f881f9b | 2026-10-11 | Youssef Taoussi | start adding the blue ghost that start from right box edge the go down the bottom of box (not finished yest)
+ src/core/image/base.py                     |  2 +-
+ src/pacman/scenes/menu_scene/menu.py       | 74 +++++++++++++++++-------------
+ src/pacman/scenes/menu_scene/menu_scene.py |  5 +-
+ 3 files changed, 45 insertions(+), 36 deletions(-)
+
+04e0450 | 2026-10-11 | Youssef Taoussi | remove the scene base class from src/core to src/pacman/scenes/base.py and working on the menu
+ README.md                                          |   4 +
+ "\\"                                               |  70 ------
+ src/assests/alpha/alpha.png                        | Bin 243929 -> 0 bytes
+ .../{blueGhost.png => ghosts/blue_ghost.png}       | Bin
+ .../{orangeGhost.png => ghosts/dark_orange.png}    | Bin
+ src/assests/{ => ghosts}/orange_ghost.png          | Bin
+ src/assests/{redGhost.png => ghosts/red_ghost.png} | Bin
+ src/core/__init__.py                               |   2 -
+ src/core/image/base.py                             |   4 +-
+ src/core/image/png_image.py                        |   2 +-
+ src/core/rgb_colors/__init__.py                    |   5 +-
+ src/core/scene/__init__.py                         |  18 --
+ src/core/text/__init__.py                          |   8 +-
+ src/core/text/bit_map_font.py                      | 257 ---------------------
+ src/mlx/libmlx.py                                  |   2 +-
+ src/pacman/__init__.py                             |  11 +-
+ src/pacman/scenes/__init__.py                      |   5 +-
+ src/pacman/scenes/base.py                          |   4 +-
+ src/pacman/scenes/common/__init__.py               |   3 +
+ src/pacman/scenes/common/bouncing_spirits.py       |  77 ++++++
+ src/pacman/scenes/menu_scene/__init__.py           |   1 -
+ src/pacman/scenes/menu_scene/menu.py               | 230 ++++++++++++++++++
+ src/pacman/scenes/menu_scene/menu_scene.py         | 216 ++---------------
+ src/pacman/scenes/menu_scene/metatadata.py         |   0
+ src/pacman/utils/__init__.py                       |   3 +
+ src/pacman/utils/pacman_assets.py                  |   7 +
+ src/test.json                                      |  25 --
+ src/test.py                                        |  16 --
+ test.txt                                           |   1 -
+ 29 files changed, 358 insertions(+), 613 deletions(-)
+
+5a3eced | 2026-10-10 | hicham-darw | import GameScene in __init__.py (for working in hel-hamo machine)
+ src/pacman/scenes/__init__.py | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+b308501 | 2026-10-10 | hicham-darw | Merge branch 'master' of github.com:youssefKG/PAC_MAN_TEAM_1337
+0934230 | 2026-10-10 | hicham-darw | build scene for game and rendering the maze
+ src/pacman/__init__.py                     |  4 +-
+ src/pacman/scenes/game_scene/__init__.py   |  3 +-
+ src/pacman/scenes/game_scene/game_scene.py | 61 ++++++++++++++++++++++++++----
+ 3 files changed, 57 insertions(+), 11 deletions(-)
+
+ce9f24a | 2026-10-10 | youssef taoussi | starting creating the menu scene
+ src/assests/background1.png                        | Bin 0 -> 9536 bytes
+ src/assests/background3.png                        | Bin 0 -> 22048 bytes
+ src/assests/backgrounds/cenote_light_beam.png      | Bin 0 -> 18581 bytes
+ src/assests/cloud5.png                             | Bin 0 -> 3873 bytes
+ .../menu/{04 Border 01.png => green_menu.png}      | Bin
+ src/core/image/pixel_image.py                      |   1 -
+ src/core/image/png_image.py                        |   2 +
+ src/core/rgb_colors/__init__.py                    |   2 +-
+ src/core/text/__init__.py                          |  11 ++-
+ src/pacman/scenes/menu_scene/menu_scene.py         |  97 +++++++++++++++++----
+ 10 files changed, 92 insertions(+), 21 deletions(-)
+
+e48b59b | 2026-10-10 | youssef taoussi | .p { 	text-align: center; }
+ "\\"                                       | 70 ++++++++++++++++++++++++++++++
+ src/core/engine/__init__.py                |  4 +-
+ src/core/image/base.py                     | 14 ++----
+ src/core/text/__init__.py                  |  8 +++-
+ src/pacman/scenes/menu_scene/menu_scene.py |  6 +--
+ 5 files changed, 85 insertions(+), 17 deletions(-)
+
+507173a | 2026-10-10 | youssef taoussi | add the builder for classes
+ src/core/image/base.py                     |   9 +-
+ src/core/image/grid_image.py               |   2 +-
+ src/core/image/png_image.py                |   7 +-
+ src/core/text/bit_map_font.py              | 257 +++++++++++++++++++++++++++++
+ src/pacman/scenes/menu_scene/menu_scene.py |  21 ++-
+ test.txt                                   |   1 +
+ 6 files changed, 276 insertions(+), 21 deletions(-)
+
+f4ae3fd | 2026-10-10 | Youssef Taoussi | Merge branch 'master' of github.com:youssefKG/PAC_MAN_TEAM_1337
+ff889f4 | 2026-10-10 | Youssef Taoussi | ADD THE BUILDER PATTERN TO THE IMAGES
+ src/core/engine/__init__.py                |  2 --
+ src/core/image/base.py                     | 32 ++++++++++++--------
+ src/core/image/frame_image.py              | 19 +++++++-----
+ src/core/image/grid_image.py               | 30 +++++++++++--------
+ src/core/image/image_factory.py            |  5 ----
+ src/core/image/pixel_image.py              | 14 +++++----
+ src/core/image/png_image.py                | 13 ++++++--
+ src/core/image/text_image.py               |  2 --
+ src/core/text/__init__.py                  | 14 ++++-----
+ src/pacman/scenes/menu_scene/menu_scene.py | 48 ++++++++++++++----------------
+ 10 files changed, 96 insertions(+), 83 deletions(-)
+
+1eb149a | 2026-10-10 | hicham-darw | add som image frames and mazegen
+ mazegenerator-2.1.0-py3-none-any.whl       | Bin 0 -> 5150 bytes
+ playground/HINT.md                         |  18 ++++++++++++++++++
+ src/assests/hungry_pacman.png              | Bin 0 -> 191795 bytes
+ src/assests/normal_pacman.png              | Bin 0 -> 237214 bytes
+ src/pacman/scenes/game_scene/__init__.py   |   4 ++++
+ src/pacman/scenes/game_scene/game_scene.py |  22 ++++++++++++++++++++++
+ 6 files changed, 44 insertions(+)
+
+44cecb1 | 2026-10-10 | Youssef Taoussi | add the bit map text with somme bugs in position
+ src/core/engine/__init__.py                |   7 +-
+ src/core/image/base.py                     |   4 +-
+ src/core/image/pixel_image.py              |   3 +-
+ src/core/text/__init__.py                  |  60 ++-
+ src/core/text/characteres_bit_map.py       | 568 +++++++++++++++++++++++++++++
+ src/mlx/libmlx.py                          |  21 +-
+ src/pacman/scenes/menu_scene/menu_scene.py |  24 +-
+ 7 files changed, 635 insertions(+), 52 deletions(-)
+
+6e70ddb | 2026-10-09 | Youssef Taoussi | .
+ src/pacman/__init__.py                     |  6 +++---
+ src/pacman/scenes/menu_scene/menu_scene.py | 12 ++++++------
+ 2 files changed, 9 insertions(+), 9 deletions(-)
+
+407fe22 | 2026-10-09 | Youssef Taoussi | make the images support the text and other things
+ src/assests/mapPack_vector.svg                   | 16060 +++++++++++++++++++++
+ src/core/__init__.py                             |     4 +-
+ src/core/engine/__init__.py                      |    15 +
+ src/core/image/base.py                           |    30 +-
+ src/core/image/grid_image.py                     |     2 +
+ src/core/image/pixel_image.py                    |     2 +
+ src/core/rgb_colors/__init__.py                  |     2 +-
+ src/core/text/__init__.py                        |    82 +
+ src/mlx/libmlx.py                                |     2 +-
+ src/pacman/__init__.py                           |     6 +-
+ src/pacman/scenes/menu_scene/__init__.py         |     4 +
+ src/pacman/scenes/{ => menu_scene}/menu_scene.py |    47 +-
+ 12 files changed, 16230 insertions(+), 26 deletions(-)
+
+b1a1947 | 2026-10-09 | Youssef Taoussi | add the relative width the center possiblity
+ README.md                                          |   5 +-
+ .../menu/{11 Border 01.png => nourdine.png}        | Bin
+ src/assests/nourdine.png                           | Bin 0 -> 41870 bytes
+ src/core/engine/__init__.py                        |   5 +-
+ src/core/image/base.py                             |  35 +++++----
+ src/core/image/frame_image.py                      |   1 -
+ src/core/image/grid_image.py                       |   1 -
+ src/core/image/pixel_image.py                      |   1 -
+ src/core/image/text_image.py                       |   2 +
+ src/core/rgb_colors/__init__.py                    |   1 +
+ src/pacman/__init__.py                             |   7 +-
+ src/pacman/scenes/menu_scene.py                    |  85 ++++++++++++++-------
+ 12 files changed, 96 insertions(+), 47 deletions(-)
+
+0a62ce8 | 2026-10-08 | youssef taoussi | add relative position with percent and other stuff
+ src/core/engine/__init__.py     |  2 +-
+ src/core/image/base.py          | 38 +++++++++++++++++-------
+ src/core/image/frame_image.py   |  4 +--
+ src/core/image/grid_image.py    |  3 +-
+ src/core/image/image_factory.py |  5 ++--
+ src/core/image/pixel_image.py   |  4 +--
+ src/core/image/png_image.py     |  2 +-
+ src/pacman/__init__.py          | 66 -----------------------------------------
+ src/pacman/scenes/menu_scene.py | 37 ++++++++++++-----------
+ 9 files changed, 56 insertions(+), 105 deletions(-)
+
+6981fde | 2026-10-08 | Youssef Taoussi | add relative position and relative width
+ src/core/engine/__init__.py     |  16 +++--
+ src/core/image/__init__.py      |   5 +-
+ src/core/image/base.py          |  52 +++++++++++++--
+ src/core/image/frame_image.py   |  17 ++---
+ src/core/image/grid_image.py    |  10 +--
+ src/core/image/image_factory.py |  20 ++++--
+ src/core/image/pixel_image.py   |  18 +++--
+ src/core/image/png_image.py     |   8 ++-
+ src/core/rgb_colors/__init__.py |  56 ++++++++--------
+ src/core/vector2/__init__.py    |   5 +-
+ src/mlx/libmlx.py               |  67 ++++++++++++-------
+ src/pacman/scenes/menu_scene.py | 142 +++++++++++++++++++++++++---------------
+ 12 files changed, 262 insertions(+), 154 deletions(-)
+
+ddf67bb | 2026-10-06 | Youssef Taoussi | add image animation in background of pacman and ghosts
+ :w                                           |  69 -----------------
+ pyproject.toml                               |   1 +
+ src/assests/animated_spinners/spinner_01.png | Bin 0 -> 4803 bytes
+ src/assests/animated_spinners/spinner_2.png  | Bin 0 -> 4855 bytes
+ src/assests/animated_spinners/spinner_3.png  | Bin 0 -> 4335 bytes
+ src/assests/blue_ghost_static.png            | Bin 0 -> 52074 bytes
+ src/assests/ghost_static.png                 | Bin 0 -> 1698 bytes
+ src/assests/pacman_static.png                | Bin 0 -> 3176 bytes
+ src/core/__init__.py                         |   5 +-
+ src/core/engine/__init__.py                  |  19 ++++-
+ src/core/image/__init__.py                   |   6 +-
+ src/core/image/base.py                       |  15 +++-
+ src/core/image/frame_image.py                |  20 +++--
+ src/core/image/image_factory.py              |  13 ++++
+ src/core/image/png_image.py                  |  48 ++++++++++++
+ src/core/vector2/__init__.py                 |   9 ++-
+ src/mlx/example.py                           |  31 +++++---
+ src/mlx/libmlx.py                            |  63 ++++++++++-----
+ src/pacman/__init__.py                       | 111 +++++++++++++++------------
+ src/pacman/scenes/__init__.py                |   4 +
+ src/pacman/scenes/menu_scene.py              |  92 +++++++++++++++++++---
+ src/test.py                                  |  13 +++-
+ uv.lock                                      |  75 ++++++++++++++++++
+ 23 files changed, 415 insertions(+), 179 deletions(-)
+
+7cb8fb7 | 2026-10-05 | Youssef Taoussi | add grid image and it's working good
+ :w                                                 |  69 +++++++
+ src/assests/{Menu => menu}/02 Border 01.png        | Bin
+ src/assests/{Menu => menu}/03 Border 01.png        | Bin
+ src/assests/{Menu => menu}/04 Border 01.png        | Bin
+ src/assests/{Menu => menu}/05 Border 01.png        | Bin
+ src/assests/{Menu => menu}/06 Border 01.png        | Bin
+ src/assests/{Menu => menu}/07 Border 01.png        | Bin
+ src/assests/{Menu => menu}/08 Border 01.png        | Bin
+ src/assests/{Menu => menu}/09 Border 01.png        | Bin
+ src/assests/{Menu => menu}/10 Border 01.png        | Bin
+ src/assests/{Menu => menu}/11 Border 01.png        | Bin
+ src/assests/{Menu => menu}/12 Border 01.png        | Bin
+ src/assests/{Menu => menu}/13 Border 01.png        | Bin
+ src/assests/{Menu => menu}/14 Border 01.png        | Bin
+ src/assests/{Menu => menu}/15 Border 01.png        | Bin
+ src/assests/{Menu => menu}/16 Border 01.png        | Bin
+ .../01 Border 01.png => menu/orange_border.png}    | Bin
+ src/core/__init__.py                               |   7 +-
+ src/core/engine/__init__.py                        |  19 +-
+ src/core/image/__init__.py                         | 214 ++-------------------
+ src/core/image/base.py                             |  22 +--
+ src/core/image/frame_image.py                      |  70 +++++++
+ src/core/image/grid_image.py                       |  60 ++++++
+ src/core/image/image_factory.py                    |  68 +++++++
+ src/core/image/pixel_image.py                      |  46 +++++
+ src/core/rgb_colors/__init__.py                    |   2 +-
+ src/mlx/libmlx.py                                  |  68 ++++---
+ src/pacman/__init__.py                             |  30 ++-
+ src/pacman/scenes/menu_scene.py                    |  21 +-
+ src/test.py                                        | 165 +---------------
+ 30 files changed, 435 insertions(+), 426 deletions(-)
+
+3093477 | 2026-10-04 | Youssef Taoussi | starting adding the scene and the frame images
+ README.md                            |   1 +
+ pyproject.toml                       |   3 +
+ src/assests/Menu/01 Border 01.png    | Bin 0 -> 40373 bytes
+ src/assests/Menu/02 Border 01.png    | Bin 0 -> 41987 bytes
+ src/assests/Menu/03 Border 01.png    | Bin 0 -> 43140 bytes
+ src/assests/Menu/04 Border 01.png    | Bin 0 -> 43545 bytes
+ src/assests/Menu/05 Border 01.png    | Bin 0 -> 45170 bytes
+ src/assests/Menu/06 Border 01.png    | Bin 0 -> 42347 bytes
+ src/assests/Menu/07 Border 01.png    | Bin 0 -> 39106 bytes
+ src/assests/Menu/08 Border 01.png    | Bin 0 -> 39209 bytes
+ src/assests/Menu/09 Border 01.png    | Bin 0 -> 39512 bytes
+ src/assests/Menu/10 Border 01.png    | Bin 0 -> 40004 bytes
+ src/assests/Menu/11 Border 01.png    | Bin 0 -> 41870 bytes
+ src/assests/Menu/12 Border 01.png    | Bin 0 -> 40752 bytes
+ src/assests/Menu/13 Border 01.png    | Bin 0 -> 32874 bytes
+ src/assests/Menu/14 Border 01.png    | Bin 0 -> 39909 bytes
+ src/assests/Menu/15 Border 01.png    | Bin 0 -> 39215 bytes
+ src/assests/Menu/16 Border 01.png    | Bin 0 -> 34761 bytes
+ src/assests/alpha/alpha.png          | Bin 0 -> 243929 bytes
+ src/assests/animated_spinners/00.png | Bin 0 -> 27474 bytes
+ src/assests/animated_spinners/01.png | Bin 0 -> 47294 bytes
+ src/assests/sandclock_V_1_1/1.png    | Bin 0 -> 6108 bytes
+ src/assests/sandclock_V_1_1/2.png    | Bin 0 -> 6104 bytes
+ src/assests/sandclock_V_1_1/3.png    | Bin 0 -> 6136 bytes
+ src/assests/sandclock_V_1_1/4.png    | Bin 0 -> 6089 bytes
+ src/assests/sandclock_V_1_1/5.png    | Bin 0 -> 6064 bytes
+ src/assests/sandclock_V_1_1/GIF.gif  | Bin 0 -> 8355 bytes
+ src/core/__init__.py                 |  10 +-
+ src/core/engine/__init__.py          |  62 +++++++++++--
+ src/core/image/__init__.py           | 147 ++++++++++++++---------------
+ src/core/image/base.py               |  41 +++++++-
+ src/core/scene/__init__.py           |  18 ++++
+ src/core/vector2/__init__.py         |   1 -
+ src/libc_test.py                     |  21 -----
+ src/mlx/libmlx.py                    |  29 ++++--
+ src/pacman/__init__.py               |  60 +++++++-----
+ src/pacman/game_state/__init__.py    |   7 ++
+ src/pacman/scenes/__init__.py        |   0
+ src/pacman/scenes/base.py            |   5 +
+ src/pacman/scenes/menu_scene.py      |  10 ++
+ src/test.json                        |  25 +++++
+ src/test.py                          | 175 +++++++++++++++++++++++++++++++----
+ uv.lock                              |  99 +++++++++++++++++++-
+ 43 files changed, 555 insertions(+), 159 deletions(-)
+
+62fa563 | 2026-10-04 | youssef taoussi | add pacman assets
+ src/assests/BigCoin.png            | Bin 0 -> 344 bytes
+ src/assests/BigCoinTransparent.png | Bin 0 -> 349 bytes
+ src/assests/Coin.png               | Bin 0 -> 322 bytes
+ src/assests/CoinTransparent.png    | Bin 0 -> 309 bytes
+ src/assests/PacMan.png             | Bin 0 -> 639 bytes
+ src/assests/Tileset.png            | Bin 0 -> 1444 bytes
+ src/assests/blueGhost.png          | Bin 0 -> 615 bytes
+ src/assests/greenGhost.png         | Bin 0 -> 571 bytes
+ src/assests/orangeGhost.png        | Bin 0 -> 629 bytes
+ src/assests/pacman.aseprite        | Bin 0 -> 328172 bytes
+ src/assests/redGhost.png           | Bin 0 -> 572 bytes
+ src/assests/yellowGhost.png        | Bin 0 -> 571 bytes
+ 12 files changed, 0 insertions(+), 0 deletions(-)
+
+17d7277 | 2026-10-04 | youssef taoussi | add vector movement
+ :w                           | 471 -------------------------------------------
+ src/core/image/__init__.py   |  25 ++-
+ src/core/vector2/__init__.py |  19 ++
+ src/pacman/__init__.py       |   4 +-
+ 4 files changed, 33 insertions(+), 486 deletions(-)
+
+c297bb5 | 2026-10-04 | Youssef Taoussi | add the frames images
+ :w                              | 471 ++++++++++++++++++++++++++++++++++++++++
+ src/core/engine/__init__.py     |   4 +-
+ src/core/image/__init__.py      | 103 ++++-----
+ src/core/image/base.py          |   5 +-
+ src/core/rgb_colors/__init__.py |   4 +-
+ src/libc_test.py                |  21 ++
+ src/mlx/libmlx.py               |  48 +++-
+ src/pacman/__init__.py          |  28 +--
+ src/test.py                     |   6 +-
+ 9 files changed, 614 insertions(+), 76 deletions(-)
+
+5db956b | 2026-10-03 | youssef taoussi | .
+ 3         | 136 --------------------------------------------------------------
+ README.md |   2 +
+ 2 files changed, 2 insertions(+), 136 deletions(-)
+
+734c979 | 2026-10-03 | youssef taoussi | start learning about ctypes
+ src/pacman/__init__.py | 20 ++++++++++----------
+ src/test.py            | 25 +++++++++++++++++++++++++
+ 2 files changed, 35 insertions(+), 10 deletions(-)
+
+1739430 | 2026-10-02 | youssef taoussi | start building the engine
+ .gitignore                      | 220 ++++++++++++++++++++++++++++++++++++++++
+ .python-version                 |   1 +
+ 3                               | 136 +++++++++++++++++++++++++
+ main.py                         |   6 --
+ pyproject.toml                  |   7 +-
+ src/__main__.py                 |   8 ++
+ src/assests/orange_ghost.png    | Bin 0 -> 558 bytes
+ src/core/__init__.py            |  13 +++
+ src/core/engine/__init__.py     |  60 +++++++++++
+ src/core/image/__init__.py      | 198 ++++++++++++++++++++++++++++++++++++
+ src/core/image/base.py          | 109 +++++---------------
+ src/core/mlx/__init__.py        |  28 -----
+ src/core/rgb_colors/__init__.py |  38 +++++++
+ src/core/scene/__init__.py      |  19 ----
+ src/core/vector2/__init__.py    |   2 -
+ src/core/window/__init__.py     |   0
+ src/mlx/example.py              |   3 +-
+ src/mlx/libmlx.py               | 112 ++++++++++++++++++--
+ src/pacman/__init__.py          |  51 ++++++++++
+ src/pacman/__main__.py          |   0
+ src/utils/__init__.py           |  20 ++--
+ uv.lock                         |  26 ++---
+ 22 files changed, 881 insertions(+), 176 deletions(-)
+
+10e0276 | 2026-09-29 | Youssef Taoussi | testing the water
+ .gitignore                   | 216 -------------------------------------------
+ .python-version              |   1 -
+ pyproject.toml               |   5 +
+ src/.python-version          |   1 -
+ src/core/image/base.py       |  84 +++++++++++++++++
+ src/core/mlx/__init__.py     |  28 ++++++
+ src/core/scene/__init__.py   |  19 ++++
+ src/core/vector2/__init__.py |  43 +++++++++
+ src/core/window/__init__.py  |   0
+ src/main.py                  |   6 --
+ src/{ => mlx}/example.py     |   2 +-
+ src/{ => mlx}/libmlx.py      |   0
+ src/{ => mlx}/libmlx42.a     | Bin
+ src/mlx/libmlx42.so          | Bin 0 -> 307280 bytes
+ src/mlx/main.py              |   0
+ src/pacman/__main__.py       |   0
+ src/pyproject.toml           |   9 --
+ src/utils/__init__.py        | 130 ++++++++++++++++++++++++++
+ src/uv.lock => uv.lock       |  26 +++---
+ 19 files changed, 325 insertions(+), 245 deletions(-)
+
+c384eb8 | 2026-09-28 | Youssef Taoussi | first commit
+ .gitignore          | 216 +++++++++++++++++++++++++++++++++
+ .python-version     |   1 +
+ README.md           |   0
+ main.py             |   6 +
+ pyproject.toml      |   7 ++
+ src/.python-version |   1 +
+ src/README.md       |  30 +++++
+ src/example.py      |  90 ++++++++++++++
+ src/libmlx.py       | 337 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+ src/libmlx42.a      | Bin 0 -> 461676 bytes
+ src/main.py         |   6 +
+ src/pyproject.toml  |   9 ++
+ src/uv.lock         |  42 +++++++
+ 13 files changed, 745 insertions(+)
