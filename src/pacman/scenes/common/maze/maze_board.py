@@ -1,4 +1,13 @@
-from src.core import FrameImage, PixelImage, GridImage, Engine, ImageType, RgbColors , Container
+from src.core import (
+    FrameImage,
+    PixelImage,
+    GridImage,
+    Engine,
+    ImageType,
+    RgbColors ,
+    Container,
+    BaseImage
+)
 from dataclasses import dataclass
 from src.pacman.scenes.common.maze.maze import Maze
 
@@ -128,6 +137,7 @@ class _HeartsCapsuleComponent:
         for heart in self.__hearts:
             heart.mount()
 
+
 class _TimeCapsuleComponent:
     def __init__(self, engine: Engine, maze_wrapper: GridImage, capsule_time: float) -> None:
         self.__engine: Engine = engine
@@ -221,6 +231,68 @@ class _TimeCapsuleComponent:
     def time_passed(self) -> float:
         return self.__time_passed
 
+class _Banner:
+    def __init__(
+        self,
+        engine: Engine,
+        parent: BaseImage,
+        width: float,
+        height: float,
+        position: tuple[float | int, float | int],
+        text: str,
+    ) -> None:
+        self.__engine: Engine = engine
+        self.__parent: BaseImage = parent
+        self.__width: float = width
+        self.__height: float = height
+        self.__position: tuple[float | int, float | int] = position
+        self.__text: str = text
+        self.__container: GridImage =  self.__new_container()
+        self.__text_container: PixelImage = self.__new_text_container()
+
+
+    def __new_container(self) -> GridImage:
+        return self.__engine.new_image(
+            image_type=ImageType.GRID_IMAGE,
+            width=self.__width,
+            height=self.__height,
+            col=1,
+            row=1,
+            total_cols=5,
+            total_rows=4,
+            path="src/assests/menu/green_menu.png",
+            position=self.__position
+        ).set_parent(self.__parent).center_x().create()
+
+    def __new_text_container(self) -> PixelImage:
+        text_container: PixelImage = self.__engine.new_image(
+                image_type=ImageType.PIXEL_IMAGE,
+                width=.8,
+                height=.8,
+                position=(.5, .5),
+        ).set_parent(self.__container).to_center().create()
+        text_container.set_background_color(RgbColors.GREEN)
+        text_container.add_text(
+            text=self.__engine.new_text(
+                text=self.__text,
+                color=RgbColors.WHITE,
+                font_size=int(text_container.height) * .3,
+                lettere_spacing=0
+            ).to_center(),
+            position=(.5, .5)
+        )
+        return text_container
+
+    def mount(self) -> None:
+        self.__container.mount()
+        self.__text_container.mount()
+
+    def unmount(self) -> None:
+        self.__container.unmount()
+        self.__text_container.unmount()
+
+
+
 class _PacgumCapsule:
     def __init__(self, engine: Engine, maze_wrapper: GridImage, total_pacgums: int) -> None:
         self.__engine: Engine = engine
@@ -231,42 +303,15 @@ class _PacgumCapsule:
         self.__pacgums_background: PixelImage = self.__new_score_background()
         self.__total_pacgums_part: Container = self.__new_total_pacgums_part()
         self.__eaten_pacgums_part: Container = self.__new_eaten_pacgums_part()
-        self.__banner_wrapper: GridImage = self.__new_banner()
-        self.__text_container: PixelImage = self.__new_text_container()
-        
-
-    def __new_banner(self) -> GridImage:
-        return self.__engine.new_image(
-                image_type=ImageType.GRID_IMAGE,
-                width=.6,
-                height=.8,
-                col=1,
-                row=1,
-                total_cols=5,
-                total_rows=4,
-                path="src/assests/menu/green_menu.png",
-                position=(.5, -.76)
-            ).set_parent(self.__container).center_x().create()
-    
-    def __new_text_container(self) -> PixelImage:
-        text: str = "PACGUMS"
-        text_container: PixelImage = self.__engine.new_image(
-                image_type=ImageType.PIXEL_IMAGE,
-                width=.8,
-                height=.8,
-                position=(.5, .5),
-        ).set_parent(self.__banner_wrapper).to_center().create()
-        text_container.set_background_color(RgbColors.GREEN)
-        text_container.add_text(
-            text=self.__engine.new_text(
-                text="PACGUMS",
-                color=RgbColors.WHITE,
-                font_size=int(text_container.height) * .4,
-                lettere_spacing=0
-            ).to_center(),
-            position=(.5, .5)
+        self.__banner: _Banner = _Banner(
+            engine=self.__engine,
+            parent=self.__container,
+            width=.7,
+            height=.8,
+            text="PACGUMS",
+            position=(.5, -.76)
         )
-        return text_container
+        
 
     def mount(self) -> None:
         for component in (
@@ -274,8 +319,7 @@ class _PacgumCapsule:
             self.__pacgums_background,
             self.__eaten_pacgums_part,
             self.__total_pacgums_part,
-            self.__banner_wrapper,
-            self.__text_container
+            self.__banner,
         ):
             component.mount()
 
@@ -285,7 +329,7 @@ class _PacgumCapsule:
             self.__pacgums_background,
             self.__eaten_pacgums_part,
             self.__total_pacgums_part,
-            self.__banner_wrapper,
+            self.__banner,
             self.__container
         ):
             component.unmount()
@@ -401,7 +445,14 @@ class _ScoreCapsule:
         self.__engine: Engine = engine
         self.__maze_wrapper: GridImage = maze_wrapper
         self.__container: GridImage = self.__new_container()
-
+        self.__banner: _Banner = _Banner(
+            engine=self.__engine,
+            parent=self.__container,
+            position=(0.5, 0.94),
+            width=0.7,
+            height=0.7,
+            text="SCORE"
+        )
 
     def __new_container(self) -> GridImage:
         container: GridImage = self.__engine.new_image(
@@ -422,9 +473,11 @@ class _ScoreCapsule:
 
     def mount(self) -> None:
         self.__container.mount()
+        self.__banner.mount()
 
     def unmount(self) -> None:
         self.__container.unmount()
+        self.__banner.unmount()
 
 class MazeBoard:
     """Manages the maze board's HUD components and game state.
