@@ -147,7 +147,7 @@ class Message:
         container.add_text(
             text=self.__engine.new_text(
                 text= _VICTORY_TITLE if self.__status == TutorialStep.VICTORY else _DEFEAT_TITLE,
-                font_size=int(container.width * 0.06),
+                font_size=int(container.width * .06),
                 lettere_spacing=0,
                 color=RgbColors.WHITE,
             ).to_center(),

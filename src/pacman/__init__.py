@@ -1,5 +1,5 @@
 import sys
-from src.pacman.game_state import GameStateManager
+from src.pacman.game_state import GameStateManager, GameState
 from src.core import (
     Engine,
     engine,
@@ -18,10 +18,11 @@ class Pacman:
 
         self.__engine: Engine = engine(
            title="PACMAN",
-           monitor_size=True,
+           window_width=2200,
+           # monitor_size=True,
+           window_height=1500
         )
-
-        self.__game_state_manager: GameStateManager = GameStateManager()
+        self.__game_state_manager: GameStateManager = GameStateManager(default_state=GameState.INSTRUCTIONS)
         self.__scene_manager: SceneManager = SceneManager(
             engine=self.__engine,
             game_state_manager=self.__game_state_manager,
@@ -33,4 +34,3 @@ class Pacman:
 
 
 __all__ = ["Pacman"]
-

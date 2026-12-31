@@ -15,7 +15,3 @@ class GamePlayState(Enum):
 class CheatModeState(Enum):
     IS_ACTIVE = auto()
     IS_INACTIVE = auto()
-
-
-   
-

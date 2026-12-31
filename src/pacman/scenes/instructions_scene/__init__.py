@@ -259,6 +259,9 @@ class InstructionsScene(BaseScene):
         for pacgum in self.__pacgums:
             if pacgum:
                 pacgum.unmount()
+        if self.__state.tutorial_step == TutorialStep.RESPAWN_TIME_CLOCK:
+            self.__timer.unmount()
+
     # **************************** START EVENTS ********************
         for super_pacgum in self.__super_pacgums:
             super_pacgum.unmount()
@@ -432,6 +435,8 @@ class InstructionsScene(BaseScene):
                 self.__state.tutorial_step = TutorialStep.EAT_SUPER_PACGUM
                 self.__state.super_pacgum_remaining_time = self.__state.super_pacgum_time
                 self.__state.eaten_gums_counter += 1
+                self.__state.score += self.__state.score_per_super_pacgum
+                self.__maze_board.update_score(self.__state.score)
     
     def __detect_collision_with_ghost(self) -> None:
         if self.__pacman.is_collide(self.__blinky):
@@ -447,6 +452,7 @@ class InstructionsScene(BaseScene):
                 case TutorialStep.SUPER_PACGUM_ACTIVATION:
                     self.__state.score += self.__state.ghost_score
                     self.__blinky.set_position(*self.__col_row_to_x_y_on_maze(0, 0))
+                    self.__maze_board.update_score(self.__state.score)
                 case _:
                     ...
 
@@ -459,7 +465,8 @@ class InstructionsScene(BaseScene):
         if pacgum is not None and not pacgum.is_eaten and self.__pacman.is_collide(pacgum):
             self.__state.eaten_gums_counter += 1
             self.__state.score += self.__state.score_per_pacgum
-            self.__maze_board.update_score(self.__state.eaten_gums_counter)
+            self.__maze_board.update_pacgums(self.__state.eaten_gums_counter)
+            self.__maze_board.update_score(self.__state.score)
             pacgum.set_is_eaten(True)
             pacgum.unmount()
     # ********************************* COLLISIONS START *******************************************

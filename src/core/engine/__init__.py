@@ -108,7 +108,6 @@ class Engine:
         width: int | float,
         height: int | float,
         image_type: Literal[ImageType.PIXEL_IMAGE],
-        path: str = "",
         position: tuple[int | float, int | float] | None = None,
     ) -> PixelImage:
         ...

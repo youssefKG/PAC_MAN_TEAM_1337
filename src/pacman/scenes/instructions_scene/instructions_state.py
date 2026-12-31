@@ -38,17 +38,17 @@ class InstructionsState:
     super_pacgum_time: int = 10
     super_pacgum_remaining_time: float = 0.0
     is_super_pacgum_collected: bool = False
-    score_per_pacgum: int = 10
-    total_score: int = 0
-    score: int = 0
     total_time: int = 150
-    total_hearts: int = 5
+    total_hearts: int = 3
     consumed_hearts: int = 0
     time_counter: float = 0.0
     total_super_pacgums: int = 4
-    score_per_super_pacgum: int = 20
     time_to_respawn: float = 5.0
     respawn_time_counter: float = 0.0
     is_game_play_activated: bool = False
     total_pacgums: int = 0
+    # SCORES
     ghost_score: int = 10
+    score_per_pacgum: int = 15
+    score_per_super_pacgum: int = 30
+    score: int = 0
