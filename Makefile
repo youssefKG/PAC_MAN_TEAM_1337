@@ -1,7 +1,6 @@
 PYTHON := uv run python3
 PYTHON_MODULE := $(PYTHON) -m src
 
-# ----------------------------- RAG COMMANDS -----------------------------
 MYPY := uv run mypy
 MYPY_FLAGS_NORMAL := --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 MYPY_FLAGS_STRICT := --strict
