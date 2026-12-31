@@ -33,7 +33,7 @@ class Blinky(LivingEntity):
             maze=maze,
             speed=speed,
         )
-        self.__speed: float = self._maze.cell_content_size * .01
+        self.__speed: float = self._maze.cell_content_size * .008
         self.__half_cell_size: float = self._maze.cell_size / 2
         self.__target_position: Vector2 = target_position
         self.__state: GhostState = GhostState.CHASING
@@ -104,6 +104,11 @@ class Blinky(LivingEntity):
         self.__running_ghost.delete()
         self.__chasing_ghost.delete()
 
+    def mount(self) -> None:
+        self.__ghost.mount()
+
+    def unmount(self) -> None:
+        self.__ghost.unmount()
 
     def __ghost_center(self) -> tuple[float, float]:
         return (

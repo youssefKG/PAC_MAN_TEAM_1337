@@ -2,29 +2,31 @@ from src.core import ImageType, PixelImage, Engine, GridImage, Container, BaseIm
 from src.pacman.scenes.common import Maze, Cell
 from src.mazegenerator import MazeGenerator
 
-TOTAL_ROWS = 10
-TOTAL_COLS = 12
+TOTAL_ROWS = 8
+TOTAL_COLS = 8
+
 
 class InstructionsMaze:
     def __init__(
-        self,
-        *,
-        engine: Engine,
-        parent: BaseImage,
-        maze_generator: MazeGenerator
+        self, *, engine: Engine, parent: BaseImage, maze_generator: MazeGenerator
     ) -> None:
         self.__parent: BaseImage = parent
         self.__engine: Engine = engine
         self.__maze_generator: MazeGenerator = maze_generator
-        self.__maze_container: Container = self.__engine.new_image(
-            image_type=ImageType.CONTAINER,
-            width=.68,
-            height=.68,
-            position=(.5, .54)
-        ).set_parent(self.__parent).to_center().create()
+        self.__maze_container: Container = (
+            self.__engine.new_image(
+                image_type=ImageType.CONTAINER,
+                width=0.68,
+                height=0.68,
+                position=(0.5, 0.54),
+            )
+            .set_parent(self.__parent)
+            .to_center()
+            .create()
+        )
         self.__maze: Maze = Maze(
             engine=self.__engine,
-            maze_generator=self.__maze_generator, 
+            maze_generator=self.__maze_generator,
             parent=self.__maze_container,
             total_cols=TOTAL_COLS,
             total_rows=TOTAL_ROWS,
