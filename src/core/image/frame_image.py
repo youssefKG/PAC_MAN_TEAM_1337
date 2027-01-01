@@ -77,7 +77,8 @@ class FrameImage(BaseImage):
 
     @override
     def unmount(self) -> None:
-        hide_image(self.__frames_image[self.__current_frame_idx])
+        for image in self.__frames_image:
+            hide_image(image)
 
     @property
     def __get_current_image(self) -> Image:

@@ -209,6 +209,7 @@ class Menu:
 
     def delete(self) -> None:
         self.__menu_wrapper.delete()
+        self.__menu_wrapper.delete()
         self.__menu_background.delete()
         for button in self.__menu_buttons:
             button.delete()

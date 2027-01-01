@@ -454,8 +454,8 @@ def image_to_window(
 
 
 def new_image(mlx_ptr: mlx_t, width: int, height: int) -> mlx_image_t:
-    texture = cast(mlx_image_t, mlx.mlx_new_image(mlx_ptr, width, height))
-    return texture
+    image = cast(mlx_image_t, mlx.mlx_new_image(mlx_ptr, width, height))
+    return image
 
 
 def set_window_size(renderer: mlx_t, width: int, height: int) -> None:

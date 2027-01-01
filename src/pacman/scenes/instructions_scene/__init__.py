@@ -211,7 +211,7 @@ class InstructionsScene(BaseScene):
             case TutorialState.INACTIVE:
                 if self.__state.tutorial_step not in (TutorialStep.DEFEAT, TutorialStep.VICTORY):
                     self.__guide.render()
-                elif self.__result_component is not None:
+                if self.__state.tutorial_step in (TutorialStep.DEFEAT, TutorialStep.VICTORY) and self.__result_component is not None:
                     self.__result_component.render()
             case TutorialState.ACTIVE:
                 match self.__state.tutorial_step:

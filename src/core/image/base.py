@@ -92,6 +92,11 @@ class BaseImage:
         if id in self._childrens:
             del self._childrens[id]
 
+    def delete_childrens(self) -> None:
+        for image in self._childrens.copy().values():
+            image.delete_childrens()
+        self.delete()
+
     @property
     def position(self) -> Vector2:
         return self._position
@@ -206,8 +211,6 @@ class BaseImage:
         delete_image(self._renderer, self._image)
         if self._parent is not None:
             self._parent.delete_children(self.id)
-        for children_image in self._childrens.copy().values():
-            children_image.delete()
         for text in self._texts:
             text.delete()
 

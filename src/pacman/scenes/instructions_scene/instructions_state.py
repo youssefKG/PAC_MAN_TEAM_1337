@@ -31,7 +31,7 @@ class TutorialState(Enum):
 @dataclass(frozen=False, slots=True)
 class InstructionsState:
     # ------------- START STATE --------------------
-    tutorial_step: TutorialStep = TutorialStep.SUPER_PACGUM
+    tutorial_step: TutorialStep = TutorialStep.MOVEMENT
     tutorial_state: TutorialState = TutorialState.INACTIVE
     is_game_play_activated: bool = False
     is_maze_generated: bool = False
@@ -48,10 +48,10 @@ class InstructionsState:
     # -------------------- END GUMS ---------------
 
     # ----------------START TIME -------------------------
-    time_to_respawn: float = 5.0
+    time_to_respawn: float = 3.0
     respawn_time_counter: float = 0.0
 
-    total_time: int = 150
+    total_time: int = 90
     time_counter: float = 0.0
 
     super_pacgum_time: int = 10

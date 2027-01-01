@@ -115,6 +115,7 @@ class ResultButton:
     def delete(self) -> None:
         self.__container.delete()
         self.__background.delete()
+        self.__text_container.delete()
 
 class Message:
     def __init__(
@@ -241,6 +242,7 @@ class ResultComponent:
     def mount(self) -> None:
         self.__restart_button.toggle_background()
         self.__container.mount()
+        self.__fire_work.mount()
         self.__background.mount()
         self.__restart_button.mount()
         self.__back_to_menu_button.mount()
@@ -248,6 +250,7 @@ class ResultComponent:
 
     def unmount(self) -> None:
         self.__container.unmount()
+        self.__fire_work.unmount()
         self.__background.unmount()
         self.__message.unmount()
         self.__restart_button.unmount()
@@ -268,6 +271,7 @@ class ResultComponent:
 
     def delete(self) -> None:
         self.__container.delete()
+        self.__fire_work.delete()
         self.__background.delete()
         self.__restart_button.delete()
         self.__back_to_menu_button.delete()

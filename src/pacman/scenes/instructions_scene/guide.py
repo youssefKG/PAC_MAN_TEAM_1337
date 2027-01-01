@@ -5,7 +5,8 @@ from src.core import (
     PixelImage,
     FrameImage,
     RgbColors,
-    PngImage
+    PngImage,
+    BaseImage
 )
 from .instructions_state import InstructionsState, TutorialStep
 
@@ -33,11 +34,11 @@ class Guide:
          /,
          *,
          engine: Engine,
-         parent: PixelImage,
+         parent: BaseImage,
          instructions_state: InstructionsState
      ) -> None:
         self.__engine: Engine = engine
-        self.__parent: PixelImage = parent
+        self.__parent: BaseImage = parent
         self.__guide_background: PixelImage = self.__new_guide_background()
         self.__guide_character: FrameImage = self.__new_guide_character()
         self.__dialogue: PngImage = self.__new_dialogue()

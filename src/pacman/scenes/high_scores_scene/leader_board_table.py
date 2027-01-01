@@ -62,7 +62,6 @@ class LeaderBoardTable:
         self.__leaderboard_panel: PngImage = self.__new_leader_panel()
         self.__wood_background: PngImage = self.__new_wood_background()
         self.__black_transparent_background: PixelImage = self.__new_black_transparent_background()
-        self.__black_transparent_background.set_background_color(RgbColors.BLACK_TRANS)
         self.__players_score_header_table: PlayersLeaderboardTableHeader = PlayersLeaderboardTableHeader(
                 engine=self.__engine,
                 parent=self.__black_transparent_background
@@ -119,12 +118,14 @@ class LeaderBoardTable:
         ).set_parent(self.__leaderboard_container).to_center().create()
 
     def __new_black_transparent_background(self) -> PixelImage:
-        return self.__engine.new_image(
+        background: PixelImage = self.__engine.new_image(
                width=1.,
                height=1.,
                image_type=ImageType.PIXEL_IMAGE,
                position=(.0, .0)
            ).set_parent(self.__wood_background).create()
+        background.set_background_color(RgbColors.BLACK_TRANS)
+        return background
 
     def __new_leaderboard_container(self) -> GridImage:
         return self.__engine.new_image(
@@ -140,9 +141,9 @@ class LeaderBoardTable:
         ).set_parent(self.__parent).center_x().create()
 
     def delete(self) -> None:
-        self.__leaderboard_container.delete()
-        self.__leaderboard_panel.delete()
-        self.__wood_background.delete()
-        self.__black_transparent_background.delete()
-        self.__players_score_header_table.delete()
-        self.__players_score_rows.delete()
+        self.__leaderboard_container.delete_childrens()
+        # self.__leaderboard_panel.delete()
+        # self.__wood_background.delete()
+        # self.__black_transparent_background.delete()
+        # self.__players_score_header_table.delete()
+        # self.__players_score_rows.delete()

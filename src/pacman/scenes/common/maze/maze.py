@@ -22,7 +22,7 @@ class Maze:
         self.__position: tuple[int | float, int | float] = position
         self.__maze_wrapper: GridImage = self.__new_maze_wrapper()
         self.__maze_wrapper_initial_x, self.__maze_wrapper_initial_y = self.__maze_wrapper.position.x, self.__maze_wrapper.position.y
-        self.__maze_background: PixelImage = self.__new_maze_background()
+        self.__maze_background: Container = self.__new_maze_background()
         self.__maze_background_initial_x, self.__maze_background_init_y = self.__maze_background.position.x, self.__maze_background.position.y
         self.__cell_size: int = self.__cell_dimension
         self.__cell_border_size: int = int(self.__cell_size * 0.1)
@@ -37,14 +37,14 @@ class Maze:
         self.__cells_42: list[tuple[int, int]] = list()
         self.__cells: list[list[Cell]] = self.__new_cells()
 
-    def __new_maze_background(self) -> PixelImage:
-        maze_background: PixelImage = self.__engine.new_image(
+    def __new_maze_background(self) -> Container:
+        maze_background: Container = self.__engine.new_image(
             width=.78,
             height=.79,
-            image_type=ImageType.PIXEL_IMAGE,
+            image_type=ImageType.CONTAINER,
             position=(.498, .5)
         ).set_parent(self.__maze_wrapper).to_center().create()
-        maze_background.set_background_color(RgbColors.TRANSPARENT_GREEN)
+        # maze_background.set_background_color(RgbColors.TRANSPARENT_GREEN)
         return maze_background
 
 
@@ -80,6 +80,7 @@ class Maze:
             height=height,
             position=(.5, .5),
         ).set_parent(self.__maze_background).to_center().create()
+        maze.set_background_color(RgbColors.TRANSPARENT_GREEN)
         return maze
 
     def __new_maze_wrapper(self) -> GridImage:
@@ -129,12 +130,12 @@ class Maze:
 
     def mount(self) -> None:
         self.__maze_wrapper.mount()
-        self.__maze_background.mount()
+        # self.__maze_background.mount()
         self.__maze.mount()
 
     def unmount(self) -> None:
         self.__maze_wrapper.unmount()
-        self.__maze_background.unmount()
+        # self.__maze_background.unmount()
         self.__maze.unmount()
 
     @property
@@ -166,7 +167,7 @@ class Maze:
         return self.__total_cols
 
     @property
-    def maze_background(self) -> PixelImage:
+    def maze_background(self) -> Container:
         return self.__maze_background
 
     def x_y_to_col_row(self, x: int, y: int) -> tuple[Annotated[int, "col"], Annotated[int, "row"]]:
@@ -186,7 +187,6 @@ class Maze:
 
     def render(self) -> None:
         self.__maze_wrapper.render()
-        self.__maze_background.render()
         self.__maze.render()
 
     def reset_position(self) -> None:

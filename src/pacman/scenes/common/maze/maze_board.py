@@ -29,11 +29,13 @@ class _SuperPacgumTimer:
     __Y_POS: float = .19
     __LEFT_X_POS: float = .1
     __RIGHT_X_POS: float = .9
+    __BAR_WIDTH = .01
+    __BAR_HEIGHT = .62
 
     def __init__(self, engine: Engine, maze_wrapper: BaseImage, total_time: int) -> None:
         self.__engine: Engine = engine
         self.__maze_wrapper: BaseImage = maze_wrapper
-        self.__left_bar: PixelImage = self.__new_bar(.1, self.__Y_POS)
+        self.__left_bar: PixelImage = self.__new_bar(self.__LEFT_X_POS, self.__Y_POS)
         self.__right_bar: PixelImage = self.__new_bar(self.__RIGHT_X_POS, self.__Y_POS)
         self.__total_time: int = total_time
         self.__time_passed: float = total_time
@@ -68,15 +70,25 @@ class _SuperPacgumTimer:
     def render(self) -> None:
         if self.__time_passed < self.__total_time:
             self.__time_passed += self.__engine.elapsed_time
-            self.__end_y += self.__time_passed * self.__left_bar.height / self.__total_time
+            self.__end_y = (self.__time_passed * self.__left_bar.height / self.__total_time)
             for bar in (self.__left_bar, self.__right_bar):
                 bar.np_put_pixel(
                     start_x=0,
-                    end_x=self.__left_bar.width,
+                    end_x=bar.width,
                     start_y=int(self.__start_y),
                     end_y=int(self.__end_y),
                     color=RgbColors.TRANSPARENT
                 )
+
+    def clear(self) -> None:
+        for bar in (self.__left_bar, self.__right_bar):
+            bar.np_put_pixel(
+                start_x=0,
+                end_x=bar.width,
+                start_y=0,
+                end_y=bar.height,
+                color=RgbColors.TRANSPARENT
+            )
 
 class _HeartsCapsuleComponent:
     def __init__(self, engine: Engine, maze_wrapper: BaseImage, total_hearts: int) -> None:
@@ -464,16 +476,14 @@ class _PacgumCapsule:
                 ).to_center(),
                 position=(.5, .5)
             )
-            start_x: int = int(self.__eaten_pacgums * self.__pacgums_background.width / self.__total_pacgums)
-            end_x: int = start_x + int(((eaten_pacgums - self.__eaten_pacgums) * self.__pacgums_background.width) / self.__total_pacgums)
+            end_x: int = int(self.__eaten_pacgums * self.__pacgums_background.width / self.__total_pacgums)
             self.__pacgums_background.np_put_pixel(
-                start_x,
-                end_x,
-                0,
-                self.__pacgums_background.height,
-                RgbColors.GREEN
+                start_x=0,
+                end_x=end_x,
+                start_y=0,
+                end_y=self.__pacgums_background.height,
+                color=RgbColors.GREEN
             )
-            self.__eaten_pacgums = eaten_pacgums
 
     def update_total_pacgums(self, total_pacgums: int) -> None:
         self.__total_pacgums = total_pacgums
@@ -694,6 +704,7 @@ class MazeBoard:
 
         # Reset time
         self.__capsule_time_component.update_total_time(self.__state.total_time)
+        self.__super_pacgum_timer.clear()
 
     def pop_heart(self) -> None:
         """Remove one heart from the hearts capsule."""
