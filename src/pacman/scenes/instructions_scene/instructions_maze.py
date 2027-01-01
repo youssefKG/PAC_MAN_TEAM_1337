@@ -2,33 +2,38 @@ from src.core import ImageType, PixelImage, Engine, GridImage, Container, BaseIm
 from src.pacman.scenes.common import Maze, Cell
 from src.mazegenerator import MazeGenerator
 
-TOTAL_ROWS = 8
-TOTAL_COLS = 8
+TOTAL_ROWS = 14
+TOTAL_COLS = 14
+SHAKING_TIME = .5
+
 
 class InstructionsMaze:
     def __init__(
-        self,
-        *,
-        engine: Engine,
-        parent: BaseImage,
-        maze_generator: MazeGenerator
+        self, *, engine: Engine, parent: BaseImage, maze_generator: MazeGenerator
     ) -> None:
         self.__parent: BaseImage = parent
         self.__engine: Engine = engine
         self.__maze_generator: MazeGenerator = maze_generator
-        self.__maze_container: Container = self.__engine.new_image(
-            image_type=ImageType.CONTAINER,
-            width=.65,
-            height=.65,
-            position=(.5, .54)
-        ).set_parent(self.__parent).to_center().create()
+        self.__maze_container: Container = (
+            self.__engine.new_image(
+                image_type=ImageType.CONTAINER,
+                width=0.68,
+                height=0.68,
+                position=(0.5, 0.54),
+            )
+            .set_parent(self.__parent)
+            .to_center()
+            .create()
+        )
         self.__maze: Maze = Maze(
             engine=self.__engine,
-            maze_generator=self.__maze_generator, 
+            maze_generator=self.__maze_generator,
             parent=self.__maze_container,
             total_cols=TOTAL_COLS,
             total_rows=TOTAL_ROWS,
         )
+        self.__time_passed: float = SHAKING_TIME
+        self.__shaking_space: int = 5
 
     def mount(self) -> None:
         self.__maze_container.mount()
@@ -83,3 +88,21 @@ class InstructionsMaze:
     @property
     def maze_wrapper(self) -> GridImage:
         return self.__maze.maze_wrapper
+
+
+    def shake(self) -> None:
+        self.__time_passed = .0
+
+    def update(self) -> None:
+        if self.__time_passed < SHAKING_TIME:
+            self.__shaking_space *= -1
+            self.__maze.move(x=self.__shaking_space, y=self.__shaking_space)
+            self.__time_passed += self.__engine.delta_time
+            if self.__time_passed >= SHAKING_TIME:
+                self.__maze.reset_position()
+
+    def is_shaking(self) -> bool:
+        return self.__time_passed < SHAKING_TIME
+
+    def render(self) -> None:
+        self.__maze.render()

@@ -1,8 +1,9 @@
-from enum import Enum, auto
+from enum import Enum
 from src.mlx.libmlx import RendererType, key_hook, is_key_pressed
-from typing import Callable, Annotated 
+from typing import Callable, Annotated
 from uuid import uuid4
 from threading import Lock
+
 
 class Key(Enum):
     SPACE           = 32
@@ -45,7 +46,9 @@ class EventContainer:
     def __init__(self) -> None:
         self.__id: str = str(uuid4)
         self.__is_on: bool = False
-        self.__events_handlers: dict[Annotated[int, "event key"], Callable[[], None]] = dict()
+        self.__events_handlers: dict[
+            Annotated[int, "event key"], Callable[[], None]
+        ] = dict()
 
     def on(self) -> None:
         self.__is_on = True
@@ -63,6 +66,7 @@ class EventContainer:
 
     def __bool__(self) -> bool:
         return self.__is_on
+
 
 class EventHandler:
     def __init__(self, renderer: RendererType, lock: Lock) -> None:
@@ -82,5 +86,6 @@ class EventHandler:
 
     def add_container(self, container: EventContainer) -> None:
         self.__events_containers.append(container)
+
 
 __all__ = ["EventHandler"]

@@ -21,7 +21,9 @@ class Maze:
         self.__total_cols: int =  total_cols
         self.__position: tuple[int | float, int | float] = position
         self.__maze_wrapper: GridImage = self.__new_maze_wrapper()
+        self.__maze_wrapper_initial_x, self.__maze_wrapper_initial_y = self.__maze_wrapper.position.x, self.__maze_wrapper.position.y
         self.__maze_background: PixelImage = self.__new_maze_background()
+        self.__maze_background_initial_x, self.__maze_background_init_y = self.__maze_background.position.x, self.__maze_background.position.y
         self.__cell_size: int = self.__cell_dimension
         self.__cell_border_size: int = int(self.__cell_size * 0.1)
         self.__size: int | float = size
@@ -31,6 +33,7 @@ class Maze:
         self.__cell_size = self.__cell_border_size * 2 + self.__cell_content_size
         self.__cell_border_size = self.__cell_size - self.__cell_content_size  - self.__cell_border_size
         self.__maze: PixelImage = self.__new_maze()
+        self.__maze_initial_x, self.__maze_initial_y = self.__maze.position.x, self.__maze.position.y
         self.__cells_42: list[tuple[int, int]] = list()
         self.__cells: list[list[Cell]] = self.__new_cells()
 
@@ -176,3 +179,15 @@ class Maze:
     @property
     def maze_wrapper(self) -> GridImage:
         return self.__maze_wrapper
+
+    def move(self, x: float, y: float) -> None:
+        self.__maze_wrapper.position.x += x
+        self.__maze_wrapper.position.y += y
+
+    def render(self) -> None:
+        self.__maze_wrapper.render()
+        self.__maze_background.render()
+        self.__maze.render()
+
+    def reset_position(self) -> None:
+        self.__maze_wrapper.position.x, self.__maze_wrapper.position.y = self.__maze_wrapper_initial_x, self.__maze_wrapper_initial_y

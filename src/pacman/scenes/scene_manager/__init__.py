@@ -53,12 +53,10 @@ class SceneManager:
                 self.__high_scores_scene.render()
             case GameState.INSTRUCTIONS:
                 self.__insructions_scene.render()
-                ...
             case GameState.QUIT:
                 self.__engine.close_window()
             case GameState.PLAY:
                 self.__game_scene.render()
-                ...
 
     def __update_scene(self, scene: BaseScene) -> None:
         if not scene.is_visible:

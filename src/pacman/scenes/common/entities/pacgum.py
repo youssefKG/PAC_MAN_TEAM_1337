@@ -1,8 +1,8 @@
 from enum import auto, Enum
-from typing import override, overload, final, Literal
+from typing import override, overload, final, Literal 
 from .entity import Entity
 from src.core import Engine, ImageType, PngImage, Vector2, BaseImage, FrameImage
-from abc import ABC
+from abc import ABC, abstractmethod
 
 
 
@@ -43,6 +43,11 @@ class BasePacgum(Entity, ABC):
     def is_eaten(self) -> bool:
         return self.__is_eaten
 
+    @override
+    @abstractmethod
+    def position(self) -> Vector2:
+        ...
+
 @final
 class Pacgum(BasePacgum):
     def __init__(
@@ -75,7 +80,6 @@ class Pacgum(BasePacgum):
             height=self._size,
             path="src/assests/Dot.png",
             position=self._position,
-            z_index=self._z_index,
         ).set_parent(self._parent).create()
 
     @override

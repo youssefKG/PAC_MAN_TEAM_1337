@@ -1,44 +1,28 @@
-PYTHON := uv run python3
-PYTHON_MODULE := $(PYTHON) -m src
+CONFIG ?= config.json
+FLAKE8 := uv run --with flake8 flake8 . --exclude=.venv,__pycache__
+MYPY   := uv run --with mypy mypy .
 
-# ----------------------------- RAG COMMANDS -----------------------------
-MYPY := uv run mypy
-MYPY_FLAGS_NORMAL := --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
-MYPY_FLAGS_STRICT := --strict
-
-FLAKE8 := uv run flake8
-
-run:
-	$(PYTHON_MODULE) config.json
-
-.PHONY: run
-
-# ----------------------------- CLEAN -----------------------------
-
-.PHONY: clean
-clean:
-	find . -type d -name '__pycache__' -exec rm -rf {} +
-	find . -type d -name '.mypy_cache' -exec rm -rf {} +
-	rm -rf data
-	rm -rf *.egg-info
-
-# ----------------------------- LINT -----------------------------
-.PHONY: lint lint-strict
-
-lint:
-	$(MYPY) -m src $(MYPY_FLAGS_NORMAL)
-	$(FLAKE8) src
-
-lint-strict:
-	$(MYPY) -m src $(MYPY_FLAGS_STRICT)
-
-.PHONY: install
+.PHONY: install run debug clean lint lint-strict
 
 install:
 	uv sync
 
+run:
+	uv run python pac-man.py $(CONFIG)
 
-pdb:
-	$(PYTHON) -m pdb -m src
+debug:
+	uv run python -m pdb pac-man.py $(CONFIG)
 
-.PHONY: pdb
+clean:
+	find . -path ./.venv -prune -o -type d \( -name __pycache__ \
+		-o -name .mypy_cache -o -name .pytest_cache \) -exec rm -rf {} +
+
+lint:
+	$(FLAKE8)
+	$(MYPY) --warn-return-any --warn-unused-ignores \
+		--ignore-missing-imports --disallow-untyped-defs \
+		--check-untyped-defs
+
+lint-strict:
+	$(FLAKE8)
+	$(MYPY) --strict

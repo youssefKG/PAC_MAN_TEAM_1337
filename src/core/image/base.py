@@ -9,14 +9,14 @@ from src.mlx.libmlx import (
     hide_image,
     display_image,
     toggle_image,
-    set_instance_depth,
     delete_image,
-    Image
+    Image,
 )
 from uuid import uuid4
 from src.core.vector2 import Vector2
 from src.utils import Logger
 from src.core.text import Text
+
 
 class ImageType(Enum):
     FRAME_IMAGE = auto()
@@ -37,51 +37,56 @@ class ImageInterface(Protocol):
     def position(self) -> Vector2:
         ...
 
+
 class BaseImage:
     def __init__(
-            self,
-            /,
-            *,
-            renderer: RendererType,
-            width: int | float,
-            height: int | float,
-            image_type: ImageType,
-            position: tuple[int | float, int | float] | None=None,
-            z_index: int | None = None
-        ) -> None:
+        self,
+        /,
+        *,
+        renderer: RendererType,
+        width: int | float,
+        height: int | float,
+        image_type: ImageType,
+        position: tuple[int | float, int | float] | None = None,
+    ) -> None:
         self._renderer: RendererType = renderer
         self.__temp_width: int | float = width
         self.__temp_height: int | float = height
-        self.__temp_position: tuple[int | float, int | float] | None= position
-        self._width: int 
+        self.__temp_position: tuple[int | float, int | float] | None = position
+        self._width: int
         self._height: int
         self.image_type: ImageType = image_type
-        self._position: Vector2 = Vector2(x=.0, y=.0)
-        self._parent: 'BaseImage | None' = None
+        self._position: Vector2 = Vector2(x=0.0, y=0.0)
+        self._parent: "BaseImage | None" = None
         self._texts: list[Text] = list()
         self._childrens: dict[str, BaseImage] = dict()
         self._image: Image
         self.__id: str = str(uuid4())
         self.__has_ben_on_screen: bool = False
-        self._z_index: int | None = z_index
 
     def set_position(self, position: Vector2) -> None:
         self._position.add(position)
 
-    def set_parent(self, parent: 'BaseImage | None'=None) -> Self:
+    def set_parent(self, parent: "BaseImage | None" = None) -> Self:
         self._parent = parent
         if self._parent is not None:
             self._parent.add_children(self)
-        self.__set_dimensions(width=self.__temp_width, height=self.__temp_height, parent=parent)
-        self.__init_position(self.__temp_position if self.__temp_position is not None else (0, 0))
+        self.__set_dimensions(
+            width=self.__temp_width, height=self.__temp_height, parent=parent
+        )
+        self.__init_position(
+            self.__temp_position
+            if self.__temp_position is not None
+            else (0, 0)
+        )
         return self
 
     @property
     def id(self) -> str:
         return self.__id
 
-    def add_children(self, image: 'BaseImage') -> None:
-        self._childrens[image.id]  = image
+    def add_children(self, image: "BaseImage") -> None:
+        self._childrens[image.id] = image
 
     def delete_children(self, id: str) -> None:
         if id in self._childrens:
@@ -113,7 +118,9 @@ class BaseImage:
         for text in self._texts:
             text.unmount()
 
-    def __init_position(self, coordinates: tuple[int | float, int | float]) -> None:
+    def __init_position(
+        self, coordinates: tuple[int | float, int | float]
+    ) -> None:
         x, y = coordinates
         position: Vector2 = Vector2(x=x, y=y)
         parent: BaseImage | None = self._parent
@@ -124,32 +131,40 @@ class BaseImage:
         elif isinstance(x, float) and isinstance(y, float):
             if parent is None:
                 window_width, window_height = get_monitor_size()
-                self._position = Vector2(x=window_width * x, y=window_height  * y)
+                self._position = Vector2(
+                    x=window_width * x, y=window_height * y
+                )
             else:
-                self._position = Vector2(x=parent.width * x, y=parent.height * y)
+                self._position = Vector2(
+                    x=parent.width * x, y=parent.height * y
+                )
                 self._position.add(parent.position)
         else:
             Logger.error(f"invalid coordinates: {x}, {y}", __name__)
             sys.exit(1)
 
     def to_center(self) -> Self:
-        self._position.add(Vector2(x=-(.5 * self._width), y=-(.5 * self._height)))
+        self._position.add(
+            Vector2(x=-(0.5 * self._width), y=-(0.5 * self._height))
+        )
         return self
 
     def center_x(self) -> Self:
-        self._position.add(Vector2(x=-(.5 * self._width), y=0.))
+        self._position.add(Vector2(x=-(0.5 * self._width), y=0.0))
         return self
 
     def center_y(self) -> Self:
-        self._position.add(Vector2(x=.0, y=-(self._height * .5)))
+        self._position.add(Vector2(x=0.0, y=-(self._height * 0.5)))
         return self
 
-    def add_text(self, text: Text, position: tuple[int | float, int | float]) -> None:
+    def add_text(
+        self, text: Text, position: tuple[int | float, int | float]
+    ) -> None:
         x, y = position
         if isinstance(x, int) and isinstance(y, int):
             text.position.add(Vector2(x=self._position.x, y=self._position.y))
         elif isinstance(x, float) and isinstance(y, float):
-            text.position.add(Vector2(x=self._width * x,  y=self._height * y))
+            text.position.add(Vector2(x=self._width * x, y=self._height * y))
             text.position.add(self._position)
         else:
             Logger.error("invalide coordinates ({x}, {y})", __name__)
@@ -162,10 +177,10 @@ class BaseImage:
     def __set_dimensions(
         self,
         *,
-        width: float | int ,
+        width: float | int,
         height: float | int,
-        parent: 'BaseImage | None'
-   ) -> None:
+        parent: "BaseImage | None",
+    ) -> None:
         parent_width: int = 0 if parent is None else parent.width
         parent_height: int = 0 if parent is None else parent.height
         self._width = self.__set_dimension(width, parent_width)
@@ -177,7 +192,7 @@ class BaseImage:
             self._renderer,
             self._image,
             int(self._position.x),
-            int(self._position.y)
+            int(self._position.y),
         )
         return self
 
@@ -196,7 +211,9 @@ class BaseImage:
         for text in self._texts:
             text.delete()
 
-    def update_text(self, text: Text, position: tuple[int | float, int | float]) -> None:
+    def update_text(
+        self, text: Text, position: tuple[int | float, int | float]
+    ) -> None:
         for _text in self._texts:
             _text.delete()
         self._texts.clear()
