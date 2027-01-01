@@ -18,7 +18,7 @@ class InputOverlay:
         self.__is_new_score_visible: bool = True
         self.__blink_elapsed: float = 0.0
         self.__last_update_time: float | None = None
-        self.__blink_delay: float = .7
+        self.__blink_delay: float = 0.7
         self.__redraw_texts()
 
     def mount(self) -> None:
@@ -64,7 +64,9 @@ class InputOverlay:
     def add_name_character(self, character: str) -> None:
         if len(self.__player_name) >= 10:
             return
-        if character != " " and not character.isalpha():
+        if len(character) != 1 or not character.isascii():
+            return
+        if character != " " and not character.isalnum():
             return
         self.__player_name += character.upper()
         self.__redraw_texts()
@@ -82,66 +84,73 @@ class InputOverlay:
     def __redraw_texts(self) -> None:
         self.__background.update_text(
             text=self.__engine.new_text(
-                font_size=1,
-                lettere_spacing=0,
-                color=RgbColors.WHITE,
-                text=""
+                font_size=1, lettere_spacing=0, color=RgbColors.WHITE, text=""
             ),
-            position=(0.0, 0.0)
+            position=(0.0, 0.0),
         )
         self.__new_score_text = None
         if self.__message:
-            size_ratio = .9 / max(1, len(self.__message))
+            size_ratio = 0.9 / max(1, len(self.__message))
             self.__new_score_text = self.__add_centered_text(
-                self.__message, .05, size_ratio, RgbColors.WHITE
+                self.__message, 0.05, size_ratio, RgbColors.WHITE
             )
             if not self.__is_new_score_visible:
                 self.__new_score_text.unmount()
-        self.__add_centered_text("ENTER YOUR NAME", .32, .05)
+        self.__add_centered_text("ENTER YOUR NAME", 0.32, 0.05)
         if self.__player_name:
-            name_size = .05
-            self.__add_centered_text(self.__player_name, .535, name_size, RgbColors.BLACK)
+            name_size = 0.05
+            self.__add_centered_text(
+                self.__player_name, 0.535, name_size, RgbColors.BLACK
+            )
 
     def __add_centered_text(
         self,
         message: str,
         y: float,
         size_ratio: float,
-        color: RgbColors = RgbColors.WHITE
+        color: RgbColors = RgbColors.WHITE,
     ) -> Text:
         font_size = int(self.__background.width * size_ratio)
         text_width = len(message) * font_size
         text = self.__engine.new_text(
-            font_size=font_size,
-            lettere_spacing=0,
-            color=color,
-            text=message
+            font_size=font_size, lettere_spacing=0, color=color, text=message
         )
         self.__background.add_text(
             text,
             position=(
-                (self.__background.width - text_width) / (2 * self.__background.width),
-                y
-            )
+                (self.__background.width - text_width)
+                / (2 * self.__background.width),
+                y,
+            ),
         )
         if self.__is_displayed:
             text.mount()
         return text
 
     def __create_background(self) -> PixelImage:
-        return self.__engine.new_image(
-            width=1.,
-            height=1.,
-            image_type=ImageType.PIXEL_IMAGE,
-            position=(.5, .5),
-        ).set_parent(self.__parent).to_center().create()
+        return (
+            self.__engine.new_image(
+                width=1.0,
+                height=1.0,
+                image_type=ImageType.PIXEL_IMAGE,
+                position=(0.5, 0.5),
+            )
+            .set_parent(self.__parent)
+            .to_center()
+            .create()
+        )
 
     def __create_name_input_box(self) -> PixelImage:
-        name_input_box = self.__engine.new_image(
-            width=.6,
-            height=.12,
-            image_type=ImageType.PIXEL_IMAGE,
-            position=(.5, .56),
-        ).set_parent(self.__background).to_center().create()
+        name_input_box = (
+            self.__engine.new_image(
+                width=0.6,
+                height=0.12,
+                image_type=ImageType.PIXEL_IMAGE,
+                position=(0.5, 0.56),
+            )
+            .set_parent(self.__background)
+            .to_center()
+            .create()
+        )
         name_input_box.set_background_color(RgbColors.WHITE)
         return name_input_box

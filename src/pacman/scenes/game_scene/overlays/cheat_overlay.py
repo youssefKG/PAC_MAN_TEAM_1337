@@ -10,40 +10,58 @@ class CheatOverlay:
         self.__parent = parent
         self.__background = self.__new_background()
         self.__input_box = self.__new_input_box()
-        self.__font_size = max(1, self.__input_box.width // len(self._ERROR_MESSAGE))
+        self.__font_size = max(
+            1, self.__input_box.width // len(self._ERROR_MESSAGE)
+        )
         self.__error = self.__new_error()
         self.__error_visible = False
         self.__command = "/"
 
     def __new_background(self) -> PixelImage:
-        background = self.__engine.new_image(
-            image_type=ImageType.PIXEL_IMAGE,
-            width=1.,
-            height=1.,
-            position=(0., 0.),
-        ).set_parent(self.__parent).create()
+        background = (
+            self.__engine.new_image(
+                image_type=ImageType.PIXEL_IMAGE,
+                width=1.0,
+                height=1.0,
+                position=(0.0, 0.0),
+            )
+            .set_parent(self.__parent)
+            .create()
+        )
         background.set_background_color(RgbColors.BLACK_TRANS)
         return background
 
     def __new_input_box(self) -> PixelImage:
-        width = int(self.__background.width * .22)
-        right_margin = round(self.__background.width * .03)
-        box = self.__engine.new_image(
-            image_type=ImageType.PIXEL_IMAGE,
-            width=int(width *.7),
-            height=.04,
-            position=(self.__background.width - int(width *.7) - right_margin, self.__background.height // 2),
-        ).set_parent(self.__background).center_y().create()
+        width = int(self.__background.width * 0.22)
+        right_margin = round(self.__background.width * 0.03)
+        box = (
+            self.__engine.new_image(
+                image_type=ImageType.PIXEL_IMAGE,
+                width=int(width * 0.7),
+                height=0.04,
+                position=(
+                    self.__background.width - int(width * 0.7) - right_margin,
+                    self.__background.height // 2,
+                ),
+            )
+            .set_parent(self.__background)
+            .center_y()
+            .create()
+        )
         box.set_background_color(RgbColors.WHITE)
         return box
 
     def __new_error(self) -> Container:
-        error = self.__engine.new_image(
-            image_type=ImageType.CONTAINER,
-            width=1.,
-            height=1.,
-            position=(0., 1.15),
-        ).set_parent(self.__input_box).create()
+        error = (
+            self.__engine.new_image(
+                image_type=ImageType.CONTAINER,
+                width=1.0,
+                height=1.0,
+                position=(0.0, 1.15),
+            )
+            .set_parent(self.__input_box)
+            .create()
+        )
         error.add_text(
             text=self.__engine.new_text(
                 text=self._ERROR_MESSAGE,
@@ -51,7 +69,7 @@ class CheatOverlay:
                 lettere_spacing=0,
                 color=RgbColors.RED,
             ),
-            position=(0., 0.),
+            position=(0.0, 0.0),
         )
         return error
 
@@ -95,9 +113,17 @@ class CheatOverlay:
         self.__input_box.update_text(
             text=self.__engine.new_text(
                 text=self.__command.upper(),
-                font_size=min(self.__font_size, max(1, int(self.__input_box.width * .92 / len(self.__command)))),
+                font_size=min(
+                    self.__font_size,
+                    max(
+                        1,
+                        int(
+                            self.__input_box.width * 0.92 / len(self.__command)
+                        ),
+                    ),
+                ),
                 lettere_spacing=0,
                 color=RgbColors.BLACK,
             ).center_y(),
-            position=(.04, .5),
+            position=(0.04, 0.5),
         )

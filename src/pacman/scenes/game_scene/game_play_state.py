@@ -9,11 +9,6 @@ class GamePlayState(Enum):
     PACMAN_RESPAWN = auto()
     PAUSED = auto()
     VICTORY = auto()
-    DEFEAT  = auto()
+    DEFEAT = auto()
     INPUT = auto()
     CHEAT = auto()
-
-
-class CheatModeState(Enum):
-    IS_ACTIVE = auto()
-    IS_INACTIVE = auto()
