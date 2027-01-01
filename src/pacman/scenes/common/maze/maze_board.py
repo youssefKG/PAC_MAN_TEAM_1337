@@ -5,7 +5,7 @@ from src.core import (
     Engine,
     ImageType,
     RgbColors ,
-    Container,
+    Text,
     BaseImage
 )
 from dataclasses import dataclass
@@ -321,15 +321,12 @@ class _Banner:
 
 
 class _PacgumCapsule:
-    def __init__(self, engine: Engine, maze_wrapper: GridImage, total_pacgums: int) -> None:
+    def __init__(self, engine: Engine, maze_wrapper: GridImage) -> None:
         self.__engine: Engine = engine
         self.__maze_wrapper: GridImage = maze_wrapper
-        self.__total_pacgums: int = total_pacgums
-        self.__eaten_pacgums: int = 0
         self.__container: GridImage = self.__new_container()
         self.__pacgums_background: PixelImage = self.__new_score_background()
-        self.__total_pacgums_part: Container = self.__new_total_pacgums_part()
-        self.__eaten_pacgums_part: Container = self.__new_eaten_pacgums_part()
+        self.__pacgums_background.add_text(self.__counter_text(0), (.5, .5))
         self.__banner: _Banner = _Banner(
             engine=self.__engine,
             parent=self.__container,
@@ -341,63 +338,23 @@ class _PacgumCapsule:
         
 
     def mount(self) -> None:
-        for component in (
-            self.__container,
-            self.__pacgums_background,
-            self.__eaten_pacgums_part,
-            self.__total_pacgums_part,
-            self.__banner,
-        ):
+        for component in (self.__container, self.__pacgums_background, self.__banner):
             component.mount()
 
     def unmount(self) -> None:
-        for component in (
-            self.__container,
-            self.__pacgums_background,
-            self.__eaten_pacgums_part,
-            self.__total_pacgums_part,
-            self.__banner,
-            self.__container
-        ):
+        for component in (self.__container, self.__pacgums_background, self.__banner):
             component.unmount()
 
-    def __new_eaten_pacgums_part(self) -> Container:
-        eaten_pacgums_part: Container = self.__engine.new_image(
-                image_type=ImageType.CONTAINER,
-                width=int(self.__pacgums_background.width * .5),
-                height=1.,
-                position=(0., 0.)
-        ).set_parent(self.__pacgums_background).create()
-        text: str = f"/{self.__total_pacgums}"
-        eaten_pacgums_part.add_text(
-            text=self.__engine.new_text(
-                text=str(self.__eaten_pacgums),
-                color=RgbColors.WHITE,
-                font_size=int((eaten_pacgums_part.width * .8) / len(text)),
-                lettere_spacing=0
-            ).to_center(),
-            position=(.5, .5)
-        )
-        return eaten_pacgums_part
-
-    def __new_total_pacgums_part(self) -> Container:
-        total_pacgums_part: Container = self.__engine.new_image(
-            image_type=ImageType.CONTAINER,
-            width=.5,
-            height=1.,
-            position=(.5, .0)
-        ).set_parent(self.__pacgums_background).create()
-        text: str = f"/{self.__total_pacgums}"
-        total_pacgums_part.add_text(
-            text=self.__engine.new_text(
-                text=text,
-                font_size=int(total_pacgums_part.width / len(str(self.__total_pacgums))),
-                lettere_spacing=0,
-                color=RgbColors.WHITE
-            ).to_center(),
-            position=(.5, .5)
-        )
-        return total_pacgums_part
+    def __counter_text(self, count: int) -> Text:
+        label = str(count)
+        background = self.__pacgums_background
+        size = int(.8 * min(background.height, background.width / len(label)))
+        return self.__engine.new_text(
+            text=label,
+            font_size=max(1, size),
+            lettere_spacing=0,
+            color=RgbColors.WHITE,
+        ).to_center()
 
     def __new_container(self) -> GridImage:
         pacgums_container_height: int = int(self.__maze_wrapper.height * .08)
@@ -425,46 +382,8 @@ class _PacgumCapsule:
         return score_background
 
 
-    def update_eaten_pacgums(self, eaten_pacgums: int) -> None:
-        if eaten_pacgums <= self.__total_pacgums:
-            self.__eaten_pacgums_part.update_text(
-                text=self.__engine.new_text(
-                    color=RgbColors.WHITE,
-                    text=f"{eaten_pacgums}",
-                    font_size=int((self.__eaten_pacgums_part.width * .8) / len(str(self.__total_pacgums))),
-                    lettere_spacing=0
-                ).to_center(),
-                position=(.5, .5)
-            )
-            start_x: int = int(self.__eaten_pacgums * self.__pacgums_background.width / self.__total_pacgums)
-            end_x: int = start_x + int(((eaten_pacgums - self.__eaten_pacgums) * self.__pacgums_background.width) / self.__total_pacgums)
-            self.__pacgums_background.np_put_pixel(
-                start_x,
-                end_x,
-                0,
-                self.__pacgums_background.height,
-                RgbColors.GREEN
-            )
-            self.__eaten_pacgums = eaten_pacgums
-
-    def update_total_pacgums(self, total_pacgums: int) -> None:
-        self.__total_pacgums = total_pacgums
-        self.__total_pacgums_part.update_text(
-                text=self.__engine.new_text(
-                color=RgbColors.WHITE,
-                text=f"{self.__total_pacgums}",
-                font_size=int((self.__total_pacgums_part.width * .8) / len(str(total_pacgums))),
-                lettere_spacing=0
-            ).to_center(),
-            position=(.5, .5)
-        )
-        self.__pacgums_background.np_put_pixel(
-            start_x=0,
-            end_x=self.__pacgums_background.width,
-            start_y=0,
-            end_y=self.__pacgums_background.height,
-            color=RgbColors.TRANSPARENT_GREEN
-        )
+    def update_eaten_pacgums(self, count: int) -> None:
+        self.__pacgums_background.update_text(self.__counter_text(count), (.5, .5))
 
 
 class _ScoreCapsule:
@@ -580,7 +499,6 @@ class MazeBoard:
         self.__pacgums_capsule: _PacgumCapsule = _PacgumCapsule(
             engine=self.__engine,
             maze_wrapper=self.__maze_wrapper,
-            total_pacgums=self.__state.total_pacgums
         )
         self.__score_capsule: _ScoreCapsule = _ScoreCapsule(engine=self.__engine, maze_wrapper=self.__maze_wrapper)
         self.__super_pacgum_timer: _SuperPacgumTimer = _SuperPacgumTimer(
@@ -614,14 +532,8 @@ class MazeBoard:
             capsule.unmount()
 
     def update_pacgums(self, pacgums: int) -> None:
-        """Update the maximum available score.
-
-        Args:
-            new_total_score: New total score value.
-        """
+        """Display the number of pacgums eaten this level."""
         self.__pacgums_capsule.update_eaten_pacgums(pacgums)
-
-
 
     def update_score(self, new_score: int) -> None:
         """Update the current score.
@@ -630,6 +542,9 @@ class MazeBoard:
             new_score: New score value.
         """
         self.__score_capsule.update_score(new_score)
+
+    def update_points(self, new_score: int) -> None:
+        self.update_score(new_score)
 
     def render(self) -> None:
         self.__hearts_capsule_component.render()
@@ -650,8 +565,6 @@ class MazeBoard:
         """
         self.__state = new_state
 
-        # Reset score
-        self.__pacgums_capsule.update_total_pacgums(self.__state.total_pacgums)
         self.__pacgums_capsule.update_eaten_pacgums(0)
 
         # Reset hearts

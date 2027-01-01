@@ -7,9 +7,9 @@
     "seed": 42,
     "levels": [
       {
-        "total_cols": 6,
-        "total_rows": 6,
-        "level_max_time": 90
+        "total_cols": 20,
+        "total_rows": 20,
+        "level_max_time": 900
       },
       {
         "total_cols": 8,

@@ -435,6 +435,7 @@ class InstructionsScene(BaseScene):
                 self.__state.tutorial_step = TutorialStep.EAT_SUPER_PACGUM
                 self.__state.super_pacgum_remaining_time = self.__state.super_pacgum_time
                 self.__state.eaten_gums_counter += 1
+                self.__maze_board.update_pacgums(self.__state.eaten_gums_counter)
                 self.__state.score += self.__state.score_per_super_pacgum
                 self.__maze_board.update_score(self.__state.score)
     

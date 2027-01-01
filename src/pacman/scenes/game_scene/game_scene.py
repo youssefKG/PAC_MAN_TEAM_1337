@@ -60,6 +60,7 @@ class GameScene(BaseScene):
             level=level,
             seed=manager.config.maze.seed,
         )
+        self.__eaten_pacgums = 0
         self.__maze_board = self.__new_maze_board()
         self.__corners = tuple(
             (col, row)
@@ -314,7 +315,9 @@ class GameScene(BaseScene):
         for idx, super_gum in enumerate(self.__super_pacgums.copy()):
             if super_gum is not None and self.__pacman.is_collide(super_gum):
                 super_gum.delete()
-                self.__add_points(self.__game_state_manager.config.score.points_per_super_pacgum * self.__super_pacgum_multiplier)
+                self.__record_pacgum(
+                    self.__game_state_manager.config.score.points_per_super_pacgum * self.__super_pacgum_multiplier
+                )
                 self.__eaten_super_pacgum_start_time = time.time()
                 self.__enter_chasing()
                 del self.__super_pacgums[idx]
@@ -444,9 +447,14 @@ class GameScene(BaseScene):
         if pacgum is not None and self.__pacman.is_collide(pacgum):
             pacgum.delete()
             self.__pacgums[idx] = None
-            self.__add_points(
+            self.__record_pacgum(
                 self.__game_state_manager.config.score.points_per_pacgum * self.__pacgum_multiplier
             )
+
+    def __record_pacgum(self, points: int) -> None:
+        self.__eaten_pacgums += 1
+        self.__maze_board.update_pacgums(self.__eaten_pacgums)
+        self.__add_points(points)
 
     def __add_points(self, points: int) -> None:
         self.__game_state_manager.add_points(points)
