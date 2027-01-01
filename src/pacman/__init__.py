@@ -20,11 +20,10 @@ class Pacman:
            title="PACMAN",
            monitor_size=True,
         )
-        self.__game_state_manager: GameStateManager = GameStateManager()
+        self.__game_state_manager: GameStateManager = GameStateManager(config=config)
         self.__scene_manager: SceneManager = SceneManager(
             engine=self.__engine,
             game_state_manager=self.__game_state_manager,
-            config=config
         )
 
 

@@ -10,13 +10,10 @@ from src.pacman.scenes.menu_scene import MenuScene
 from src.pacman.scenes.game_scene import GameScene
 # ************ SCENES END ***************************
 
-# ************* Config *******************
-from src.pacman.config_parser import Config
-# ************* Config ******************
 
 
 class SceneManager:
-    def __init__(self, /, *, game_state_manager: GameStateManager, engine: Engine, config: Config) -> None:
+    def __init__(self, /, *, game_state_manager: GameStateManager, engine: Engine) -> None:
         self.__engine: Engine = engine
         self.__game_state_manager: GameStateManager = game_state_manager
         self.__background: Background = Background(self.__engine)
@@ -25,7 +22,7 @@ class SceneManager:
             game_state_manager=self.__game_state_manager
         )
         self.__menu_scene: MenuScene = MenuScene(self.__engine, self.__game_state_manager)
-        self.__game_scene: GameScene = GameScene(self.__engine, self.__game_state_manager, config)
+        self.__game_scene: GameScene = GameScene(self.__engine, self.__game_state_manager)
         self.__insructions_scene: InstructionsScene = InstructionsScene(
             engine=self.__engine,
             game_state_manager=self.__game_state_manager

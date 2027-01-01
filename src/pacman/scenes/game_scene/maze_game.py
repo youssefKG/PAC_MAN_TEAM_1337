@@ -1,38 +1,27 @@
-from typing import cast
 from src.mazegenerator import MazeGenerator
-from src.core import PixelImage, Engine, ImageType, GridImage, RgbColors, FrameImage
-import math
+from src.core import PixelImage, Engine, ImageType, GridImage
+from src.pacman.config_parser.models.level_model import LevelConfig
 from src.pacman.scenes.common import Maze, Cell
 
 
-TOTAL_COLS = 15
-TOTAL_ROWS = 15
-
 class MazeGame:
     def __init__(
-        self,
-        engine: Engine,
-        parent: PixelImage,
-        maze_generator: MazeGenerator
+        self, engine: Engine, parent: PixelImage, level: LevelConfig, seed: int
     ) -> None:
-        self.__engine: Engine = engine
-        self.__parent: PixelImage = parent
-        self.__maze_generator: MazeGenerator = maze_generator
-
-
-        self.__maze_container: PixelImage = self.__engine.new_image(
+        generator = MazeGenerator(size=(level.total_cols, level.total_rows), seed=seed)
+        self.__maze_container: PixelImage = engine.new_image(
             image_type=ImageType.PIXEL_IMAGE,
             width=.75,
             height=.75,
             position=(.5, .5),
-        ).set_parent(self.__parent).to_center().create()
+        ).set_parent(parent).to_center().create()
 
         self.__maze: Maze = Maze(
-            engine=self.__engine,
-            maze_generator=self.__maze_generator,
+            engine=engine,
+            maze_generator=generator,
             parent=self.__maze_container,
-            total_cols=TOTAL_COLS, 
-            total_rows=TOTAL_ROWS
+            total_cols=level.total_cols,
+            total_rows=level.total_rows
         )
 
     def mount(self) -> None:
@@ -52,11 +41,11 @@ class MazeGame:
 
     @property
     def total_rows(self) -> int:
-        return TOTAL_ROWS
+        return self.__maze.total_rows
 
     @property
     def total_cols(self) -> int:
-        return TOTAL_COLS
+        return self.__maze.total_cols
 
     def __getitem__(self, index: int) -> list[Cell]:
         return self.__maze.cells[index]
