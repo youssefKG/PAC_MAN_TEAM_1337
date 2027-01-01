@@ -21,25 +21,33 @@ class MazeBoardState:
     total_time: int = 0
     total_hearts: int = 0
     total_pacgums: int = 0
+    time_per_super_pacgum: int = 0
 
-
-MAX_SCORE: int = 999999999
 
 class _SuperPacgumTimer:
-    def __init__(self, engine: Engine, maze_wrapper: BaseImage) -> None:
+
+    __Y_POS: float = .19
+    __LEFT_X_POS: float = .1
+    __RIGHT_X_POS: float = .9
+
+    def __init__(self, engine: Engine, maze_wrapper: BaseImage, total_time: int) -> None:
         self.__engine: Engine = engine
         self.__maze_wrapper: BaseImage = maze_wrapper
-        self.__left_bar: PixelImage = self.__new_bar(.1, .15)
-        self.__right_bar: PixelImage = self.__new_bar(.9, .25)
+        self.__left_bar: PixelImage = self.__new_bar(.1, self.__Y_POS)
+        self.__right_bar: PixelImage = self.__new_bar(self.__RIGHT_X_POS, self.__Y_POS)
+        self.__total_time: int = total_time
+        self.__time_passed: float = total_time
+        self.__start_y: float = .0
+        self.__end_y: float = .0
 
     def __new_bar(self, x: float, y: float) -> PixelImage:
         bar: PixelImage = self.__engine.new_image(
             image_type=ImageType.PIXEL_IMAGE,
             width=.01,
-            height=.8,
+            height=.62,
             position=(x, y)
         ).set_parent(self.__maze_wrapper).create()
-        bar.set_background_color(RgbColors.RED)
+        bar.set_background_color(RgbColors.BLACK)
         return bar
 
     def mount(self) -> None:
@@ -49,6 +57,26 @@ class _SuperPacgumTimer:
     def unmount(self) -> None:
         self.__left_bar.unmount()
         self.__right_bar.unmount()
+
+    def set_time(self) -> None:
+        for bar in (self.__left_bar, self.__right_bar):
+            bar.set_background_color(RgbColors.ORANGE)
+            bar.set_background_color(RgbColors.ORANGE)
+        self.__time_passed = .0
+        self.__end_y = 0
+
+    def render(self) -> None:
+        if self.__time_passed < self.__total_time:
+            self.__time_passed += self.__engine.elapsed_time
+            self.__end_y += self.__time_passed * self.__left_bar.height / self.__total_time
+            for bar in (self.__left_bar, self.__right_bar):
+                bar.np_put_pixel(
+                    start_x=0,
+                    end_x=self.__left_bar.width,
+                    start_y=int(self.__start_y),
+                    end_y=int(self.__end_y),
+                    color=RgbColors.TRANSPARENT
+                )
 
 class _HeartsCapsuleComponent:
     def __init__(self, engine: Engine, maze_wrapper: BaseImage, total_hearts: int) -> None:
@@ -468,6 +496,7 @@ class _PacgumCapsule:
 
 
 class _ScoreCapsule:
+    __MAX_SCORE: int = 999999999
     def __init__(self, engine: Engine, maze_wrapper: GridImage) -> None:
         self.__engine: Engine = engine
         self.__maze_wrapper: GridImage = maze_wrapper
@@ -512,7 +541,7 @@ class _ScoreCapsule:
             text=self.__engine.new_text(
                     text=str(0),
                     color=RgbColors.WHITE,
-                    font_size=int((score_container.width *.8) / len(str(MAX_SCORE))),
+                    font_size=int((score_container.width *.8) / len(str(self.__MAX_SCORE))),
                     lettere_spacing=0
               ).to_center(),
             position=(.5, .5)
@@ -529,15 +558,15 @@ class _ScoreCapsule:
 
     def update_score(self, new_score: int) -> None:
         score_txt: str 
-        if new_score > MAX_SCORE:
-            score_txt = f"+{MAX_SCORE}"
+        if new_score > self.__MAX_SCORE:
+            score_txt = f"+{self.__MAX_SCORE}"
         else:
             score_txt = str(new_score)
         self.__score_container.update_text(
             text=self.__engine.new_text(
                     text=score_txt,
                     color=RgbColors.WHITE,
-                    font_size=int((self.__score_container.width *.8) / len(str(MAX_SCORE))),
+                    font_size=int((self.__score_container.width *.8) / len(str(self.__MAX_SCORE))),
                     lettere_spacing=0
               ).to_center(),
             position=(.5, .5)
@@ -582,10 +611,14 @@ class MazeBoard:
             maze_wrapper=self.__maze_wrapper,
             total_pacgums=self.__state.total_pacgums
         )
-        self.__score_capsule: _ScoreCapsule = _ScoreCapsule(engine=self.__engine, maze_wrapper=self.__maze_wrapper)
-        self.__super_pacgum_timer: _SuperPacgumTimer = _SuperPacgumTimer(
+        self.__score_capsule: _ScoreCapsule = _ScoreCapsule(
             engine=self.__engine,
             maze_wrapper=self.__maze_wrapper
+        )
+        self.__super_pacgum_timer: _SuperPacgumTimer = _SuperPacgumTimer(
+            engine=self.__engine,
+            maze_wrapper=self.__maze_wrapper,
+            total_time=self.__state.time_per_super_pacgum,
         )
 
     @property
@@ -634,6 +667,7 @@ class MazeBoard:
     def render(self) -> None:
         self.__hearts_capsule_component.render()
         self.__capsule_time_component.render()
+        self.__super_pacgum_timer.render()
 
     def generate_new_hearts(self) -> None:
         """Generate a new set of hearts."""
@@ -678,4 +712,7 @@ class MazeBoard:
         self.__capsule_time_component.pause()
 
     def update(self) -> None:
-        pass
+        ...
+
+    def start_super_pacgum_time(self) -> None:
+        self.__super_pacgum_timer.set_time()

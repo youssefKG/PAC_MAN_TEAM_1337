@@ -18,9 +18,9 @@ class Pacman:
 
         self.__engine: Engine = engine(
            title="PACMAN",
-           window_width=2200,
-           # monitor_size=True,
-           window_height=1500
+           # window_width=2200,
+           monitor_size=True,
+           # window_height=1500
         )
         self.__game_state_manager: GameStateManager = GameStateManager(default_state=GameState.INSTRUCTIONS)
         self.__scene_manager: SceneManager = SceneManager(

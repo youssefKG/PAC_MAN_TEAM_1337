@@ -17,12 +17,12 @@ class RgbColors(Enum):
     YELLOW         = 0xFFFFFF00
     CYAN           = 0xFF00FFFF
     MAGENTA        = 0xFFFF00FF
+    ORANGE = 192 << 24 | 0 << 16 | 165 << 8 | 255
 
     GRAY           = 0xFF808080
     DARK_GRAY      = 0xFF404040
     LIGHT_GRAY     = 0xFFC0C0C0
 
-    ORANGE         = 0xFFFFA500
     PURPLE         = 0xFF800080
     PINK           = 0xFFFFC0CB
     BROWN          = 0xFFA52A2A

@@ -11,13 +11,6 @@ from src.core import (
 )
 from src.core import Key, EventContainer
 
-BUTTON_LAYOUT_PATH = "src/assests/menu/green_menu.png" 
-BUTTON_LAYOUT_COL = 3
-BUTTON_LAYOUT_ROW = 3
-BUTTON_LAYOUT_TOTAL_COLS = 5
-BUTTON_LAYOUT_TOTAL_ROWS = 4
-BUTTON_WIDTH = .75
-BUTTON_HEIGHT = .23
 
 
 class MenuButtonType(Enum):
@@ -29,14 +22,17 @@ class MenuButtonType(Enum):
 
 Button: TypeAlias = tuple[Annotated[str, "button title"], MenuButtonType]
 
-Buttons: list[Button] = [
-    ("PLAY", MenuButtonType.PLAY),
-    ("INSTRUCTIONS", MenuButtonType.INSTRUCTIONS),
-    ("HIGH SCORES", MenuButtonType.HIGH_SCORES),
-    ("QUIT", MenuButtonType.QUIT),
-]
+
+BUTTON_WIDTH = .75
+BUTTON_HEIGHT = .23
 
 class MenuButton:
+    __BUTTON_LAYOUT_PATH = "src/assests/menu/green_menu.png" 
+    __BUTTON_LAYOUT_COL = 3
+    __BUTTON_LAYOUT_ROW = 3
+    __BUTTON_LAYOUT_TOTAL_COLS = 5
+    __BUTTON_LAYOUT_TOTAL_ROWS = 4
+
     def __init__(
         self,
         /,
@@ -60,11 +56,11 @@ class MenuButton:
                     width=width,
                     height=height,
                     image_type=ImageType.GRID_IMAGE,
-                    row=BUTTON_LAYOUT_ROW,
-                    col=BUTTON_LAYOUT_COL,
-                    total_cols=BUTTON_LAYOUT_TOTAL_COLS,
-                    total_rows=BUTTON_LAYOUT_TOTAL_ROWS,
-                    path=BUTTON_LAYOUT_PATH,
+                    row=self.__BUTTON_LAYOUT_ROW,
+                    col=self.__BUTTON_LAYOUT_COL,
+                    total_cols=self.__BUTTON_LAYOUT_TOTAL_COLS,
+                    total_rows=self.__BUTTON_LAYOUT_TOTAL_ROWS,
+                    path=self.__BUTTON_LAYOUT_PATH,
                     position=position,
                 )
                 .set_parent(parent)
@@ -127,6 +123,12 @@ class MenuButton:
         return self.__type
 
 class Menu:
+    __BUTTONS: list[Button] = [
+        ("PLAY", MenuButtonType.PLAY),
+        ("INSTRUCTIONS", MenuButtonType.INSTRUCTIONS),
+        ("HIGH SCORES", MenuButtonType.HIGH_SCORES),
+        ("QUIT", MenuButtonType.QUIT),
+    ]
     def __init__(
         self,
         *,
@@ -166,7 +168,7 @@ class Menu:
         ).set_parent(self.__parent) .to_center().create()
 
     def __new_menu_buttons(self) -> list[MenuButton]:
-        button_height: float = 1 / len(Buttons)
+        button_height: float = 1 / len(self.__BUTTONS)
         return [
             MenuButton(
                 engine=self._engine,
@@ -177,7 +179,7 @@ class Menu:
                 background_visibility= True if idx == 0 else False,
                 height= button_height,
                 type=button_type
-            ) for idx, (title, button_type) in enumerate(Buttons)
+            ) for idx, (title, button_type) in enumerate(self.__BUTTONS)
         ]
 
     @property

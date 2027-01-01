@@ -13,20 +13,16 @@ from src.pacman.game_state import GameStateManager
 from src.pacman.validation_models import PlayerScoreModel
 from .players_leaderboard_table_header import PlayersLeaderboardTableHeader
 
-TOTAL_ROWS: int = 11
-PLAYER_SCORE_ROW_HEIGHT: float = 1 / TOTAL_ROWS
 
 class PlayersLeaderboardRows:
+    __TOTAL_ROWS: int = 11
+    __PLAYER_SCORE_ROW_HEIGHT: float = 1 / __TOTAL_ROWS
+
     def __init__(self, engine: Engine, players_score: list[PlayerScoreModel], parent: BaseImage) -> None:
-        self.__players_score: list[PlayerScoreModel] = players_score
+        self.__players_score: list[PlayerScoreModel] = players_score[:10]
         self.__engine: Engine = engine
         self.__parent: BaseImage = parent
         self.__players_scores_ui: dict[Annotated[str, "player id"], PlayerScoreRow] = self.__new_players_score_rows()
-
-    def update(self, new_players_scores: list[PlayerScoreModel] | None = None) -> None:
-        if new_players_scores:
-            self.__players_score = new_players_scores
-        # TODO: update the players scores
 
     def __new_players_score_rows(self) -> dict[Annotated[str, "player id"], PlayerScoreRow]:
         players_score_rows: dict[Annotated[str, "player id"], PlayerScoreRow] = dict()
@@ -34,7 +30,7 @@ class PlayersLeaderboardRows:
             players_score_rows[str(rank)] = PlayerScoreRow(
                 engine=self.__engine,
                 player_score=player_score,
-                position=(.5,  (PLAYER_SCORE_ROW_HEIGHT + PLAYER_SCORE_ROW_HEIGHT * rank)),
+                position=(.5,  (self.__PLAYER_SCORE_ROW_HEIGHT + self.__PLAYER_SCORE_ROW_HEIGHT * rank)),
                 rank=rank,
                 parent=self.__parent
             )
