@@ -1,9 +1,15 @@
 from enum import auto, Enum
-from typing import override, overload, final, Literal 
+from typing import override, overload, final, Literal
 from .entity import Entity
-from src.core import Engine, ImageType, PngImage, Vector2, BaseImage, FrameImage
+from src.core import (
+    Engine,
+    ImageType,
+    PngImage,
+    Vector2,
+    BaseImage,
+    FrameImage,
+)
 from abc import ABC, abstractmethod
-
 
 
 class PacgumType(Enum):
@@ -20,7 +26,7 @@ class BasePacgum(Entity, ABC):
         parent: BaseImage,
         position: tuple[int, int],
         size: int,
-        z_index: int|None=None
+        z_index: int | None = None,
     ) -> None:
         super().__init__(
             engine=engine,
@@ -45,8 +51,8 @@ class BasePacgum(Entity, ABC):
 
     @override
     @abstractmethod
-    def position(self) -> Vector2:
-        ...
+    def position(self) -> Vector2: ...
+
 
 @final
 class Pacgum(BasePacgum):
@@ -58,15 +64,15 @@ class Pacgum(BasePacgum):
         parent: BaseImage,
         position: tuple[int, int],
         size: int,
-        is_visible: bool=True,
-        z_index: int | None=None
+        is_visible: bool = True,
+        z_index: int | None = None,
     ) -> None:
         super().__init__(
             engine=engine,
             parent=parent,
             size=size,
             position=position,
-            z_index=z_index
+            z_index=z_index,
         )
         self._path: str
         self.__is_visible: bool = is_visible
@@ -74,13 +80,17 @@ class Pacgum(BasePacgum):
         self._pacgum_type = PacgumType.REGULAR
 
     def __new_pacgum(self) -> PngImage:
-        return self._engine.new_image(
-            image_type=ImageType.PNG_IMAGE,
-            width=self._size,
-            height=self._size,
-            path="src/assests/Dot.png",
-            position=self._position,
-        ).set_parent(self._parent).create()
+        return (
+            self._engine.new_image(
+                image_type=ImageType.PNG_IMAGE,
+                width=self._size,
+                height=self._size,
+                path="src/assests/Dot.png",
+                position=self._position,
+            )
+            .set_parent(self._parent)
+            .create()
+        )
 
     @override
     def position(self) -> Vector2:
@@ -105,14 +115,14 @@ class SuperPacgum(BasePacgum):
         parent: BaseImage,
         position: tuple[int, int],
         size: int,
-        z_index:int | None,
+        z_index: int | None,
     ) -> None:
         super().__init__(
             engine=engine,
             parent=parent,
             size=size,
             position=position,
-            z_index=z_index
+            z_index=z_index,
         )
         self._path: str
         self.__pacgum_type: PacgumType = PacgumType.SUPER
@@ -123,15 +133,19 @@ class SuperPacgum(BasePacgum):
         return self.__super_pacgum.position
 
     def __new_super_pacgum(self) -> FrameImage:
-        return self._engine.new_image(
+        return (
+            self._engine.new_image(
                 image_type=ImageType.FRAME_IMAGE,
                 width=self._size,
                 height=self._size,
                 frames=8,
-                time_per_frame=.2,
+                time_per_frame=0.2,
                 position=self._position,
                 path="src/assests/frames/BigCoin.png",
-        ).set_parent(self._parent).create()
+            )
+            .set_parent(self._parent)
+            .create()
+        )
 
     def delete(self) -> None:
         self.__super_pacgum.delete()
@@ -146,8 +160,6 @@ class SuperPacgum(BasePacgum):
         self.__super_pacgum.unmount()
 
 
-
-
 class PacgumFactory:
     def __init__(self, engine: Engine, parent: BaseImage) -> None:
         self.__engine: Engine = engine
@@ -159,9 +171,8 @@ class PacgumFactory:
         pacgum_type: Literal[PacgumType.SUPER],
         size: int,
         position: tuple[int, int],
-        z_index: int | None=None
-    ) -> SuperPacgum:
-        ...
+        z_index: int | None = None,
+    ) -> SuperPacgum: ...
 
     @overload
     def create(
@@ -169,16 +180,15 @@ class PacgumFactory:
         pacgum_type: Literal[PacgumType.REGULAR],
         size: int,
         position: tuple[int, int],
-        z_index: int | None=None
-    ) -> Pacgum:
-        ...
+        z_index: int | None = None,
+    ) -> Pacgum: ...
 
     def create(
         self,
         pacgum_type: PacgumType,
         size: int,
         position: tuple[int, int],
-        z_index: int | None=None
+        z_index: int | None = None,
     ) -> Pacgum | SuperPacgum:
         match pacgum_type:
             case PacgumType.REGULAR:
@@ -187,7 +197,7 @@ class PacgumFactory:
                     parent=self.__parent,
                     position=position,
                     size=size,
-                    z_index=z_index
+                    z_index=z_index,
                 )
             case PacgumType.SUPER:
                 return SuperPacgum(
@@ -195,7 +205,7 @@ class PacgumFactory:
                     parent=self.__parent,
                     position=position,
                     size=size,
-                    z_index=z_index
+                    z_index=z_index,
                 )
 
     def set_parent(self, new_parent: BaseImage) -> None:

@@ -2,7 +2,14 @@ from typing import override
 import math
 from enum import Enum, auto
 
-from src.core import Engine, FrameImage, ImageType, PixelImage, PngImage, Vector2
+from src.core import (
+    Engine,
+    FrameImage,
+    ImageType,
+    PixelImage,
+    PngImage,
+    Vector2,
+)
 
 from src.pacman.scenes.common.maze import Cell, Maze
 
@@ -16,6 +23,7 @@ class PacmanState(Enum):
 
     RESPAWN = auto()
     EATEN_SUPER_PACGUM = auto()
+
 
 class Pacman(LivingEntity):
     def __init__(
@@ -38,10 +46,18 @@ class Pacman(LivingEntity):
         )
         self.__maze = maze
         self.__speed = speed
-        self.__pacman_right: FrameImage = self.__new_pacman("src/assests/frames/pacman.png")
-        self.__pacman_down: FrameImage = self.__new_pacman("src/assests/frames/pacman_down.png")
-        self.__pacman_left: FrameImage = self.__new_pacman("src/assests/frames/pacman_left.png", reverse=True)
-        self.__pacman_up: FrameImage = self.__new_pacman("src/assests/frames/pacman_up.png")
+        self.__pacman_right: FrameImage = self.__new_pacman(
+            "src/assests/frames/pacman.png"
+        )
+        self.__pacman_down: FrameImage = self.__new_pacman(
+            "src/assests/frames/pacman_down.png"
+        )
+        self.__pacman_left: FrameImage = self.__new_pacman(
+            "src/assests/frames/pacman_left.png", reverse=True
+        )
+        self.__pacman_up: FrameImage = self.__new_pacman(
+            "src/assests/frames/pacman_up.png"
+        )
         self._pacman: FrameImage = self.__pacman_left
         self.__direction: Direction | None = None
         self.__next_direction: Direction | None = None
@@ -54,7 +70,7 @@ class Pacman(LivingEntity):
         pacman_x, pacman_y = self.position_on_maze()
         cell: Cell = self.__get_current_cell(pacman_x, pacman_y)
         self.__try_change_direction(pacman_x, pacman_y, cell)
-        speed: float = self.__maze.cell_size * .01
+        speed: float = self.__maze.cell_size * 0.01
         self.__advance(speed, pacman_x, pacman_y, cell)
 
     def render(self) -> None:
@@ -62,7 +78,11 @@ class Pacman(LivingEntity):
 
     def __try_change_direction(self, x: int, y: int, cell: Cell) -> None:
         border_size: int = self._maze.cell_border_size
-        if  self.__next_direction is None or self.__next_direction == self.__direction or self.__is_wall(cell, self.__next_direction):
+        if (
+            self.__next_direction is None
+            or self.__next_direction == self.__direction
+            or self.__is_wall(cell, self.__next_direction)
+        ):
             return
         elif self.__is_on_same_axis(self.__direction, self.__next_direction):
             self.__direction = self.__next_direction
@@ -70,48 +90,73 @@ class Pacman(LivingEntity):
         else:
             center_x = cell.x + border_size + self._size / 2
             center_y = cell.y + border_size + self._size / 2
-            distance: float = math.dist((center_x, center_y), (x + self._size / 2,  y + self._size / 2))
-            if distance == 0.:
+            distance: float = math.dist(
+                (center_x, center_y), (x + self._size / 2, y + self._size / 2)
+            )
+            if distance == 0.0:
                 self.__direction = self.__next_direction
                 self.__change_pacman_direction(self.__direction)
 
-    def __advance( self, step: float, x: int, y: int, cell: Cell) -> None:
-        dx, dy = 0., 0.
+    def __advance(self, step: float, x: int, y: int, cell: Cell) -> None:
+        dx, dy = 0.0, 0.0
         border_size: int = self._maze.cell_border_size
         next_direction: Direction | None = self.__next_direction
         match self.__direction:
             case Direction.UP:
-                if cell.north or (next_direction and next_direction != Direction.UP and not self.__is_wall(cell, next_direction)):
+                if cell.north or (
+                    next_direction
+                    and next_direction != Direction.UP
+                    and not self.__is_wall(cell, next_direction)
+                ):
                     north_wall_y = cell.y + border_size
                     distance_to_wall = y - north_wall_y
                     step = min(step, abs(distance_to_wall))
-                dx, dy = .0, -step
+                dx, dy = 0.0, -step
             case Direction.DOWN:
-                if cell.south or (next_direction and next_direction != Direction.DOWN and not self.__is_wall(cell, next_direction)):
+                if cell.south or (
+                    next_direction
+                    and next_direction != Direction.DOWN
+                    and not self.__is_wall(cell, next_direction)
+                ):
                     south_border_y = cell.y + border_size + self._size
                     distance_to_wall = south_border_y - (y + self._size)
                     step = min(step, abs(distance_to_wall))
-                dx, dy = 0., step
+                dx, dy = 0.0, step
             case Direction.LEFT:
-                if cell.west or (next_direction and next_direction != Direction.LEFT and not self.__is_wall(cell, next_direction)):
+                if cell.west or (
+                    next_direction
+                    and next_direction != Direction.LEFT
+                    and not self.__is_wall(cell, next_direction)
+                ):
                     west_wall_x: int = cell.x + border_size
                     distance_to_wall = x - west_wall_x
                     step = min(step, abs(distance_to_wall))
-                dx, dy = -step, 0.
+                dx, dy = -step, 0.0
 
             case Direction.RIGHT:
-                if cell.east or (next_direction and next_direction != Direction.RIGHT and not self.__is_wall(cell, next_direction)):
+                if cell.east or (
+                    next_direction
+                    and next_direction != Direction.RIGHT
+                    and not self.__is_wall(cell, next_direction)
+                ):
                     right_border_x = cell.x + border_size + self._size
                     distance_to_wall = right_border_x - (x + self._size)
                     step = min(step, abs(distance_to_wall))
-                dx, dy = step, 0.
+                dx, dy = step, 0.0
             case None:
                 ...
-        for pacman in (self.__pacman_left, self.__pacman_right, self.__pacman_up, self.__pacman_down):
+        for pacman in (
+            self.__pacman_left,
+            self.__pacman_right,
+            self.__pacman_up,
+            self.__pacman_down,
+        ):
             pacman.position.x += dx
             pacman.position.y += dy
 
-    def __is_on_same_axis(self, direction: Direction | None, next_direction: Direction) -> bool:
+    def __is_on_same_axis(
+        self, direction: Direction | None, next_direction: Direction
+    ) -> bool:
         match direction:
             case Direction.UP | Direction.DOWN:
                 return next_direction in (Direction.UP, Direction.DOWN)
@@ -138,16 +183,20 @@ class Pacman(LivingEntity):
         return self.__maze.cells[row][col]
 
     def __new_pacman(self, path: str, reverse: bool = False) -> FrameImage:
-        return self._engine.new_image(
-            image_type=ImageType.FRAME_IMAGE,
-            width=self._size,
-            height=self._size,
-            path=path,
-            time_per_frame=0.15,
-            position=self._position,
-            frames=8,
-            reverse=reverse,
-        ).set_parent(self._parent).create()
+        return (
+            self._engine.new_image(
+                image_type=ImageType.FRAME_IMAGE,
+                width=self._size,
+                height=self._size,
+                path=path,
+                time_per_frame=0.15,
+                position=self._position,
+                frames=8,
+                reverse=reverse,
+            )
+            .set_parent(self._parent)
+            .create()
+        )
 
     def __change_pacman_direction(self, direction: Direction) -> None:
         target: FrameImage
@@ -189,7 +238,12 @@ class Pacman(LivingEntity):
     def set_position(self, x: int, y: int) -> None:
         self._pacman.position.x = x + self.__maze.position.x
         self._pacman.position.y = y + self.__maze.position.y
-        for pacman in (self.__pacman_left, self.__pacman_right, self.__pacman_up, self.__pacman_down):
+        for pacman in (
+            self.__pacman_left,
+            self.__pacman_right,
+            self.__pacman_up,
+            self.__pacman_down,
+        ):
             pacman.position.x = self._pacman.position.x
             pacman.position.y = self._pacman.position.y
 
@@ -201,20 +255,29 @@ class Pacman(LivingEntity):
         self.__pacman_up.delete()
 
     def mount(self) -> None:
-        for pacman in (self.__pacman_right, self.__pacman_down, self.__pacman_left, self.__pacman_up):
+        for pacman in (
+            self.__pacman_right,
+            self.__pacman_down,
+            self.__pacman_left,
+            self.__pacman_up,
+        ):
             pacman.mount()
 
     def unmount(self) -> None:
-        for pacman in (self.__pacman_right, self.__pacman_down, self.__pacman_left, self.__pacman_up):
+        for pacman in (
+            self.__pacman_right,
+            self.__pacman_down,
+            self.__pacman_left,
+            self.__pacman_up,
+        ):
             pacman.unmount()
-    
+
     @property
     def state(self) -> PacmanState:
         return self.__pacman_state
 
     def change_state(self, new_state: PacmanState) -> None:
         self.__pacman_state = new_state
-
 
     @property
     def can_eat_ghosts(self) -> bool:

@@ -1,6 +1,7 @@
 import logging
 import sys
 
+
 def main() -> None:
     logging.basicConfig(
         level=logging.WARNING,

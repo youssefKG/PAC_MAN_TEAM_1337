@@ -3,8 +3,9 @@ from enum import Enum, auto
 from dataclasses import dataclass, field
 from src.core import Key
 
-
-PositionColRowType: TypeAlias = tuple[Annotated[int, "col"], Annotated[int, "row"]]
+PositionColRowType: TypeAlias = tuple[
+    Annotated[int, "col"], Annotated[int, "row"]
+]
 
 
 class TutorialStep(Enum):

@@ -1,15 +1,27 @@
-from src.core import ImageType, PixelImage, Engine, GridImage, Container, BaseImage
+from src.core import (
+    ImageType,
+    PixelImage,
+    Engine,
+    GridImage,
+    Container,
+    BaseImage,
+)
 from src.pacman.scenes.common import Maze, Cell
 from src.mazegenerator import MazeGenerator
 
-TOTAL_ROWS = 8
-TOTAL_COLS = 8
+TOTAL_ROWS = 10
+TOTAL_COLS = 10
 
 
 class InstructionsMaze:
-    _SHAKING_TIME: float = .5
+    _SHAKING_TIME: float = 0.5
+
     def __init__(
-        self, *, engine: Engine, parent: BaseImage, maze_generator: MazeGenerator
+        self,
+        *,
+        engine: Engine,
+        parent: BaseImage,
+        maze_generator: MazeGenerator,
     ) -> None:
         self.__parent: BaseImage = parent
         self.__engine: Engine = engine
@@ -90,7 +102,7 @@ class InstructionsMaze:
         return self.__maze.maze_wrapper
 
     def shake(self) -> None:
-        self.__time_passed = .0
+        self.__time_passed = 0.0
 
     def update(self) -> None:
         if self.__time_passed < self._SHAKING_TIME:

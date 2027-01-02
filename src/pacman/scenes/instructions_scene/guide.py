@@ -6,37 +6,85 @@ from src.core import (
     FrameImage,
     RgbColors,
     PngImage,
-    BaseImage
+    BaseImage,
 )
 from .instructions_state import InstructionsState, TutorialStep
 
+
 class DialogueText(str, Enum):
-    MOVEMENT = "Use the arrow keys or WASD \nto move Pac-Man through\nthe maze."
-    PACGUM = "Collect all the small dots\nscattered throughout the\nmaze to earn points."
-    SUPER_PACGUM = "Eat a Super Gum to gain\nthe power to defeat ghosts\ntemporarily!"
-    GHOST_CHASE = "The ghosts are chasing you!\nKeep moving and use the maze\nto avoid getting caught."
-    GHOST_EATEN = "Great job! You ate a ghost!\nRemember, ghosts can be defeated\nwhile Super Gum is active."
-    PLAYER_RESPAWN = "You lost a heart, but don't\n give up! You have respawned.\nGet back into the maze and keep\ngoing."
-    DEFEAT = "Oh no! You lost all your hearts!\nA ghost caught you. Better luck next time!"
-    VICTORY = "Congratulations! You cleared\nthe maze and collected all the gum.\nYou win!"
-    GHOST_PURSUIT = "You're the hunter now! Chase\nthe ghosts and eat them while\nyour Super Gum power lasts!"
-    EAT_SUPER_PACGUM = "Awesome! You ate a Super Gum!\nNow you have the power to chase\nand eat the ghosts!"
-    TIME_ACTIVATION = "Look to your right! The timer has\nstarted. Collect all the gums before\ntime runs out!"
+    """Text of the in-game dialogue boxes.
+    Each member is also a ``str``, so it can be passed directly to any
+    function expecting a string. Newline characters mark where the text
+    wraps on screen.
+    Attributes:
+        MOVEMENT: Explains the movement controls.
+        PACGUM: Explains that collecting dots earns points.
+        SUPER_PACGUM: Explains the effect of a Super Gum.
+        GHOST_CHASE: Warns that the ghosts are chasing the player.
+        GHOST_EATEN: Congratulates the player for eating a ghost.
+        PLAYER_RESPAWN: Shown when the player loses a heart and respawns.
+        DEFEAT: Shown when the player has lost all hearts.
+        VICTORY: Shown when all the gums have been collected.
+        GHOST_PURSUIT: Encourages the player to hunt the ghosts.
+        EAT_SUPER_PACGUM: Shown when the player eats a Super Gum.
+        TIME_ACTIVATION: Announces that the timer has started.
+    """
 
-
-DIALOGUE_TEXT_FONT_SIZE = .027
+    MOVEMENT = (
+        "Use the arrow keys or WASD \nto move Pac-Man through\nthe maze."
+    )
+    PACGUM = (
+        "Collect all the small dots\nscattered throughout the\n"
+        "maze to earn points."
+    )
+    SUPER_PACGUM = (
+        "Eat a Super Gum to gain\nthe power to defeat ghosts\ntemporarily!"
+    )
+    GHOST_CHASE = (
+        "The ghosts are chasing you!\nKeep moving and use the maze\n"
+        "to avoid getting caught."
+    )
+    GHOST_EATEN = (
+        "Great job! You ate a ghost!\nRemember, ghosts can be defeated\n"
+        "while Super Gum is active."
+    )
+    PLAYER_RESPAWN = (
+        "You lost a heart, but don't\n give up! You have respawned.\n"
+        "Get back into the maze and keep\ngoing."
+    )
+    DEFEAT = (
+        "Oh no! You lost all your hearts!\n"
+        "A ghost caught you. Better luck next time!"
+    )
+    VICTORY = (
+        "Congratulations! You cleared\n"
+        "the maze and collected all the gum.\nYou win!"
+    )
+    GHOST_PURSUIT = (
+        "You're the hunter now! Chase\nthe ghosts and eat them while\n"
+        "your Super Gum power lasts!"
+    )
+    EAT_SUPER_PACGUM = (
+        "Awesome! You ate a Super Gum!\nNow you have the power to chase\n"
+        "and eat the ghosts!"
+    )
+    TIME_ACTIVATION = (
+        "Look to your right! The timer has\n"
+        "started. Collect all the gums before\ntime runs out!"
+    )
 
 
 class Guide:
+    __DIALOGUE_TEXT_FONT_SIZE = 0.027
+
     def __init__(
-        self
-         ,
-         /,
-         *,
-         engine: Engine,
-         parent: BaseImage,
-         instructions_state: InstructionsState
-     ) -> None:
+        self,
+        /,
+        *,
+        engine: Engine,
+        parent: BaseImage,
+        instructions_state: InstructionsState,
+    ) -> None:
         self.__engine: Engine = engine
         self.__parent: BaseImage = parent
         self.__guide_background: PixelImage = self.__new_guide_background()
@@ -91,23 +139,32 @@ class Guide:
         self.__update_text(text)
 
     def __new_guide_background(self) -> PixelImage:
-        maze_background: PixelImage = self.__engine.new_image(
-            width=1.,
-            height=1.,
-            image_type=ImageType.PIXEL_IMAGE,
-            position=(0., 0.)
-        ).set_parent(self.__parent).create()
+        maze_background: PixelImage = (
+            self.__engine.new_image(
+                width=1.0,
+                height=1.0,
+                image_type=ImageType.PIXEL_IMAGE,
+                position=(0.0, 0.0),
+            )
+            .set_parent(self.__parent)
+            .create()
+        )
         maze_background.set_background_color(RgbColors.BLACK_TRANS)
         return maze_background
 
     def __new_dialogue(self) -> PngImage:
-        dialogue_message: PngImage = self.__engine.new_image(
-            image_type=ImageType.PNG_IMAGE,
-            width=0.8,
-            height=0.13,
-            path="src/assests/dialogue/dialogue_white.png",
-            position=(.15, .5)
-        ).set_parent(self.__guide_background).center_y().create()
+        dialogue_message: PngImage = (
+            self.__engine.new_image(
+                image_type=ImageType.PNG_IMAGE,
+                width=0.8,
+                height=0.13,
+                path="src/assests/dialogue/dialogue_white.png",
+                position=(0.15, 0.5),
+            )
+            .set_parent(self.__guide_background)
+            .center_y()
+            .create()
+        )
         return dialogue_message
 
     def mount(self) -> None:
@@ -122,26 +179,35 @@ class Guide:
         self.__dialogue.unmount()
 
     def __new_guide_character(self) -> FrameImage:
-        return self.__engine.new_image(
-            image_type=ImageType.FRAME_IMAGE,
-            width=.2,
-            height=.3,
-            time_per_frame=0.2,
-            path="src/assests/idle.png",
-            position=(.1, .5),
-            frames=4
-        ).set_parent(self.__guide_background).to_center().create()
+        return (
+            self.__engine.new_image(
+                image_type=ImageType.FRAME_IMAGE,
+                width=0.2,
+                height=0.3,
+                time_per_frame=0.2,
+                path="src/assests/idle.png",
+                position=(0.1, 0.5),
+                frames=4,
+            )
+            .set_parent(self.__guide_background)
+            .to_center()
+            .create()
+        )
 
     def __update_text(self, text: str) -> None:
         self.__dialogue.update_text(
             text=self.__engine.new_text(
-                font_size=int(self.__dialogue.width * DIALOGUE_TEXT_FONT_SIZE),
+                font_size=int(
+                    self.__dialogue.width * self.__DIALOGUE_TEXT_FONT_SIZE
+                ),
                 lettere_spacing=0,
                 color=RgbColors.BLACK,
-                text=text
+                text=text,
             ),
-            position=(.04, .12)
+            position=(0.04, 0.12),
         )
 
-    def set_instructions_state(self, new_instructions_state: InstructionsState) -> None:
+    def set_instructions_state(
+        self, new_instructions_state: InstructionsState
+    ) -> None:
         self.__instructions_state = new_instructions_state

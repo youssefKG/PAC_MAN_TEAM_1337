@@ -1,7 +1,7 @@
 import sys
 from typing import Callable, cast, Literal, overload
 from src.core.vector2 import Vector2
-from src.core.text import Text
+from src.core.text import Text, BitMapLoader, BitMapLoaderError
 from typing_extensions import Self
 from src.mlx.libmlx import (
     set_window_size,
@@ -45,6 +45,7 @@ class Engine:
         self.__delta_time: float
         self.__lag: float = 0.0
         self.__elapsed_time: float = 0.0
+        self.__bit_map_loader: BitMapLoader
 
     def __call__(
         self,
@@ -94,6 +95,12 @@ class Engine:
         )
         self.__event_handler = EventHandler(self.__renderer, self.__lock)
         self.__image_factory = ImageFactory(self.__renderer)
+        try:
+            self.__bit_map_loader = BitMapLoader()
+        except BitMapLoaderError as error:
+            Logger.error(str(error), "ENGINE")
+            self.close_window()
+
         self.__is_initialized = True
         self.__current_time = time.time()
         self.__delta_time = delta_time
@@ -109,8 +116,7 @@ class Engine:
         height: int | float,
         image_type: Literal[ImageType.PIXEL_IMAGE],
         position: tuple[int | float, int | float] | None = None,
-    ) -> PixelImage:
-        ...
+    ) -> PixelImage: ...
 
     @overload
     def new_image(
@@ -126,8 +132,7 @@ class Engine:
         total_cols: int = 1,
         total_rows: int = 1,
         position: tuple[int | float, int | float] | None = None,
-    ) -> GridImage:
-        ...
+    ) -> GridImage: ...
 
     @overload
     def new_image(
@@ -139,8 +144,7 @@ class Engine:
         image_type: Literal[ImageType.PNG_IMAGE],
         path: str = "",
         position: tuple[int | float, int | float] | None = None,
-    ) -> PngImage:
-        ...
+    ) -> PngImage: ...
 
     @overload
     def new_image(
@@ -155,8 +159,7 @@ class Engine:
         time_per_frame: float = 0,
         position: tuple[int | float, int | float] | None = None,
         reverse: bool = False,
-    ) -> FrameImage:
-        ...
+    ) -> FrameImage: ...
 
     @overload
     def new_image(
@@ -169,8 +172,7 @@ class Engine:
         frames: int = 1,
         path: str = "",
         position: tuple[int | float, int | float] | None = None,
-    ) -> Container:
-        ...
+    ) -> Container: ...
 
     def new_image(
         self,
@@ -216,6 +218,7 @@ class Engine:
     ) -> Text:
         return Text(
             renderer=self.__renderer,
+            characteres=self.__bit_map_loader.characteres,
             text=text,
             font_size=font_size,
             lettere_spacing=lettere_spacing,
@@ -278,4 +281,5 @@ class Engine:
 
 
 engine: Engine = Engine()
+
 __all__ = ["engine", "Engine"]

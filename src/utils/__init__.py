@@ -4,6 +4,7 @@ from typing import Callable
 import os
 import sys
 
+
 class _COLORS(str, Enum):
     """ANSI color codes"""
 
@@ -33,11 +34,12 @@ class _COLORS(str, Enum):
     END = "\033[0m"
 
 
-
-time_formatter: Callable[[], str] = lambda: "{color}[{date}]{reset_color}".format(
-    color=_COLORS.LIGHT_GRAY.value,
-    date=str(datetime.now()),
-    reset_color=_COLORS.END.value,
+time_formatter: Callable[[], str] = (
+    lambda: "{color}[{date}]{reset_color}".format(
+        color=_COLORS.LIGHT_GRAY.value,
+        date=str(datetime.now()),
+        reset_color=_COLORS.END.value,
+    )
 )
 
 
@@ -48,8 +50,10 @@ stage_formatter: Callable[[str], str] = (
 )
 
 
-message_formatter: Callable[[str], str] = lambda message: "{color}{message}".format(
-    color=_COLORS.BOLD.value, message=message
+message_formatter: Callable[[str], str] = (
+    lambda message: "{color}{message}".format(
+        color=_COLORS.BOLD.value, message=message
+    )
 )
 
 
@@ -98,14 +102,14 @@ class Logger:
 
 
 def permission_checker(
-        *,
-        file_path: str,
-        write: bool = False,
-        read: bool = False,
-        exist: bool = False,
-        kill: bool = True,
-        fn: Callable[[str], None] | None = None
-        ) -> None:
+    *,
+    file_path: str,
+    write: bool = False,
+    read: bool = False,
+    exist: bool = False,
+    kill: bool = True,
+    fn: Callable[[str], None] | None = None,
+) -> None:
     if exist and not os.access(file_path, os.F_OK):
         if fn is not None:
             fn(f"permission error: not exist {file_path}")
@@ -124,7 +128,8 @@ def permission_checker(
     if kill:
         sys.exit(1)
 
+
 __all__ = [
-        "Logger",
-        "permission_checker",
+    "Logger",
+    "permission_checker",
 ]

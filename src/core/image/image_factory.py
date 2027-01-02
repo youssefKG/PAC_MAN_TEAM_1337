@@ -18,68 +18,68 @@ class ImageFactory:
         self.__renderer: RendererType = renderer
 
     def __call__(
-            self,
-            image_type: ImageType = ImageType.PIXEL_IMAGE,
-            width: int | float = _DEFAULT_IMAGE_WIDTH,
-            height: int | float = _DEFAULT_IMAGE_HEIGHT,
-            frames: int = 1,
-            path: str = "",
-            time_per_frame: float = 0.,
-            row: int = 1,
-            col: int = 1,
-            total_cols: int = 1,
-            total_rows: int = 1,
-            position: tuple[int | float, int | float] | None = None,
-            reverse: bool = False,
-       ) -> FrameImage | GridImage | PngImage | PixelImage | Container:
+        self,
+        image_type: ImageType = ImageType.PIXEL_IMAGE,
+        width: int | float = _DEFAULT_IMAGE_WIDTH,
+        height: int | float = _DEFAULT_IMAGE_HEIGHT,
+        frames: int = 1,
+        path: str = "",
+        time_per_frame: float = 0.0,
+        row: int = 1,
+        col: int = 1,
+        total_cols: int = 1,
+        total_rows: int = 1,
+        position: tuple[int | float, int | float] | None = None,
+        reverse: bool = False,
+    ) -> FrameImage | GridImage | PngImage | PixelImage | Container:
         match image_type:
             case ImageType.FRAME_IMAGE:
                 return FrameImage(
-                        renderer=self.__renderer,
-                        width=width,
-                        height=height,
-                        image_type=image_type,
-                        frames=frames,
-                        path=path,
-                        time_per_frame=time_per_frame,
-                        position=position,
-                        reverse=reverse,
-                    )
+                    renderer=self.__renderer,
+                    width=width,
+                    height=height,
+                    image_type=image_type,
+                    frames=frames,
+                    path=path,
+                    time_per_frame=time_per_frame,
+                    position=position,
+                    reverse=reverse,
+                )
             case ImageType.PIXEL_IMAGE:
                 return PixelImage(
-                        renderer=self.__renderer,
-                        width=width,
-                        height=height,
-                        image_type=image_type,
-                        position=position,
-                    )
+                    renderer=self.__renderer,
+                    width=width,
+                    height=height,
+                    image_type=image_type,
+                    position=position,
+                )
             case ImageType.GRID_IMAGE:
                 return GridImage(
-                        renderer=self.__renderer,
-                        width=width,
-                        height=height,
-                        image_type=image_type,
-                        row=row,
-                        col=col,
-                        total_rows=total_rows,
-                        total_cols=total_cols,
-                        path=path,
-                        position=position,
-                    )
+                    renderer=self.__renderer,
+                    width=width,
+                    height=height,
+                    image_type=image_type,
+                    row=row,
+                    col=col,
+                    total_rows=total_rows,
+                    total_cols=total_cols,
+                    path=path,
+                    position=position,
+                )
             case ImageType.PNG_IMAGE:
                 return PngImage(
-                        renderer=self.__renderer,
-                        width=width,
-                        height=height,
-                        image_type=image_type,
-                        path=path,
-                        position=position,
-                    )
+                    renderer=self.__renderer,
+                    width=width,
+                    height=height,
+                    image_type=image_type,
+                    path=path,
+                    position=position,
+                )
             case ImageType.CONTAINER:
                 return Container(
-                        renderer=self.__renderer,
-                        width=width,
-                        height=height,
-                        image_type=image_type,
-                        position=position,
-                    )
+                    renderer=self.__renderer,
+                    width=width,
+                    height=height,
+                    image_type=image_type,
+                    position=position,
+                )

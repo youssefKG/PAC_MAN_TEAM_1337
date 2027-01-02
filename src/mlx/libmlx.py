@@ -9,6 +9,7 @@
 # on the operating system and defines necessary types, constants, and function
 # prototypes for interacting with MLX42.
 # ============================================================================
+from typing import Literal
 
 import ctypes
 from typing import cast, Callable
@@ -576,7 +577,7 @@ def get_image_from_grid_texture(
 
 def image_from_bit_map(
     renderer: mlx_t,
-    bit_map: list[list[int]],
+    bit_map: list[list[Literal[0, 1]]],
     width: int,
     height: int,
     color: int,

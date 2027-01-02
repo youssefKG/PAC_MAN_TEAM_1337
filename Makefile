@@ -1,6 +1,6 @@
 CONFIG ?= config.json
 FLAKE8 := uv run --with flake8 flake8 . --exclude=.venv,__pycache__
-MYPY   := uv run --with mypy mypy .
+MYPY   := uv run mypy -m src
 
 .PHONY: install run debug clean lint lint-strict
 
