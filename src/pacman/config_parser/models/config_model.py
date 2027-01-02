@@ -8,7 +8,7 @@ from .score_model import ScoreConfig
 
 class Config(AppBaseModel):
     highscore_filename: str = Field(
-        default="high_scores.json", pattern=r"^[^/\\\x00]+\.json$"
+        default="highscores.json", pattern=r"^[^/\\\x00]+\.json$"
     )
     player: PlayerConfig = Field(default_factory=PlayerConfig)
     maze: MazeConfig = Field(default_factory=MazeConfig)
