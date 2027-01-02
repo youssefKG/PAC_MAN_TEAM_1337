@@ -9,6 +9,12 @@
 # on the operating system and defines necessary types, constants, and function
 # prototypes for interacting with MLX42.
 # ============================================================================
+"""Python bindings and helper functions for the MLX42 graphics library.
+
+Importing the module loads the MLX42 shared library and declares the C
+function signatures. The program exits if the library cannot be loaded.
+"""
+
 from typing import Literal
 
 import ctypes
@@ -223,6 +229,8 @@ MLX_SETTINGS_MAX = (5,)  # Setting count.
 
 
 class mlx_texture_t(ctypes.Structure):
+    """Pixel data of a loaded texture."""
+
     _fields_ = [
         ("width", c_uint32),
         ("height", c_uint32),
@@ -232,6 +240,8 @@ class mlx_texture_t(ctypes.Structure):
 
 
 class mlx_instance_t(ctypes.Structure):
+    """One placement of an image in the window."""
+
     _fields_ = [
         ("x", c_int32),
         ("y", c_int32),
@@ -241,6 +251,8 @@ class mlx_instance_t(ctypes.Structure):
 
 
 class xpm_t(ctypes.Structure):
+    """Texture loaded from an XPM file."""
+
     _fields_ = [
         ("texture", mlx_texture_t),
         ("color_count", c_int32),
@@ -250,6 +262,8 @@ class xpm_t(ctypes.Structure):
 
 
 class mlx_key_data_t(ctypes.Structure):
+    """Data passed to a key callback."""
+
     _fields_ = [
         ("key", c_int32),  # ENUM
         ("action", c_int32),  # ENUM
@@ -259,6 +273,8 @@ class mlx_key_data_t(ctypes.Structure):
 
 
 class mlx_image_t(ctypes.Structure):
+    """Image buffer and its instances."""
+
     _fields_ = [
         ("width", c_uint32),
         ("height", c_uint32),
@@ -271,6 +287,8 @@ class mlx_image_t(ctypes.Structure):
 
 
 class mlx_t(ctypes.Structure):
+    """Main MLX42 handle for a window."""
+
     _fields_ = [
         ("window", c_void_p),
         ("context", c_void_p),
@@ -427,18 +445,42 @@ refs: list[object] = []
 
 
 def put_pixel(image: mlx_image_t, x: int, y: int, color: int) -> None:
+    """Set one pixel of an image.
+
+    Args:
+        image: Target image.
+        x: Horizontal coordinate.
+        y: Vertical coordinate.
+        color: Color as ``0xRRGGBBAA``.
+    """
     mlx.mlx_put_pixel(image, x, y, color)
 
 
 def delete_texture(texture: mlx_texture_t) -> None:
+    """Free a texture.
+
+    Args:
+        texture: Texture to free.
+    """
     mlx.mlx_delete_texture(texture)
 
 
 def delete_image(renderer: mlx_t, image: mlx_image_t) -> None:
+    """Delete an image and its instances.
+
+    Args:
+        renderer: MLX handle that owns the image.
+        image: Image to delete.
+    """
     mlx.mlx_delete_image(renderer, image)
 
 
 def get_monitor_size() -> tuple[int, int]:
+    """Return the size of the first monitor.
+
+    Returns:
+        The ``(width, height)`` in pixels.
+    """
     width: ctypes.c_int32 = ctypes.c_int32()
     height: ctypes.c_int32 = ctypes.c_int32()
     monitor_index: ctypes.c_int32 = ctypes.c_int32(0)
@@ -451,15 +493,40 @@ def get_monitor_size() -> tuple[int, int]:
 def image_to_window(
     mlx_ptr: mlx_t, image: mlx_image_t, x: int, y: int
 ) -> None:
+    """Add an instance of an image to the window.
+
+    Args:
+        mlx_ptr: MLX handle of the window.
+        image: Image to place.
+        x: Horizontal position in the window.
+        y: Vertical position in the window.
+    """
     mlx.mlx_image_to_window(mlx_ptr, image, x, y)
 
 
 def new_image(mlx_ptr: mlx_t, width: int, height: int) -> mlx_image_t:
+    """Create a blank image.
+
+    Args:
+        mlx_ptr: MLX handle that will own the image.
+        width: Width in pixels.
+        height: Height in pixels.
+
+    Returns:
+        The new image.
+    """
     image = cast(mlx_image_t, mlx.mlx_new_image(mlx_ptr, width, height))
     return image
 
 
 def set_window_size(renderer: mlx_t, width: int, height: int) -> None:
+    """Resize the window.
+
+    Args:
+        renderer: MLX handle of the window.
+        width: New width in pixels.
+        height: New height in pixels.
+    """
     mlx.mlx_set_window_size(renderer, width, height)
 
 
@@ -467,6 +534,12 @@ def loop_hook(
     renderer: RendererType,
     function: Callable[[object], None],
 ) -> None:
+    """Register a function to run on every frame.
+
+    Args:
+        renderer: MLX handle of the window.
+        function: Callback receiving the user parameter.
+    """
     callback = hook(function)
     refs.append(callback)
     mlx.mlx_loop_hook(
@@ -477,11 +550,23 @@ def loop_hook(
 
 
 def close_window(renderer: mlx_t) -> None:
+    """Request the window to close.
+
+    Args:
+        renderer: MLX handle of the window.
+    """
     mlx.mlx_close_window(renderer)
 
 
 def key_hook(renderer: RendererType, function: Callable[[int], None]) -> None:
+    """Register a function to run on key events.
+
+    Args:
+        renderer: MLX handle of the window.
+        function: Callback receiving the key code.
+    """
     def my_hook(mlx_key_data: mlx_key_data_t, _: object) -> None:
+        """Pass the key code of an event to the callback."""
         function(mlx_key_data.key)
 
     callback = mlx_keyfunc(my_hook)
@@ -490,6 +575,14 @@ def key_hook(renderer: RendererType, function: Callable[[int], None]) -> None:
 
 
 def load_texture(path: str) -> TextureType:
+    """Load a PNG file as a texture.
+
+    Args:
+        path: ASCII path of the PNG file.
+
+    Returns:
+        A pointer to the texture, which is null if loading failed.
+    """
     return cast(
         TextureType,
         cast(
@@ -500,16 +593,43 @@ def load_texture(path: str) -> TextureType:
 
 
 def texture_to_image(mlx_ptr: mlx_t, texture: mlx_texture_t) -> mlx_image_t:
+    """Create an image from a texture.
+
+    Args:
+        mlx_ptr: MLX handle that will own the image.
+        texture: Source texture.
+
+    Returns:
+        The new image.
+    """
     return cast(mlx_image_t, mlx.mlx_texture_to_image(mlx_ptr, texture))
 
 
 def resize_image(image: mlx_image_t, width: int, height: int) -> None:
+    """Resize an image in place.
+
+    Args:
+        image: Image to resize.
+        width: New width in pixels.
+        height: New height in pixels.
+    """
     _ = mlx.mlx_resize_image(image, width, height)
 
 
 def load_png_image(
     *, renderer: RendererType, path: str, width: int, height: int
 ) -> mlx_image_t:
+    """Load a PNG file as an image of the given size.
+
+    Args:
+        renderer: MLX handle that will own the image.
+        path: ASCII path of the PNG file.
+        width: Image width in pixels.
+        height: Image height in pixels.
+
+    Returns:
+        The loaded image.
+    """
     texture: mlx_texture_t = load_texture(path)
     image_texture: mlx_image_t = texture_to_image(renderer, texture)
     delete_texture(texture)
@@ -518,6 +638,16 @@ def load_png_image(
 
 
 def get_image_view(image: mlx_image_t, width: int, height: int) -> memoryview:
+    """Give direct access to the pixel bytes of an image.
+
+    Args:
+        image: Source image.
+        width: Image width in pixels.
+        height: Image height in pixels.
+
+    Returns:
+        A writable view of ``width * height * 4`` bytes.
+    """
     data_arr = ctypes.c_char * (width * height * 4)
     data_view = memoryview(
         data_arr.from_address(ctypes.addressof(image.contents.pixels.contents))
@@ -526,6 +656,12 @@ def get_image_view(image: mlx_image_t, width: int, height: int) -> memoryview:
 
 
 def set_background_color(image: mlx_image_t, color: int) -> None:
+    """Fill a whole image with one color.
+
+    Args:
+        image: Target image.
+        color: Raw pixel value, ``0xAABBGGRR`` on little-endian machines.
+    """
     image_width: int = int(image.contents.width)
     image_height: int = int(image.contents.height)
     pixels = np.ndarray(
@@ -547,6 +683,21 @@ def get_image_from_grid_texture(
     width: int,
     height: int,
 ) -> mlx_image_t:
+    """Create an image from one cell of a grid texture.
+
+    Args:
+        renderer: MLX handle that will own the image.
+        path: ASCII path of the PNG file.
+        col: Zero-based column of the cell.
+        row: Zero-based row of the cell.
+        total_cols: Number of columns in the grid.
+        total_rows: Number of rows in the grid.
+        width: Final image width in pixels.
+        height: Final image height in pixels.
+
+    Returns:
+        The cell as a resized image.
+    """
     texture: TextureType = load_texture(path)
     texture_width: int = cast(int, texture.contents.width)
     texture_height: int = cast(int, texture.contents.height)
@@ -582,6 +733,18 @@ def image_from_bit_map(
     height: int,
     color: int,
 ) -> mlx_image_t:
+    """Create an image from a grid of 0 and 1 values.
+
+    Args:
+        renderer: MLX handle that will own the image.
+        bit_map: Rows of pixels. Cells equal to 1 are colored.
+        width: Final image width in pixels.
+        height: Final image height in pixels.
+        color: Raw pixel value, ``0xAABBGGRR`` on little-endian machines.
+
+    Returns:
+        The resized image.
+    """
     total_rows: int = len(bit_map)
     total_cols: int = len(bit_map[0])
     image: mlx_image_t = new_image(renderer, total_cols, total_rows)
@@ -605,6 +768,18 @@ def get_frames_of_images(
     height: int,
     frames: int = 1,
 ) -> list[mlx_image_t]:
+    """Split a horizontal sprite sheet into separate images.
+
+    Args:
+        renderer: MLX handle that will own the images.
+        path: ASCII path of the PNG file.
+        width: Width of each resulting image in pixels.
+        height: Height of each resulting image in pixels.
+        frames: Number of frames in the sheet.
+
+    Returns:
+        The frames, from left to right.
+    """
     images: list[mlx_image_t] = []
     texture: TextureType = load_texture(path)
     texture_image: Image = texture_to_image(renderer, texture)
@@ -639,6 +814,14 @@ def get_frames_of_images(
 
 
 def get_mouse_position(mlx_ptr: mlx_t) -> tuple[int, int]:
+    """Return the mouse position.
+
+    Args:
+        mlx_ptr: MLX handle of the window.
+
+    Returns:
+        The ``(x, y)`` coordinates.
+    """
     width: ctypes.c_int = ctypes.c_int()
     height: ctypes.c_int = ctypes.c_int()
     mlx.mlx_get_mouse_pos(mlx_ptr, ctypes.byref(width), ctypes.byref(height))
@@ -646,18 +829,42 @@ def get_mouse_position(mlx_ptr: mlx_t) -> tuple[int, int]:
 
 
 def toggle_image(image: mlx_image_t) -> None:
+    """Switch an image between shown and hidden.
+
+    Args:
+        image: Target image.
+    """
     image.contents.enabled = not image.contents.enabled
 
 
 def hide_image(image: mlx_image_t) -> None:
+    """Hide an image.
+
+    Args:
+        image: Target image.
+    """
     image.contents.enabled = False
 
 
 def display_image(image: mlx_image_t) -> None:
+    """Show an image.
+
+    Args:
+        image: Target image.
+    """
     image.contents.enabled = True
 
 
 def is_key_pressed(renderer: mlx_t, key: int) -> bool:
+    """Check whether a key is currently held down.
+
+    Args:
+        renderer: MLX handle of the window.
+        key: Key code.
+
+    Returns:
+        True if the key is down.
+    """
     return cast(bool, cast(object, mlx.mlx_is_key_down(renderer, key)))
 
 
@@ -671,6 +878,18 @@ def np_put_pixel(
     end_y: int,
     color: int,
 ) -> None:
+    """Fill a rectangle of an image with one color.
+
+    Args:
+        image: Target image.
+        width: Image width in pixels.
+        height: Image height in pixels.
+        start_x: First column, included.
+        end_x: Last column, excluded.
+        start_y: First row, included.
+        end_y: Last row, excluded.
+        color: Raw pixel value, ``0xAABBGGRR`` on little-endian machines.
+    """
     image_view = get_image_view(image, width, height)
     image_pixels = np.ndarray(
         shape=(height, width), buffer=image_view, dtype=np.int32
@@ -679,4 +898,10 @@ def np_put_pixel(
 
 
 def set_instance_depth(instance: mlx_instance_t, z_index: int) -> None:
+    """Set the drawing depth of an image instance.
+
+    Args:
+        instance: Instance to change.
+        z_index: New depth.
+    """
     mlx.mlx_set_instance_depth(ctypes.byref(instance), z_index)

@@ -1,4 +1,4 @@
-from .base import ImageInterface, ImageType, BaseImage
+from .base import  ImageType, BaseImage
 from .pixel_image import PixelImage
 from .frame_image import FrameImage
 from .grid_image import GridImage
@@ -10,7 +10,6 @@ __all__ = [
     "PixelImage",
     "FrameImage",
     "ImageFactory",
-    "ImageInterface",
     "ImageType",
     "GridImage",
     "PngImage",

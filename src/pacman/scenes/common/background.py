@@ -7,6 +7,22 @@ CLAUD_STEP = 0.15
 
 
 class Background:
+    __CLAUDS_FILE_PATHS = [
+        "src/assests/backgrounds/Clouds_01.png",
+        "src/assests/backgrounds/Clouds_02.png",
+        "src/assests/backgrounds/Clouds_03.png",
+        "src/assests/backgrounds/Clouds_04.png",
+        "src/assests/backgrounds/Clouds_05.png",
+        "src/assests/backgrounds/Clouds_06.png",
+        "src/assests/backgrounds/Clouds_07.png",
+        "src/assests/backgrounds/Clouds_08.png",
+    ]
+    __LIVING_ENTIIES_FILE_PATH: list[str] = [
+        "src/assests/pacman_static.png",
+        "src/assests/ghost_static.png",
+        "src/assests/blue_ghost_static.png",
+    ]
+
     def __init__(self, engine: Engine) -> None:
         self._engine: Engine = engine
         self.__window_width: int
@@ -51,7 +67,7 @@ class Background:
                 width=0.2,
                 height=0.1,
                 image_type=ImageType.PNG_IMAGE,
-                path="src/assests/banner.png",
+                path="src/assests/backgrounds/banner.png",
                 position=(0.50, 0.0),
             )
             .set_parent(self.__black_transparent_background)
@@ -80,18 +96,7 @@ class Background:
                 image_type=ImageType.PNG_IMAGE,
                 width=int(self.__window_width * 0.2),
                 height=int(self.__window_height * 0.15),
-                path=random.choice(
-                    [
-                        "src/assests/Clouds_01.png",
-                        "src/assests/Clouds_02.png",
-                        "src/assests/Clouds_03.png",
-                        "src/assests/Clouds_04.png",
-                        "src/assests/Clouds_05.png",
-                        "src/assests/Clouds_06.png",
-                        "src/assests/Clouds_07.png",
-                        "src/assests/Clouds_08.png",
-                    ]
-                ),
+                path=random.choice(self.__CLAUDS_FILE_PATHS),
                 position=(
                     random.randrange(0, self.__window_width),
                     random.randrange(0, int(self.__window_height)),
@@ -124,13 +129,7 @@ class Background:
                     image_type=ImageType.PNG_IMAGE,
                     width=20,
                     height=20,
-                    path=random.choice(
-                        [
-                            "src/assests/pacman_static.png",
-                            "src/assests/ghost_static.png",
-                            "src/assests/blue_ghost_static.png",
-                        ]
-                    ),
+                    path=random.choice(self.__LIVING_ENTIIES_FILE_PATH),
                     position=(
                         random.randrange(0, self.__window_width),
                         random.randrange(0, self.__window_height),

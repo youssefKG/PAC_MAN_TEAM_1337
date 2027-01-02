@@ -1,6 +1,19 @@
+"""Core building blocks of the game engine.
+
+This package re-exports the most used names so they can be imported
+directly from it:
+
+- ``Engine`` and ``engine``: the engine class and its shared instance.
+- ``BaseImage``, ``PixelImage``, ``GridImage``, ``FrameImage``,
+  ``PngImage``, ``Container`` and ``ImageType``: image types.
+- ``Text``: text drawn with the bitmap font.
+- ``EventContainer`` and ``Key``: keyboard event handling.
+- ``RgbColors``: predefined colors.
+- ``Vector2``: two-dimensional vector.
+"""
+
 from .engine import Engine, engine
 from .image import (
-    ImageInterface,
     FrameImage,
     ImageType,
     PixelImage,
@@ -17,7 +30,6 @@ from .event import EventContainer, Key
 __all__ = [
     "Engine",
     "engine",
-    "ImageInterface",
     "RgbColors",
     "Vector2",
     "FrameImage",

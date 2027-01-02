@@ -1,3 +1,5 @@
+"""Factory that builds the image classes used by the engine."""
+
 from src.mlx.libmlx import (
     RendererType,
 )
@@ -14,7 +16,14 @@ _DEFAULT_IMAGE_HEIGHT = 100
 
 
 class ImageFactory:
+    """Create images that share the same renderer."""
+
     def __init__(self, renderer: RendererType) -> None:
+        """Store the renderer passed to every new image.
+
+        Args:
+            renderer: MLX renderer that draws the images.
+        """
         self.__renderer: RendererType = renderer
 
     def __call__(
@@ -32,6 +41,28 @@ class ImageFactory:
         position: tuple[int | float, int | float] | None = None,
         reverse: bool = False,
     ) -> FrameImage | GridImage | PngImage | PixelImage | Container:
+        """Build an image of the requested type.
+
+        Arguments that do not apply to ``image_type`` are ignored. The
+        image is returned without calling ``set_parent`` or ``create``.
+
+        Args:
+            image_type: Kind of image to build.
+            width: Width in pixels, or as a fraction of the parent.
+            height: Height in pixels, or as a fraction of the parent.
+            frames: Number of frames (frame images).
+            path: Source file (frame, grid and PNG images).
+            time_per_frame: Seconds per frame (frame images).
+            row: Row of the cell to use (grid images).
+            col: Column of the cell to use (grid images).
+            total_cols: Number of grid columns (grid images).
+            total_rows: Number of grid rows (grid images).
+            position: Optional ``(x, y)`` position.
+            reverse: Play the frames backwards (frame images).
+
+        Returns:
+            The new image, whose class matches ``image_type``.
+        """
         match image_type:
             case ImageType.FRAME_IMAGE:
                 return FrameImage(

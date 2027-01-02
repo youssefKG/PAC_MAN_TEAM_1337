@@ -1,3 +1,10 @@
+"""Core game engine built on top of the MLX library.
+
+The module exposes a single shared instance, ``engine``, which owns the
+window, the renderer, the event handler and the main game loop. Call it
+once to initialize it before using any of its other members.
+"""
+
 import sys
 from typing import Callable, cast, Literal, overload
 from src.core.vector2 import Vector2
@@ -28,11 +35,17 @@ from src.core.event import EventHandler, EventContainer
 from threading import Lock
 import time
 
-_DELTA_TIME = 0.003
+_DELTA_TIME = 0.0028
 
 
 class Engine:
+    """Manage the window, rendering resources, events and game loop."""
+
     def __init__(self) -> None:
+        """Create an uninitialized engine.
+
+        No window or renderer is created until the instance is called.
+        """
         self.__window_width: int
         self.__window_height: int
         self.__renderer: RendererType
@@ -55,6 +68,27 @@ class Engine:
         monitor_size: bool = False,
         delta_time: float = _DELTA_TIME,
     ) -> Self:
+        """Initialize the engine and open the window.
+
+        Calls made after a successful initialization ignore all arguments
+        and return the engine unchanged.
+
+        Args:
+            window_width: Window width in pixels. Required unless
+                ``monitor_size`` is True.
+            window_height: Window height in pixels. Required unless
+                ``monitor_size`` is True.
+            title: Window title, which must be ASCII.
+            monitor_size: If True, size the window to the monitor.
+            delta_time: Fixed time step between updates, in seconds.
+
+        Returns:
+            The engine itself.
+
+        Raises:
+            SystemExit: If the size arguments are inconsistent or the
+                renderer cannot be created.
+        """
         if self.__is_initialized:
             return self
         if monitor_size and (
@@ -191,6 +225,25 @@ class Engine:
         position: tuple[int | float, int | float] | None = None,
         reverse: bool = False,
     ) -> PixelImage | GridImage | FrameImage | PngImage | Container:
+        """Create an image of the requested type.
+
+        Args:
+            width: Image width.
+            height: Image height.
+            image_type: Kind of image to create.
+            frames: Number of frames.
+            path: Path of the source image file.
+            time_per_frame: Duration of each animation frame.
+            col: Column to use in the grid.
+            row: Row to use in the grid.
+            total_cols: Number of columns in the grid.
+            total_rows: Number of rows in the grid.
+            position: Optional ``(x, y)`` position of the image.
+            reverse: Whether to reverse the frame animation.
+
+        Returns:
+            The new image, whose class matches ``image_type``.
+        """
         return self.__image_factory(
             width=width,
             height=height,
@@ -216,6 +269,18 @@ class Engine:
         line_spacing: int = 5,
         lettere_spacing: int = 1,
     ) -> Text:
+        """Create a text object drawn with the bitmap font.
+
+        Args:
+            text: String to display.
+            font_size: Size of the font.
+            color: Color of the text.
+            line_spacing: Space between lines.
+            lettere_spacing: Space between letters.
+
+        Returns:
+            The new text object.
+        """
         return Text(
             renderer=self.__renderer,
             characteres=self.__bit_map_loader.characteres,
@@ -227,6 +292,7 @@ class Engine:
         )
 
     def set_window_to_monitor_size(self) -> None:
+        """Resize the window to the size of the monitor."""
         self.__window_width, self.__window_height = get_monitor_size()
         set_window_size(
             self.__renderer, self.__window_width, self.__window_height
@@ -235,6 +301,12 @@ class Engine:
     def game_loop(
         self, *, update: Callable[[], None], render: Callable[[], None]
     ) -> None:
+        """Register the frame callbacks and start the main loop.
+
+        Args:
+            update: Called once per elapsed fixed time step.
+            render: Called once per frame, after the updates.
+        """
         loop_hook(
             self.__renderer,
             lambda _: self.__game_loop(update=update, render=render),
@@ -243,19 +315,32 @@ class Engine:
 
     @property
     def lock(self) -> Lock:
+        """Lock held while a frame is updated and rendered."""
         return self.__lock
 
     @property
     def window_dimension(self) -> tuple[int, int]:
+        """Window size as ``(width, height)`` in pixels."""
         return self.__window_width, self.__window_height
 
     def get_mouse_position(self) -> Vector2:
+        """Return the current mouse position.
+
+        Returns:
+            The mouse coordinates as a vector.
+        """
         x, y = get_mouse_position(self.__renderer)
         return Vector2(x=x, y=y)
 
     def __game_loop(
         self, *, update: Callable[[], None], render: Callable[[], None]
     ) -> None:
+        """Process one frame using a fixed time step.
+
+        Args:
+            update: Called once per accumulated time step.
+            render: Called once after the updates.
+        """
         with self.__lock:
             self.__elapsed_time = time.time() - self.__current_time
             self.__lag += self.__elapsed_time
@@ -266,17 +351,25 @@ class Engine:
             self.__current_time = time.time()
 
     def add_events_container(self, event_container: EventContainer) -> None:
+        """Register a container of event handlers.
+
+        Args:
+            event_container: Container to add to the event handler.
+        """
         self.__event_handler.add_container(event_container)
 
     def close_window(self) -> None:
+        """Close the engine window."""
         close_window(self.__renderer)
 
     @property
     def delta_time(self) -> float:
+        """Fixed time step between updates, in seconds."""
         return self.__delta_time
 
     @property
     def elapsed_time(self) -> float:
+        """Seconds measured for the latest frame interval."""
         return self.__elapsed_time
 
 

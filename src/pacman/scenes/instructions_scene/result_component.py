@@ -5,7 +5,6 @@ from src.core import (
     RgbColors,
     PixelImage,
     ImageType,
-    FrameImage,
     GridImage,
     PngImage,
     Container,
@@ -214,7 +213,6 @@ class ResultComponent:
         self.__parent: BaseImage = parent
         self.__container: Container = self.__new_container()
         self.__background: PixelImage = self.__new_background()
-        self.__fire_work: FrameImage = self.__new_fire_work()
         self.__status: Status = status
         self.__restart_button: ResultButton = ResultButton(
             engine=self.__engine,
@@ -272,44 +270,33 @@ class ResultComponent:
         background.set_background_color(RgbColors.BLACK_TRANS)
         return background
 
-    def __new_fire_work(self) -> FrameImage:
-        return (
-            self.__engine.new_image(
-                image_type=ImageType.FRAME_IMAGE,
-                width=1.0,
-                height=1.0,
-                position=(0.0, 0.0),
-                frames=29,
-                time_per_frame=0.06,
-                path="src/assests/frames/fire_work.png",
-            )
-            .set_parent(self.__background)
-            .create()
-        )
 
-    def render(self) -> None:
-        if self.__status == TutorialStep.VICTORY:
-            self.__fire_work.render()
 
     def status(self) -> Status:
         return self.__status
 
     def mount(self) -> None:
         self.__restart_button.toggle_background()
-        self.__container.mount()
-        self.__fire_work.mount()
-        self.__background.mount()
-        self.__restart_button.mount()
-        self.__back_to_menu_button.mount()
-        self.__message.mount()
+        for component in (
+                self.__restart_button,
+                self.__container,
+                self.__background,
+                self.__restart_button,
+                self.__back_to_menu_button,
+                self.__message
+        ):
+            component.mount()
 
     def unmount(self) -> None:
-        self.__container.unmount()
-        self.__fire_work.unmount()
-        self.__background.unmount()
-        self.__message.unmount()
-        self.__restart_button.unmount()
-        self.__back_to_menu_button.unmount()
+        for component in (
+                self.__restart_button,
+                self.__container,
+                self.__background,
+                self.__restart_button,
+                self.__back_to_menu_button,
+                self.__message
+        ):
+            component.unmount()
 
     def change_active_button(self) -> None:
         match self.__active_button:
@@ -326,7 +313,6 @@ class ResultComponent:
 
     def delete(self) -> None:
         self.__container.delete()
-        self.__fire_work.delete()
         self.__background.delete()
         self.__restart_button.delete()
         self.__back_to_menu_button.delete()

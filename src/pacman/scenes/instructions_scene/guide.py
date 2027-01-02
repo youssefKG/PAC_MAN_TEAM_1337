@@ -1,3 +1,5 @@
+"""Guide character and dialogue box shown during the tutorial."""
+
 from enum import Enum
 from src.core import (
     Engine,
@@ -8,14 +10,16 @@ from src.core import (
     PngImage,
     BaseImage,
 )
-from .instructions_state import InstructionsState, TutorialStep
+from .instructions_state import InstructionsState, TutorialStep, EndOfGameStatus
 
 
 class DialogueText(str, Enum):
     """Text of the in-game dialogue boxes.
+
     Each member is also a ``str``, so it can be passed directly to any
     function expecting a string. Newline characters mark where the text
     wraps on screen.
+
     Attributes:
         MOVEMENT: Explains the movement controls.
         PACGUM: Explains that collecting dots earns points.
@@ -52,9 +56,13 @@ class DialogueText(str, Enum):
         "You lost a heart, but don't\n give up! You have respawned.\n"
         "Get back into the maze and keep\ngoing."
     )
-    DEFEAT = (
+    DEFEAT_NO_HEARTS = (
         "Oh no! You lost all your hearts!\n"
-        "A ghost caught you. Better luck next time!"
+        "A ghost caught you.\nBetter luck next time!"
+    )
+    DEFEAT_TIME_EXPIRED = (
+        "Time's up!\n"
+        "You ran out of time.\nBetter luck next time!"
     )
     VICTORY = (
         "Congratulations! You cleared\n"
@@ -75,6 +83,8 @@ class DialogueText(str, Enum):
 
 
 class Guide:
+    """Overlay with an animated character explaining each step."""
+
     __DIALOGUE_TEXT_FONT_SIZE = 0.027
 
     def __init__(
@@ -85,6 +95,13 @@ class Guide:
         parent: BaseImage,
         instructions_state: InstructionsState,
     ) -> None:
+        """Create the background, character and dialogue box.
+
+        Args:
+            engine: Game engine used to create the elements.
+            parent: Image that the overlay covers.
+            instructions_state: Current state of the tutorial.
+        """
         self.__engine: Engine = engine
         self.__parent: BaseImage = parent
         self.__guide_background: PixelImage = self.__new_guide_background()
@@ -93,14 +110,20 @@ class Guide:
         self.__instructions_state: InstructionsState = instructions_state
 
     def delete(self) -> None:
+        """Delete all of the guide's images."""
         self.__dialogue.delete()
         self.__guide_character.delete()
         self.__guide_background.delete()
 
     def render(self) -> None:
+        """Update the character animation."""
         self.__guide_character.render()
 
     def __update_dialogue(self) -> None:
+        """Show the message that matches the current tutorial step.
+
+        Steps without a message get an empty text.
+        """
         text: str = str()
         match self.__instructions_state.tutorial_step:
             # ----------------- PLAYER START -------------------
@@ -124,10 +147,14 @@ class Guide:
             # ---------------- GHOST END ----------------
 
             # ----------------- END GAME START -------------
-            case TutorialStep.VICTORY:
-                text = DialogueText.VICTORY.value
-            case TutorialStep.DEFEAT:
-                text = DialogueText.DEFEAT.value
+            case TutorialStep.VICTORY | TutorialStep.DEFEAT:
+                match self.__instructions_state.end_of_game_status:
+                    case EndOfGameStatus.NO_HEARTS:
+                        text = DialogueText.DEFEAT_NO_HEARTS.value
+                    case EndOfGameStatus.TIME_EXPIRED:
+                        text = DialogueText.DEFEAT_TIME_EXPIRED.value
+                    case EndOfGameStatus.COLLECT_ALL_GUMS:
+                        text = DialogueText.VICTORY.value
             case TutorialStep.EAT_SUPER_PACGUM:
                 text = DialogueText.EAT_SUPER_PACGUM.value
             case TutorialStep.TIME_ACTIVATION:
@@ -139,6 +166,11 @@ class Guide:
         self.__update_text(text)
 
     def __new_guide_background(self) -> PixelImage:
+        """Create the translucent background covering the parent.
+
+        Returns:
+            The background image.
+        """
         maze_background: PixelImage = (
             self.__engine.new_image(
                 width=1.0,
@@ -153,11 +185,16 @@ class Guide:
         return maze_background
 
     def __new_dialogue(self) -> PngImage:
+        """Create the dialogue box.
+
+        Returns:
+            The dialogue box image.
+        """
         dialogue_message: PngImage = (
             self.__engine.new_image(
                 image_type=ImageType.PNG_IMAGE,
                 width=0.8,
-                height=0.13,
+                height=0.15,
                 path="src/assests/dialogue/dialogue_white.png",
                 position=(0.15, 0.5),
             )
@@ -168,24 +205,31 @@ class Guide:
         return dialogue_message
 
     def mount(self) -> None:
+        """Display the guide with the message for the current step."""
         self.__guide_background.mount()
         self.__guide_character.mount()
         self.__dialogue.mount()
         self.__update_dialogue()
 
     def unmount(self) -> None:
+        """Hide the guide."""
         self.__guide_background.unmount()
         self.__guide_character.unmount()
         self.__dialogue.unmount()
 
     def __new_guide_character(self) -> FrameImage:
+        """Create the animated guide character.
+
+        Returns:
+            The character animation.
+        """
         return (
             self.__engine.new_image(
                 image_type=ImageType.FRAME_IMAGE,
                 width=0.2,
                 height=0.3,
                 time_per_frame=0.2,
-                path="src/assests/idle.png",
+                path="src/assests/frames/guide.png",
                 position=(0.1, 0.5),
                 frames=4,
             )
@@ -195,6 +239,11 @@ class Guide:
         )
 
     def __update_text(self, text: str) -> None:
+        """Replace the text inside the dialogue box.
+
+        Args:
+            text: New message.
+        """
         self.__dialogue.update_text(
             text=self.__engine.new_text(
                 font_size=int(
@@ -210,4 +259,11 @@ class Guide:
     def set_instructions_state(
         self, new_instructions_state: InstructionsState
     ) -> None:
+        """Use a new tutorial state.
+
+        The displayed message changes on the next ``mount``.
+
+        Args:
+            new_instructions_state: State to read from now on.
+        """
         self.__instructions_state = new_instructions_state

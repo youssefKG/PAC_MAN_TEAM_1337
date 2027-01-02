@@ -1,3 +1,5 @@
+"""Static image loaded from a PNG file."""
+
 from src.mlx.libmlx import RendererType, Image, load_png_image
 from .base import BaseImage, ImageType
 from typing_extensions import Self
@@ -5,6 +7,8 @@ from typing import override
 
 
 class PngImage(BaseImage):
+    """Image whose pixels come from a PNG file."""
+
     def __init__(
         self,
         /,
@@ -15,8 +19,20 @@ class PngImage(BaseImage):
         image_type: ImageType,
         path: str,
         position: tuple[int | float, int | float] | None = None,
-        z_index: int | None = None,
     ) -> None:
+        """Store the image settings.
+
+        The file is loaded later, by ``create``.
+
+        Args:
+            renderer: MLX renderer that draws the image.
+            width: Width in pixels, or as a fraction of the parent.
+            height: Height in pixels, or as a fraction of the parent.
+            image_type: Kind of image.
+            path: Path of the PNG file.
+            position: Optional ``(x, y)``. Both must have the same type.
+            z_index: Currently unused.
+        """
         super().__init__(
             renderer=renderer,
             width=width,
@@ -30,6 +46,11 @@ class PngImage(BaseImage):
 
     @override
     def create(self) -> Self:
+        """Load the PNG file and add the image to the window.
+
+        Returns:
+            The image itself.
+        """
         self._image = load_png_image(
             renderer=self._renderer,
             path=self.__path,

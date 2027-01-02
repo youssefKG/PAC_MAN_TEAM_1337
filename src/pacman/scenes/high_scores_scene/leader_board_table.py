@@ -120,7 +120,7 @@ class LeaderBoardTable:
                 width=0.4,
                 height=0.1,
                 image_type=ImageType.PNG_IMAGE,
-                path="src/assests/banner.png",
+                path="src/assests/backgrounds/banner.png",
                 position=(0.5, -0.084),
             )
             .set_parent(self.__leaderboard_container)

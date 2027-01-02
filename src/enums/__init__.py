@@ -1,8 +1,11 @@
+"""Enumerations for movement directions and wall sides."""
 
 from enum import Enum
 
 
 class Direction(Enum):
+    """Direction of movement, numbered clockwise from up."""
+
     UP = 0
     RIGHT = 1
     DOWN = 2
@@ -10,6 +13,11 @@ class Direction(Enum):
 
 
 class Wall(Enum):
+    """Side of a maze cell, numbered clockwise from north.
+
+    Each value matches the ``Direction`` that faces that side.
+    """
+
     NORTH = 0
     EAST = 1
     SOUTH = 2
@@ -17,4 +25,3 @@ class Wall(Enum):
 
 
 __all__ = ["Direction", "Wall"]
-
